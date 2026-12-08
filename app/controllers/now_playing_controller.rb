@@ -1,2 +1,32 @@
 class NowPlayingController < ApplicationController
+  def show
+    user = params[:user_id].present? ? User.find(params[:user_id]) : current_user
+    account = user.connected_accounts.find_by(provider: "lastfm")
+    return render json: { connected: false } unless account
+
+    track = LastfmClient.new(account.uid).current_track
+    record_listening(user, track) if track && track[:playing] && user == current_user
+
+    render json: { connected: true, track: track }
+  end
+
+  private
+
+  def record_listening(user, track)
+    song = Song.find_or_create_by(title: track[:title], artist_name: track[:artist])
+    return unless song.persisted?
+
+    song.update(cover_url: track[:cover_url]) if song.cover_url.blank? && track[:cover_url]
+
+    last = user.listenings.order(played_at: :desc).first
+    return if last && last.song_id == song.id && last.played_at > 10.minutes.ago
+
+    user.listenings.create(
+      song: song,
+      source: "lastfm",
+      played_at: Time.current,
+      latitude: (user.latitude if user.location_sharing),
+      longitude: (user.longitude if user.location_sharing)
+    )
+  end
 end
