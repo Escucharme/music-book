@@ -4,5 +4,5 @@ class Post < ApplicationRecord
   has_many :likes, dependent: :destroy
   has_many :comments, dependent: :destroy
 
-  validates :caption, length: { maxium: 280 }
+  validates :caption, length: { maximum: 280 }
 end
