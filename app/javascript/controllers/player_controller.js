@@ -6,7 +6,7 @@ export default class extends Controller {
 
   connect() {
     this.refresh()
-    this.timer = setInterval(() => this.refresh(), 20000) // toutes les 20 s
+    this.timer = setInterval(() => this.refresh(), 15000)
   }
 
   disconnect() {
