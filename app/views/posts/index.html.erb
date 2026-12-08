@@ -1,5 +1,21 @@
 <h1>Feed</h1>
 
+<h2>Be Music</h2>
+
+<% unless @my_be_music %>
+  <%= simple_form_for @be_music do |f| %>
+    <%= f.association :song, label_method: :title %>
+    <%= f.submit "Be Music posten" %>
+  <% end %>
+<% end %>
+
+<% @be_musics.each do |be_music| %>
+  <p>
+    <strong><%= be_music.user.email %></strong>:
+    <%= be_music.song.title %> – <%= be_music.song.artist_name %>
+  </p>
+<% end %>
+
 <%= simple_form_for @post do |f| %>
   <%= f.association :song, label_method: :title %>
   <%= f.input :caption %>
