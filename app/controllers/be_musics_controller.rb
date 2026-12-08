@@ -1,6 +1,5 @@
 class BeMusicsController < ApplicationController
-
-def create
+  def create
     @be_music = BeMusic.new(be_music_params)
     @be_music.user = current_user
     if @be_music.save
@@ -10,10 +9,9 @@ def create
     end
   end
 
-private
+  private
 
   def be_music_params
     params.require(:be_music).permit(:song_id)
   end
-
 end
