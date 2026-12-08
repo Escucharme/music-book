@@ -10,9 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_111806) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_112911) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "be_musics", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "song_id", null: false
+    t.date "date"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["song_id"], name: "index_be_musics_on_song_id"
+    t.index ["user_id", "date"], name: "index_be_musics_on_user_id_and_date", unique: true
+    t.index ["user_id"], name: "index_be_musics_on_user_id"
+  end
 
   create_table "comments", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -116,6 +127,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_111806) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "be_musics", "songs"
+  add_foreign_key "be_musics", "users"
   add_foreign_key "comments", "posts"
   add_foreign_key "comments", "users"
   add_foreign_key "connected_accounts", "users"
