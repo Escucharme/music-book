@@ -1,0 +1,15 @@
+<h1>Feed</h1>
+
+<%= simple_form_for @post do |f| %>
+  <%= f.association :song, label_method: :title %>
+  <%= f.input :caption %>
+  <%= f.submit "Post" %>
+<% end %>
+
+<% @posts.each do |post| %>
+  <div>
+    <p><strong><%= post.user.username %></strong></p>
+    <p><%= post.song.title %> – <%= post.song.artist_name %></p>
+    <p><%= post.caption %></p>
+  </div>
+<% end %>
