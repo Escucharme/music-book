@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_112911) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_113902) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -84,6 +84,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_112911) do
     t.index ["user_id"], name: "index_listenings_on_user_id"
   end
 
+  create_table "playlist_songs", force: :cascade do |t|
+    t.bigint "playlist_id", null: false
+    t.bigint "song_id", null: false
+    t.bigint "added_by_id"
+    t.integer "position"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["added_by_id"], name: "index_playlist_songs_on_added_by_id"
+    t.index ["playlist_id", "song_id"], name: "index_playlist_songs_on_playlist_id_and_song_id", unique: true
+    t.index ["playlist_id"], name: "index_playlist_songs_on_playlist_id"
+    t.index ["song_id"], name: "index_playlist_songs_on_song_id"
+  end
+
+  create_table "playlists", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name"
+    t.text "description"
+    t.string "mood"
+    t.boolean "ai_generated", default: false
+    t.string "spotify_id"
+    t.integer "position"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_playlists_on_user_id"
+  end
+
   create_table "posts", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "song_id", null: false
@@ -138,6 +164,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_112911) do
   add_foreign_key "likes", "users"
   add_foreign_key "listenings", "songs"
   add_foreign_key "listenings", "users"
+  add_foreign_key "playlist_songs", "playlists"
+  add_foreign_key "playlist_songs", "songs"
+  add_foreign_key "playlist_songs", "users", column: "added_by_id"
+  add_foreign_key "playlists", "users"
   add_foreign_key "posts", "songs"
   add_foreign_key "posts", "users"
 end
