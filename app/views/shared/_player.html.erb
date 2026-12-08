@@ -1,0 +1,13 @@
+<div class="card shadow-sm"
+     data-controller="player"
+     data-player-url-value="<%= now_playing_path(user_id: user.id) %>"
+     data-player-prefix-value="<%= user == current_user ? 'Tu écoutes' : "#{user.username} écoute" %>">
+  <div class="card-body d-flex align-items-center gap-3">
+    <img data-player-target="cover" class="rounded d-none" width="64" height="64" alt="Pochette">
+    <div class="flex-grow-1 overflow-hidden">
+      <small class="text-muted" data-player-target="label">Chargement…</small>
+      <div class="fw-bold text-truncate" data-player-target="title"></div>
+      <div class="text-muted text-truncate" data-player-target="artist"></div>
+    </div>
+  </div>
+</div>
