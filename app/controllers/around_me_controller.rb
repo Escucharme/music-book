@@ -1,0 +1,2 @@
+class AroundMeController < ApplicationController
+end

@@ -1,0 +1,2 @@
+class BeMusicsController < ApplicationController
+end
