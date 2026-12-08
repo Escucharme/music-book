@@ -20,4 +20,8 @@ class User < ApplicationRecord
     received = received_friendships.where(status: "accepted").pluck(:requester_id)
     User.where(id: sent + received)
   end
+
+  def pending_requests_count
+    received_friendships.where(status: "pending").count
+  end
 end
