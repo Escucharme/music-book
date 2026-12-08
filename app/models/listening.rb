@@ -1,0 +1,20 @@
+class Listening < ApplicationRecord
+  belongs_to :user
+  belongs_to :song
+
+  SOURCES = %w[musicbook spotify lastfm seed].freeze
+
+  validates :source, inclusion: { in: SOURCES }
+  validates :played_at, presence: true
+
+  before_validation :set_played_at
+
+  scope :recent, -> { where("played_at >= ?", 7.days.ago) }
+  scope :with_location, -> { where.not(latitude: nil, longitude: nil) }
+
+  private
+
+  def set_played_at
+    self.played_at ||= Time.current
+  end
+end
