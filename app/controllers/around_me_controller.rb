@@ -8,7 +8,10 @@ class AroundMeController < ApplicationController
 
   def index
     respond_to do |format|
-      format.html { @genres = available_genres }
+      format.html do
+        @genres = available_genres
+        @song_id = Song.where(id: params[:song_id]).pick(:id)
+      end
       format.json { render json: top_songs }
     end
   end

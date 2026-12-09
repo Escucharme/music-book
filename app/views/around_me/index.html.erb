@@ -11,7 +11,8 @@
      data-map-token-value="<%= ENV.fetch('MAPBOX_API_KEY', nil) %>"
      data-map-url-value="<%= around_me_path(format: :json) %>"
      data-map-latitude-value="<%= current_user.latitude || 50.8503 %>"
-     data-map-longitude-value="<%= current_user.longitude || 4.3517 %>">
+     data-map-longitude-value="<%= current_user.longitude || 4.3517 %>"
+     data-map-song-id-value="<%= @song_id %>">
 
   <div class="col-lg-5">
     <div class="position-relative rounded shadow-sm overflow-hidden" style="height: 450px;">
@@ -48,32 +49,46 @@
 
         <%# Panel 2 : selected song %>
         <div class="d-none" data-map-target="detail">
-          <button type="button" class="btn btn-link btn-sm px-0 mb-3 text-decoration-none"
+          <button type="button" class="btn btn-link btn-sm px-0 mb-2 text-decoration-none"
                   data-action="map#backToList">← Back to top 10</button>
 
-          <div class="d-flex align-items-center gap-3 mb-4">
-            <img class="rounded d-none" width="96" height="96" alt="Cover" data-field="cover">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <img class="rounded d-none" width="72" height="72" alt="Cover" data-field="cover">
             <div class="overflow-hidden">
-              <span class="badge rounded-pill bg-danger mb-2" data-field="rank"></span>
-              <h4 class="mb-1 text-truncate" data-field="title"></h4>
-              <p class="text-muted mb-2" data-field="artist"></p>
-              <span class="badge bg-light text-dark" data-field="genre"></span>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge rounded-pill bg-danger d-none" data-field="rank"></span>
+                <span class="badge bg-light text-dark" data-field="genre"></span>
+              </div>
+              <h5 class="mb-0 text-truncate" data-field="title"></h5>
+              <p class="text-muted small mb-0" data-field="artist"></p>
             </div>
           </div>
 
-          <div class="row g-2 text-center">
+          <div class="row g-2 text-center mb-1">
             <div class="col">
-              <div class="border rounded p-3">
-                <div class="fs-3 fw-bold" data-field="plays"></div>
-                <small class="text-muted">plays in this area</small>
+              <div class="border rounded py-2">
+                <div class="fs-5 fw-bold lh-1" data-field="plays"></div>
+                <small class="text-muted">plays</small>
               </div>
             </div>
             <div class="col">
-              <div class="border rounded p-3">
-                <div class="fs-3 fw-bold" data-field="listeners"></div>
-                <small class="text-muted">listeners in this area</small>
+              <div class="border rounded py-2">
+                <div class="fs-5 fw-bold lh-1" data-field="listeners"></div>
+                <small class="text-muted">listeners</small>
               </div>
             </div>
+          </div>
+          <p class="text-muted small text-center mb-3" data-field="period"></p>
+
+          <h6 class="small fw-bold mb-1">Friends who played it</h6>
+          <div class="d-flex flex-wrap gap-1 mb-3" data-field="friends"></div>
+
+          <div class="d-flex flex-wrap gap-1">
+            <a class="btn btn-success btn-sm" target="_blank" rel="noopener" data-field="spotify">Open in Spotify</a>
+            <a class="btn btn-danger btn-sm d-none" target="_blank" rel="noopener" data-field="lastfm">Open in Last.fm</a>
+            <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Add to playlist</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Post it</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Set as BeMusic</button>
           </div>
         </div>
 

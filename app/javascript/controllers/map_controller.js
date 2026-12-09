@@ -3,13 +3,13 @@ import mapboxgl from "mapbox-gl"
 
 export default class extends Controller {
   static targets = ["container", "list", "template", "listPanel", "detail", "genre", "period", "title"]
-  static values = { token: String, url: String, latitude: Number, longitude: Number }
+  static values = { token: String, url: String, latitude: Number, longitude: Number, songId: Number } // 6b: songId
 
   connect() {
     mapboxgl.accessToken = this.tokenValue
     this.markers = []
-    this.songs = []          // NEW: songs currently shown
-    this.selectedId = null   // NEW: id of the selected song (null = top 10 view)
+    this.songs = []
+    this.selectedId = null
 
     this.map = new mapboxgl.Map({
       container: this.containerTarget,
@@ -20,13 +20,20 @@ export default class extends Controller {
 
     this.map.addControl(new mapboxgl.NavigationControl())
 
-    this.map.on("load", () => this.loadSongs())
+    // 6b: open a song directly if the URL has ?song_id=…
+    this.map.on("load", () => {
+      if (this.songIdValue) {
+        this.openSong(this.songIdValue, { fit: true })
+      } else {
+        this.loadSongs()
+      }
+    })
     this.map.on("moveend", () => {
-      if (!this.selectedId) this.loadSongs() // NEW: freeze the top while a song is open
+      if (!this.selectedId) this.loadSongs()
     })
     this.map.on("click", (event) => this.closeOnMapClick(event))
 
-    this.centerOnUser()
+    if (!this.songIdValue) this.centerOnUser() // 6b
   }
 
   disconnect() {
@@ -44,6 +51,8 @@ export default class extends Controller {
     })
   }
 
+  // ---------- TOP 10 ----------
+
   async loadSongs() {
     const bounds = this.map.getBounds()
     const params = new URLSearchParams({
@@ -60,20 +69,20 @@ export default class extends Controller {
     })
     if (!response.ok) return
 
-    this.songs = await response.json() // NEW: stored in this.songs
+    this.songs = await response.json()
     this.showMarkers()
     this.showList()
   }
 
   showMarkers() {
-    this.markers.forEach((marker) => marker.remove())
+    this.removeMarkers() // 6b
 
     this.markers = this.songs.map((song, index) => {
       const element = document.createElement("div")
       element.className = "badge rounded-pill bg-primary fs-6 shadow"
       element.style.cursor = "pointer"
       element.textContent = index + 1
-      element.addEventListener("click", () => this.selectSong(song, index)) // NEW
+      element.addEventListener("click", () => this.selectSong(song, index))
 
       return new mapboxgl.Marker(element)
         .setLngLat([song.lng, song.lat])
@@ -86,7 +95,7 @@ export default class extends Controller {
 
     if (this.songs.length === 0) {
       this.listTarget.innerHTML =
-      '<li class="list-group-item text-muted">No songs match these filters in this area. Try zooming out or changing filters.</li>'
+        '<li class="list-group-item text-muted">No songs match these filters in this area. Try zooming out or changing filters.</li>'
       return
     }
 
@@ -105,38 +114,58 @@ export default class extends Controller {
         cover.classList.remove("d-none")
       }
 
-      item.classList.add("list-group-item-action")                    // NEW
-      item.style.cursor = "pointer"                                   // NEW
-      item.addEventListener("click", () => this.selectSong(song, index, true)) // NEW
+      item.classList.add("list-group-item-action")
+      item.style.cursor = "pointer"
+      item.addEventListener("click", () => this.selectSong(song, index, true))
 
       this.listTarget.appendChild(item)
     })
   }
 
-  // NEW: open the song panel
+  // ---------- SONG PANEL ----------
+
+  // Click on a marker or a list item
   selectSong(song, index, fly = false) {
-    this.selectedId = song.id
-    this.fillDetail(song, index)
-
-    this.listPanelTarget.classList.add("d-none")
-    this.detailTarget.classList.remove("d-none")
-    this.highlightMarkers()
-
+    this.openSong(song.id, { rank: index + 1 }) // 6b
     if (fly) {
-      this.map.flyTo({ center: [song.lng, song.lat], zoom: Math.max(this.map.getZoom(), 14) })
+      this.map.flyTo({ center: [song.lng, song.lat], zoom: Math.max(this.map.getZoom(), 13) })
     }
   }
 
-  // NEW: write the song info into the panel
-  fillDetail(song, index) {
+  // load the full song info from Rails and show it
+  async openSong(id, { rank = null, fit = false } = {}) {
+    this.selectedId = id
+
+    const params = new URLSearchParams({ period: this.periodTarget.value })
+    const response = await fetch(`/around_me/songs/${id}?${params}`, {
+      headers: { Accept: "application/json" }
+    })
+    if (!response.ok) return this.backToList()
+
+    const song = await response.json()
+    if (this.selectedId !== id) return // another song was clicked meanwhile
+
+    this.fillDetail(song, rank)
+    this.listPanelTarget.classList.add("d-none")
+    this.detailTarget.classList.remove("d-none")
+    this.showSpots(song.spots, fit)
+
+    history.replaceState(null, "", `/around_me?song_id=${id}`)
+  }
+
+  fillDetail(song, rank) {
     const field = (name) => this.detailTarget.querySelector(`[data-field="${name}"]`)
 
-    field("rank").textContent = `#${index + 1}`
+    // Rank only when we come from the top 10
+    field("rank").textContent = rank ? `#${rank}` : ""
+    field("rank").classList.toggle("d-none", !rank)
+
     field("title").textContent = song.title
     field("artist").textContent = song.artist
     field("genre").textContent = song.genre || "Unknown genre"
     field("plays").textContent = song.plays
     field("listeners").textContent = song.listeners
+    field("period").textContent = this.periodTarget.selectedOptions[0].text
 
     const cover = field("cover")
     if (song.cover_url) {
@@ -145,34 +174,82 @@ export default class extends Controller {
     } else {
       cover.classList.add("d-none")
     }
+
+    // Friends
+    const friends = field("friends")
+    friends.innerHTML = ""
+    if (song.friends.length === 0) {
+      friends.innerHTML = '<small class="text-muted">None of your friends played it yet.</small>'
+    } else {
+      song.friends.forEach((username) => {
+        const badge = document.createElement("span")
+        badge.className = "badge rounded-pill bg-primary-subtle text-primary-emphasis"
+        badge.textContent = `@${username}`
+        friends.appendChild(badge)
+      })
+    }
+
+    // Links
+    field("spotify").href = song.spotify_url
+    const lastfm = field("lastfm")
+    lastfm.classList.toggle("d-none", !song.lastfm_url)
+    if (song.lastfm_url) lastfm.href = song.lastfm_url
   }
 
-  // NEW: back to the top 10
+  //red circles where the song is played (bigger = more plays)
+  showSpots(spots, fit) {
+    this.removeMarkers()
+
+    const maxPlays = Math.max(...spots.map((spot) => spot.plays), 1)
+
+    this.markers = spots.map((spot) => {
+      const size = 14 + Math.round((spot.plays / maxPlays) * 26) // from 14px to 40px
+
+      const element = document.createElement("div")
+      element.className = "rounded-circle bg-danger opacity-75 border border-2 border-white shadow"
+      element.style.width = `${size}px`
+      element.style.height = `${size}px`
+      element.style.cursor = "pointer"
+
+      const popup = new mapboxgl.Popup({ offset: 10 }).setText(`${spot.plays} plays here`)
+
+      return new mapboxgl.Marker(element)
+        .setLngLat([spot.lng, spot.lat])
+        .setPopup(popup)
+        .addTo(this.map)
+    })
+
+    if (fit && spots.length > 0) {
+      const bounds = new mapboxgl.LngLatBounds()
+      spots.forEach((spot) => bounds.extend([spot.lng, spot.lat]))
+      this.map.fitBounds(bounds, { padding: 60, maxZoom: 14 })
+    }
+  }
+
   backToList() {
     this.selectedId = null
     this.detailTarget.classList.add("d-none")
     this.listPanelTarget.classList.remove("d-none")
+    history.replaceState(null, "", "/around_me") // 6b
     this.loadSongs()
   }
 
-    // Click on an empty part of the map → close the song panel
   closeOnMapClick(event) {
     if (event.originalEvent.target.closest(".mapboxgl-marker")) return
     this.closeDetail()
   }
 
-  // Close the song panel only if one is open
   closeDetail() {
     if (this.selectedId) this.backToList()
   }
 
-    // Called when a filter changes
+  // ---------- FILTERS ----------
+
   filter() {
     this.updateTitle()
     this.backToList()
   }
 
-  // "Top 10 in this area" → "Top 10 · Pop · Today"
   updateTitle() {
     const parts = ["Top 10"]
     if (this.genreTarget.value) parts.push(this.genreTarget.selectedOptions[0].text)
@@ -180,12 +257,11 @@ export default class extends Controller {
     this.titleTarget.textContent = parts.join(" · ")
   }
 
-  // NEW: selected marker in red, others in blue
-  highlightMarkers() {
-    this.markers.forEach((marker, index) => {
-      const selected = this.songs[index].id === this.selectedId
-      marker.getElement().classList.toggle("bg-danger", selected)
-      marker.getElement().classList.toggle("bg-primary", !selected)
-    })
+  // ---------- HELPERS ----------
+
+  // remove every marker (top 10 badges or song spots)
+  removeMarkers() {
+    this.markers.forEach((marker) => marker.remove())
+    this.markers = []
   }
 }
