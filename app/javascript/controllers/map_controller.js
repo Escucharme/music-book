@@ -24,6 +24,7 @@ export default class extends Controller {
     this.map.on("moveend", () => {
       if (!this.selectedId) this.loadSongs() // NEW: freeze the top while a song is open
     })
+    this.map.on("click", (event) => this.closeOnMapClick(event))
 
     this.centerOnUser()
   }
@@ -153,6 +154,18 @@ export default class extends Controller {
     this.listPanelTarget.classList.remove("d-none")
     this.loadSongs()
   }
+
+    // Click on an empty part of the map → close the song panel
+  closeOnMapClick(event) {
+    if (event.originalEvent.target.closest(".mapboxgl-marker")) return
+    this.closeDetail()
+  }
+
+  // Close the song panel only if one is open
+  closeDetail() {
+    if (this.selectedId) this.backToList()
+  }
+
     // Called when a filter changes
   filter() {
     this.updateTitle()

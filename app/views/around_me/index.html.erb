@@ -7,6 +7,7 @@
 
 <div class="row g-3"
      data-controller="map"
+     data-action="keydown.esc@window->map#closeDetail"
      data-map-token-value="<%= ENV.fetch('MAPBOX_API_KEY', nil) %>"
      data-map-url-value="<%= around_me_path(format: :json) %>"
      data-map-latitude-value="<%= current_user.latitude || 50.8503 %>"
