@@ -5,14 +5,16 @@
   <p class="text-muted mb-0">Discover what people are listening to near you.</p>
 <% end %>
 
-<div class="row g-3">
+<div class="row g-3"
+     data-controller="map"
+     data-map-token-value="<%= ENV.fetch('MAPBOX_API_KEY', nil) %>"
+     data-map-url-value="<%= around_me_path(format: :json) %>"
+     data-map-latitude-value="<%= current_user.latitude || 50.8503 %>"
+     data-map-longitude-value="<%= current_user.longitude || 4.3517 %>">
+
   <div class="col-lg-5">
     <div class="position-relative rounded shadow-sm overflow-hidden" style="height: 450px;">
-      <div class="w-100 h-100"
-           data-controller="map"
-           data-map-token-value="<%= ENV.fetch('MAPBOX_API_KEY', nil) %>"
-           data-map-latitude-value="<%= current_user.latitude || 50.8503 %>"
-           data-map-longitude-value="<%= current_user.longitude || 4.3517 %>"></div>
+      <div class="w-100 h-100" data-map-target="container"></div>
 
       <div class="position-absolute top-0 start-0 m-2 p-2 bg-white rounded shadow-sm"
            style="width: 200px; z-index: 1;">
@@ -31,10 +33,60 @@
 
   <div class="col-lg-7">
     <div class="card shadow-sm" style="height: 450px;">
-      <div class="card-body overflow-auto">
-        <h5 class="card-title">Top 10 in this area</h5>
-        <p class="text-muted mb-0">Loading…</p>
+      <div class="card-body d-flex flex-column overflow-auto">
+
+        <%# Panel 1 : top 10 %>
+        <div class="d-flex flex-column h-100" data-map-target="listPanel">
+          <h5 class="card-title">Top 10 in this area</h5>
+          <ul class="list-group list-group-flush overflow-auto" data-map-target="list">
+            <li class="list-group-item text-muted">Loading…</li>
+          </ul>
+        </div>
+
+        <%# Panel 2 : selected song %>
+        <div class="d-none" data-map-target="detail">
+          <button type="button" class="btn btn-link btn-sm px-0 mb-3 text-decoration-none"
+                  data-action="map#backToList">← Back to top 10</button>
+
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <img class="rounded d-none" width="96" height="96" alt="Cover" data-field="cover">
+            <div class="overflow-hidden">
+              <span class="badge rounded-pill bg-danger mb-2" data-field="rank"></span>
+              <h4 class="mb-1 text-truncate" data-field="title"></h4>
+              <p class="text-muted mb-2" data-field="artist"></p>
+              <span class="badge bg-light text-dark" data-field="genre"></span>
+            </div>
+          </div>
+
+          <div class="row g-2 text-center">
+            <div class="col">
+              <div class="border rounded p-3">
+                <div class="fs-3 fw-bold" data-field="plays"></div>
+                <small class="text-muted">plays in this area</small>
+              </div>
+            </div>
+            <div class="col">
+              <div class="border rounded p-3">
+                <div class="fs-3 fw-bold" data-field="listeners"></div>
+                <small class="text-muted">listeners in this area</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
+
+  <template data-map-target="template">
+    <li class="list-group-item d-flex align-items-center gap-3">
+      <span class="badge rounded-pill bg-primary" data-field="rank"></span>
+      <img class="rounded d-none" width="40" height="40" alt="Cover" data-field="cover">
+      <div class="flex-grow-1 overflow-hidden">
+        <div class="fw-bold text-truncate" data-field="title"></div>
+        <small class="text-muted" data-field="artist"></small>
+      </div>
+      <small class="text-muted text-nowrap" data-field="stats"></small>
+    </li>
+  </template>
 </div>
