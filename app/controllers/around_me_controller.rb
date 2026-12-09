@@ -1,7 +1,14 @@
 class AroundMeController < ApplicationController
+  PERIODS = {
+    "hour"  => -> { 1.hour.ago },
+    "today" => -> { Time.current.beginning_of_day },
+    "week"  => -> { 7.days.ago },
+    "month" => -> { 30.days.ago }
+  }.freeze
+
   def index
     respond_to do |format|
-      format.html
+      format.html { @genres = available_genres }
       format.json { render json: top_songs }
     end
   end
@@ -9,10 +16,13 @@ class AroundMeController < ApplicationController
   private
 
   def top_songs
-    listenings = Listening.recent.with_location.shared
+    listenings = Listening.with_location.shared.since(period_start)
     listenings = listenings.within_bounds(bounds) if bounds
 
-    Song.top_from(listenings).map do |song|
+    songs = Song.all
+    songs = songs.where(genre: params[:genre]) if params[:genre].present?
+
+    songs.top_from(listenings).map do |song|
       {
         id: song.id,
         title: song.title,
@@ -25,6 +35,14 @@ class AroundMeController < ApplicationController
         lng: song.lng.to_f
       }
     end
+  end
+
+  def period_start
+    (PERIODS[params[:period]] || PERIODS["week"]).call
+  end
+
+  def available_genres
+    Song.where.not(genre: [nil, ""]).distinct.order(:genre).pluck(:genre)
   end
 
   def bounds

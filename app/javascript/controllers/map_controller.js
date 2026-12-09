@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import mapboxgl from "mapbox-gl"
 
 export default class extends Controller {
-  static targets = ["container", "list", "template", "listPanel", "detail"] // NEW: listPanel, detail
+  static targets = ["container", "list", "template", "listPanel", "detail", "genre", "period", "title"]
   static values = { token: String, url: String, latitude: Number, longitude: Number }
 
   connect() {
@@ -49,7 +49,9 @@ export default class extends Controller {
       north: bounds.getNorth(),
       south: bounds.getSouth(),
       east: bounds.getEast(),
-      west: bounds.getWest()
+      west: bounds.getWest(),
+      genre: this.genreTarget.value,
+      period: this.periodTarget.value
     })
 
     const response = await fetch(`${this.urlValue}?${params}`, {
@@ -83,7 +85,7 @@ export default class extends Controller {
 
     if (this.songs.length === 0) {
       this.listTarget.innerHTML =
-        '<li class="list-group-item text-muted">No songs played in this area yet. Try zooming out.</li>'
+      '<li class="list-group-item text-muted">No songs match these filters in this area. Try zooming out or changing filters.</li>'
       return
     }
 
@@ -150,6 +152,19 @@ export default class extends Controller {
     this.detailTarget.classList.add("d-none")
     this.listPanelTarget.classList.remove("d-none")
     this.loadSongs()
+  }
+    // Called when a filter changes
+  filter() {
+    this.updateTitle()
+    this.backToList()
+  }
+
+  // "Top 10 in this area" → "Top 10 · Pop · Today"
+  updateTitle() {
+    const parts = ["Top 10"]
+    if (this.genreTarget.value) parts.push(this.genreTarget.selectedOptions[0].text)
+    parts.push(this.periodTarget.selectedOptions[0].text)
+    this.titleTarget.textContent = parts.join(" · ")
   }
 
   // NEW: selected marker in red, others in blue

@@ -18,15 +18,17 @@
 
       <div class="position-absolute top-0 start-0 m-2 p-2 bg-white rounded shadow-sm"
            style="width: 200px; z-index: 1;">
-        <select class="form-select form-select-sm mb-1">
-          <option>All genres</option>
-        </select>
-        <select class="form-select form-select-sm">
-          <option>This week</option>
-          <option>Today</option>
-          <option>Last hour</option>
-          <option>This month</option>
-        </select>
+        <%= select_tag :genre,
+              options_for_select(@genres.map { |genre| [genre.capitalize, genre] }),
+              include_blank: "All genres",
+              class: "form-select form-select-sm mb-1",
+              data: { map_target: "genre", action: "change->map#filter" } %>
+
+        <%= select_tag :period,
+              options_for_select([["This week", "week"], ["Today", "today"],
+                                  ["Last hour", "hour"], ["This month", "month"]], "week"),
+              class: "form-select form-select-sm",
+              data: { map_target: "period", action: "change->map#filter" } %>
       </div>
     </div>
   </div>
@@ -37,7 +39,7 @@
 
         <%# Panel 1 : top 10 %>
         <div class="d-flex flex-column h-100" data-map-target="listPanel">
-          <h5 class="card-title">Top 10 in this area</h5>
+          <h5 class="card-title" data-map-target="title">Top 10 in this area</h5>
           <ul class="list-group list-group-flush overflow-auto" data-map-target="list">
             <li class="list-group-item text-muted">Loading…</li>
           </ul>
