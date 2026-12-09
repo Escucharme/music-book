@@ -20,11 +20,11 @@ export default class extends Controller {
   }
 
   display(data) {
-    if (!data.connected) return this.showMessage("Aucun compte Last.fm connecté")
-    if (!data.track) return this.showMessage("Rien en écoute")
+    if (!data.connected) return this.showMessage("No Last.fm account connected")
+    if (!data.track) return this.showMessage("Nothing playing")
 
     const track = data.track
-    this.labelTarget.textContent = track.playing ? this.prefixValue : "Écouté récemment"
+    this.labelTarget.textContent = track.playing ? this.prefixValue : "Recently played"
     this.titleTarget.textContent = track.title
     this.artistTarget.textContent = track.artist
 
