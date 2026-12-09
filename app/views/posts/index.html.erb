@@ -23,9 +23,5 @@
 <% end %>
 
 <% @posts.each do |post| %>
-  <div>
-    <p><strong><%= post.user.username %></strong></p>
-    <p><%= post.song.title %> – <%= post.song.artist_name %></p>
-    <p><%= post.caption %></p>
-  </div>
+ <%= render "posts/post", post: post %>
 <% end %>

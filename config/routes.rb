@@ -13,6 +13,8 @@ Rails.application.routes.draw do
 
   resources :be_musics, only: [:create, :destroy]
 
+  resources :connected_accounts, only: [:create, :destroy]
+
   resources :users, only: [:index, :show, :edit, :update] do
     resources :friendships, only: [:create]
   end
