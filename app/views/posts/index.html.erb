@@ -1,5 +1,7 @@
+<% content_for :page_title do %>
 <h1>Feed</h1>
-
+<% end %>
+<div class="box">
 <h2>Be Music</h2>
 
 <% unless @my_be_music %>
@@ -15,7 +17,8 @@
     <%= be_music.song.title %> – <%= be_music.song.artist_name %>
   </p>
 <% end %>
-
+</div>
+<div class="box">
 <%= simple_form_for @post do |f| %>
   <%= f.association :song, label_method: :title %>
   <%= f.input :caption %>
@@ -25,3 +28,4 @@
 <% @posts.each do |post| %>
  <%= render "posts/post", post: post %>
 <% end %>
+</div>
