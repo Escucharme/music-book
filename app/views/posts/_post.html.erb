@@ -1,0 +1,7 @@
+<div>
+ <em><%= post.user.username %></em>
+  <% if post.caption.present? %>
+  <div>  <strong> <%= post.caption %> </strong> </div>
+  <% end %>
+  <div><%= post.song.artist_name%> - <%= post.song.title %></div>
+</div>

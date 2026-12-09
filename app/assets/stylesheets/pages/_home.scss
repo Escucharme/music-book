@@ -1,1 +1,7 @@
 // Specific CSS for your home-page
+.centered-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
