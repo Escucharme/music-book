@@ -1,2 +1,14 @@
-<h1>Pages#home</h1>
-<p>Find me in app/views/pages/home.html.erb</p>
+<div class="landing">
+  <div class="landing-content text-center">
+    <h1 class="landing-title">Welcome to MusicBook</h1>
+    <p class="landing-subtitle">
+      Share what you're listening to, discover music around you
+      and see what your friends are playing.
+    </p>
+
+    <div class="d-flex justify-content-center gap-3 mt-4">
+      <%= link_to "Sign up", new_user_registration_path, class: "btn btn-dark btn-lg" %>
+      <%= link_to "Log in", new_user_session_path, class: "btn btn-outline-dark btn-lg" %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,33 @@
+<div class="box">
+  <h2>Edit profile</h2>
+  <%= simple_form_for @user do |f| %>
+    <%= f.input :username, label: "Username" %>
+    <%= f.input :first_name, label: "First name" %>
+    <%= f.input :last_name, label: "Last name" %>
+    <%= f.input :bio, label: "About you" %>
+    <%= f.input :city, label: "City" %>
+    <%= f.input :location_sharing, label: "Share my location (for Around Me)" %>
+    <%= f.submit "Save", class: "btn btn-dark btn-lg" %>
+  <% end %>
+</div>
+<% content_for :sidebar do %>
+  <div class="box">
+    <h2>Last.fm</h2>
+    <% if @lastfm_account %>
+      <p>
+        Connected as <strong><%= @lastfm_account.uid %></strong>
+        <%= link_to connected_account_path(@lastfm_account),
+        data: { turbo_method: :delete, turbo_confirm: "Disconnect Last.fm?" },
+        class: "text-danger ms-2",
+        title: "Disconnect" do %>
+          <i class="fa-solid fa-xmark"></i>
+        <% end %>
+      </p>
+    <% else %>
+      <%= simple_form_for @connected_account do |f| %>
+        <%= f.input :uid, label: "Last.fm username" %>
+        <%= f.submit "Connect", class: "btn btn-dark btn-lg" %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

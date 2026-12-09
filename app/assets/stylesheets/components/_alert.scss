@@ -3,4 +3,12 @@
   bottom: 16px;
   right: 16px;
   z-index: 1000;
+  animation: fade-out 0.5s ease 3s forwards;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }

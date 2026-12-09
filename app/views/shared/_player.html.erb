@@ -1,8 +1,8 @@
-<div class="card shadow-sm"
+<div class="box"
      data-controller="player"
      data-player-url-value="<%= now_playing_path(user_id: user.id) %>"
      data-player-prefix-value="<%= user == current_user ? 'Now playing' : "#{user.username} is listening to" %>">
-  <div class="card-body d-flex align-items-center gap-3">
+  <div class="d-flex align-items-center gap-3">
     <img data-player-target="cover" class="rounded d-none" width="64" height="64" alt="Cover">
     <div class="flex-grow-1 overflow-hidden">
       <small class="text-muted" data-player-target="label">Loading…</small>
