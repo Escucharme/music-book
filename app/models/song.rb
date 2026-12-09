@@ -7,4 +7,20 @@ class Song < ApplicationRecord
 
   validates :title, :artist_name, presence: true
   validates :spotify_id, uniqueness: true, allow_nil: true
+
+  def self.top_from(listenings, limit: 10)
+    joins(:listenings)
+      .merge(listenings)
+      .group(:id)
+      .having("COUNT(DISTINCT listenings.user_id) >= 2")
+      .select(
+        "songs.*",
+        "COUNT(listenings.id) AS plays_count",
+        "COUNT(DISTINCT listenings.user_id) AS listeners_count",
+        "AVG(listenings.latitude) AS lat",
+        "AVG(listenings.longitude) AS lng"
+      )
+      .order("plays_count DESC")
+      .limit(limit)
+  end
 end

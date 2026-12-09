@@ -22,6 +22,7 @@ Rails.application.routes.draw do
 
   resources :listenings, only: [:create]
   get "around_me", to: "around_me#index"
+  get "around_me/songs/:id", to: "around_me#song", as: :around_me_song, defaults: { format: :json }
   get "now_playing", to: "now_playing#show"
 
   resources :playlists, only: [:show, :new, :create, :update, :destroy] do
