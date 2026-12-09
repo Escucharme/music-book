@@ -1,32 +1,25 @@
 <div>
-
-      <h2> hello <%= @user.username %> </h2>
-
-
+  <% content_for :page_title do %>
+    <h2> hello <%= @user.username %> </h2>
+  <% end %>
 </div>
-
-
-
+<div class="box">
+  <h2>friends</h2>
+  <% @friends.each do |friend| %>
+    <%= render "users/user", user: friend %>
+  <% end  %>
+</div>
+<div class="box">
+  <h2> your recent posts</h2>
+  <% @posts.each do |post| %>
+    <%= render "posts/post", post: post %>
+  <% end %>
+</div>
+<% content_for :sidebar do %>
   <div class="box">
-    <h2>friends</h2>
-    <% @friends.each do |friend| %>
-      <%= render "users/user", user: friend %>
-    <% end  %>
-  </div>
-
-  <div class="box">
-          <h2> your recent posts</h2>
-
-    <% @posts.each do |post| %>
-      <%= render "posts/post", post: post %>
+    <h2>playlists</h2>
+    <% @playlists.each do |playlist| %>
+      <%= render "playlists/playlist", playlist: playlist %>
     <% end %>
   </div>
-
-<% content_for :sidebar do %>
-    <div class="box">
-      <h2>playlists</h2>
-      <% @playlists.each do |playlist| %>
-        <%= render "playlists/playlist", playlist: playlist %>
-      <% end %>
-    </div>
 <% end %>

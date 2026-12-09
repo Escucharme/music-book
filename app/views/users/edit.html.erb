@@ -1,5 +1,7 @@
-<div class="box">
+<% content_for :page_title do %>
   <h2>Edit profile</h2>
+<% end %>
+<div class="box">
   <%= simple_form_for @user do |f| %>
     <%= f.input :username, label: "Username" %>
     <%= f.input :first_name, label: "First name" %>
