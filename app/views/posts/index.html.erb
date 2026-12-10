@@ -1,31 +1,73 @@
+<%# ---------- TOP LEFT (next to the player): BeMusic of the day ---------- %>
 <% content_for :page_title do %>
-<h1>Feed</h1>
-<% end %>
-<div class="box">
-<h2>Be Music</h2>
+  <div class="box mb-0 h-100 px-3 py-2 d-flex flex-column justify-content-center">
+    <small class="fw-bold d-block mb-1">BeMusic</small>
+    <div class="d-flex align-items-center">
+      <div class="d-flex gap-2 overflow-auto">
+        <%# "+" circle to post my BeMusic (only if not posted yet today) %>
+        <% unless @my_be_music %>
+          <div class="text-center flex-shrink-0">
+            <button type="button"
+                    class="btn btn-outline-primary rounded-circle d-flex align-items-center justify-content-center p-0"
+                    style="width: 38px; height: 38px; border-style: dashed;"
+                    data-bs-toggle="collapse" data-bs-target="#be-music-form"
+                    aria-expanded="false" title="Post my BeMusic">+</button>
+            <small class="d-block text-muted" style="font-size: 0.7rem;">You</small>
+          </div>
+        <% end %>
 
-<% unless @my_be_music %>
-  <%= simple_form_for @be_music do |f| %>
+        <%# One circle per BeMusic, with the song cover %>
+        <% @be_musics.each do |be_music| %>
+          <% song = be_music.song %>
+          <% ring = be_music.user == current_user ? "border border-3 border-primary" : "border border-2 border-white shadow-sm" %>
+          <%= link_to around_me_path(song_id: song.id),
+                class: "text-center text-decoration-none text-reset flex-shrink-0",
+                title: "#{song.title} — #{song.artist_name} (@#{be_music.user.username})" do %>
+            <% if song.cover_url.present? %>
+              <%= image_tag song.cover_url, alt: song.title, width: 38, height: 38,
+                    class: "rounded-circle #{ring}", style: "object-fit: cover;" %>
+            <% else %>
+              <span class="rounded-circle bg-primary-subtle text-primary-emphasis d-flex align-items-center justify-content-center <%= ring %>"
+                    style="width: 38px; height: 38px;">♪</span>
+            <% end %>
+            <small class="d-block text-truncate" style="max-width: 44px; font-size: 0.7rem;">@<%= be_music.user.username %></small>
+          <% end %>
+        <% end %>
+
+        <% if @be_musics.empty? && @my_be_music %>
+          <p class="text-muted small mb-0">No BeMusic yet today.</p>
+        <% end %>
+      </div>
+    </div>
+
+    <%# The form, hidden until the "+" circle is clicked %>
+    <% unless @my_be_music %>
+      <div class="collapse mt-2" id="be-music-form">
+        <%= simple_form_for @be_music, html: { class: "d-flex gap-2 align-items-start" } do |f| %>
+          <%= f.association :song,
+                label: false,
+                prompt: "Pick today's song",
+                label_method: ->(song) { "#{song.title} — #{song.artist_name}" },
+                input_html: { class: "form-select-sm" },
+                wrapper_html: { class: "flex-grow-1 mb-0" } %>
+          <%= f.submit "Post", class: "btn btn-sm btn-primary" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<%# ---------- FEED ---------- %>
+<div class="box">
+  <h2 class="h4 mb-3">Feed</h2>
+
+  <%= simple_form_for @post do |f| %>
     <%= f.association :song, label_method: :title %>
-    <%= f.submit "Be Music posten" %>
+    <%= f.input :caption %>
+    <%= f.submit "Post" %>
   <% end %>
-<% end %>
 
-<% @be_musics.each do |be_music| %>
-  <p>
-    <strong><%= be_music.user.email %></strong>:
-    <%= be_music.song.title %> – <%= be_music.song.artist_name %>
-  </p>
-<% end %>
-</div>
-<div class="box">
-<%= simple_form_for @post do |f| %>
-  <%= f.association :song, label_method: :title %>
-  <%= f.input :caption %>
-  <%= f.submit "Post" %>
-<% end %>
-
-<% @posts.each do |post| %>
- <%= render "posts/post", post: post %>
-<% end %>
+  <% @posts.each do |post| %>
+    <%= render "posts/post", post: post %>
+  <% end %>
 </div>
