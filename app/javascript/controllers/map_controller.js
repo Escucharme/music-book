@@ -101,7 +101,7 @@ export default class extends Controller {
 
     this.songs.forEach((song, index) => {
       const item = this.templateTarget.content.firstElementChild.cloneNode(true)
-      
+
       item.querySelector('[data-field="stats"]').textContent =
         `${song.plays} plays · ${song.listeners} listeners`
       item.querySelector('[data-field="rank"]').textContent = index + 1
@@ -195,6 +195,12 @@ export default class extends Controller {
     const lastfm = field("lastfm")
     lastfm.classList.toggle("d-none", !song.lastfm_url)
     if (song.lastfm_url) lastfm.href = song.lastfm_url
+
+        // "Add to playlist": tell the form which song to add
+    const addForm = this.detailTarget.querySelector("[data-add-to-playlist]")
+    if (addForm) {
+      addForm.querySelector('[data-song-field="song_id"]').value = song.id
+    }
   }
 
   //red circles where the song is played (bigger = more plays)
