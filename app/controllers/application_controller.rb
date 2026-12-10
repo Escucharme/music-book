@@ -20,7 +20,6 @@ def set_search_results
     query = "%#{params[:query]}%"
     @search_users = User.where("username ILIKE ?", query)
     @search_songs = Song.where("title ILIKE ?", query)
-    @search_artists = Song.where("artist_name ILIKE ?", query).distinct.pluck(:artist_name)
   end
 
 end

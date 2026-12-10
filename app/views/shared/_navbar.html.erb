@@ -28,23 +28,17 @@
               <% if @search_songs.any? %>
                 <div class="list-group-item bg-light text-muted small fw-bold">Songs</div>
                 <% @search_songs.each do |song| %>
-                  <%= link_to "#{song.title} - #{song.artist_name}", song.lastfm_link, target: "_blank", class: "list-group-item list-group-item-action" %>
+                  <%= link_to "#{song.title} - #{song.artist_name}", around_me_path(song_id: song.id), class: "list-group-item list-group-item-action", data: { turbo_frame: "_top" } %>
                 <% end %>
               <% end %>
-              <% if @search_artists.any? %>
-                <div class="list-group-item bg-light text-muted small fw-bold">Artists</div>
-                <% @search_artists.each do |artist| %>
-                  <%= link_to artist, "https://www.last.fm/music/#{CGI.escape(artist)}", target: "_blank", class: "list-group-item list-group-item-action" %>
-                <% end %>
-              <% end %>
-              <% if @search_users.empty? && @search_songs.empty? && @search_artists.empty? %>
+              <% if @search_users.empty? && @search_songs.empty? %>
                 <span class="list-group-item text-muted">no results</span>
               <% end %>
             </div>
           <% end %>
         <% end %>
       </div>
-      <div class="dropdown">
+      <div class="dropdown mt-1 me-2">
         <a href="#" class="position-relative d-inline-block text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false">
           <%= render "shared/avatar", user: current_user %>
           <% if current_user.pending_requests_count > 0 %>
@@ -58,6 +52,9 @@
             Signed in as <strong><%= current_user.username %></strong>
           </span>
           <div class="dropdown-divider"></div>
+          <% if current_user.pending_requests_count > 0 %>
+            <%= link_to "friend requests (#{current_user.pending_requests_count})", user_path(current_user), class: "dropdown-item fw-bold" %>
+          <% end %>
           <%= link_to "My profile", user_path(current_user), class: "dropdown-item" %>
           <%= link_to "Edit profile", edit_user_path(current_user), class: "dropdown-item" %>
           <div class="dropdown-divider"></div>

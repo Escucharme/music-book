@@ -5,6 +5,7 @@ class UsersController < ApplicationController
     @player_user = @user
     @playlists = @user.playlists
     @friends = @user.friends
+    @pending_requests = current_user.received_friendships.where(status: "pending")
   end
 
   def edit
