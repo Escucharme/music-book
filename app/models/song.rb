@@ -20,7 +20,7 @@ class Song < ApplicationRecord
         "AVG(listenings.latitude) AS lat",
         "AVG(listenings.longitude) AS lng"
       )
-      .order("plays_count DESC")
+      .order("listeners_count DESC, plays_count DESC")
       .limit(limit)
   end
 end
