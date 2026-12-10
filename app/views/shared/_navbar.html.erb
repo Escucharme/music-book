@@ -34,7 +34,7 @@
               <% if @search_artists.any? %>
                 <div class="list-group-item bg-light text-muted small fw-bold">Artists</div>
                 <% @search_artists.each do |artist| %>
-                  <span class="list-group-item"><%= artist %></span>
+                  <%= link_to artist, "https://www.last.fm/music/#{CGI.escape(artist)}", target: "_blank", class: "list-group-item list-group-item-action" %>
                 <% end %>
               <% end %>
               <% if @search_users.empty? && @search_songs.empty? && @search_artists.empty? %>
