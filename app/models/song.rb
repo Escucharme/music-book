@@ -23,4 +23,11 @@ class Song < ApplicationRecord
       .order("plays_count DESC")
       .limit(limit)
   end
+
+def lastfm_link
+    return lastfm_url if lastfm_url.present?
+
+    "https://www.last.fm/music/#{CGI.escape(artist_name)}/_/#{CGI.escape(title)}"
+
+  end
 end

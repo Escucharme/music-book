@@ -1,6 +1,25 @@
 <div>
   <% content_for :page_title do %>
-    <h2> hello <%= @user.username %> </h2>
+    <% if @user == current_user %>
+      <h2>hello <%= @user.username %></h2>
+    <% else %>
+      <h2><%= @user.username %>'s profile</h2>
+    <% end %>
+    <% if current_user.friends.include?(@user) %>
+      <p>
+        you are friends
+        <%= link_to friendship_path(current_user.friendship_with(@user)),
+    data: { turbo_method: :delete, turbo_confirm: "Remove friend?" },
+    class: "text-danger ms-2",
+    title: "Remove friend" do %>
+          <i class="fa-solid fa-xmark"></i>
+        <% end %>
+      </p>
+    <% elsif current_user.sent_friendships.find_by(receiver: @user, status: "pending") %>
+      <p class="text-muted">request sent</p>
+    <% elsif @user != current_user %>
+      <%= link_to "add friend", user_friendships_path(@user), data: { turbo_method: :post }, class: "btn btn-dark mb-3" %>
+    <% end %>
   <% end %>
 </div>
 <div class="box">
@@ -10,7 +29,7 @@
   <% end  %>
 </div>
 <div class="box">
-  <h2> your recent posts</h2>
+  <h2> recent posts</h2>
   <% @posts.each do |post| %>
     <%= render "posts/post", post: post %>
   <% end %>

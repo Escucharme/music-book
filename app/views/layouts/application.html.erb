@@ -26,7 +26,11 @@
     <%= render "shared/flashes" %>
     <% if user_signed_in? %>
       <div class="container my-3">
+        <% if content_for?(:page_title) %>
+                  <div class="box">
           <%= yield :page_title %>
+               </div>
+                       <% end %>
         <div class="row g-3">
           <div class="col-lg-8"><%= yield %></div>
           <div class="col-lg-4"><%= render "shared/player", user: @player_user || current_user %> <%= yield :sidebar %></div>
