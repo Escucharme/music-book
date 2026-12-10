@@ -75,6 +75,15 @@
             <% if playlist_song.added_by && playlist_song.added_by != @playlist.user %>
               <small class="text-muted text-nowrap">added by @<%= playlist_song.added_by.username %></small>
             <% end %>
+            <% if @playlist.owned_by?(current_user) %>
+              <%= button_to playlist_playlist_song_path(@playlist, playlist_song),
+                    method: :delete,
+                    class: "btn btn-sm btn-link text-danger text-decoration-none p-0",
+                    title: "Remove from playlist",
+                    form: { data: { turbo_confirm: "Remove \"#{song.title}\" from this playlist?" } } do %>
+                ✕
+              <% end %>
+            <% end %>
           </li>
         <% end %>
       </ol>
