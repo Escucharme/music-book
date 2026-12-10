@@ -26,20 +26,18 @@
     <%= render "shared/flashes" %>
     <% if user_signed_in? %>
       <div class="container my-3">
-        <% if content_for?(:player_on_top) %>
-          <%# Pages like Around Me: title + small player on top, page full width below %>
-          <div class="row g-3 mb-3 align-items-center">
-            <div class="col-lg-8"><%= yield :page_title %></div>
-            <div class="col-lg-4"><%= render "shared/player", user: @player_user || current_user %></div>
-          </div>
-          <%= yield %>
-        <% else %>
-          <%# Default: page on the left, player + sidebar on the right %>
-          <%= yield :page_title %>
+        <%# Title on the left, player on the top right %>
+        <div class="row g-3 mb-3 align-items-center">
+          <div class="col-lg-8"><%= yield :page_title %></div>
+          <div class="col-lg-4"><%= render "shared/player", user: @player_user || current_user %></div>
+        </div>
+        <% if content_for?(:sidebar) %>
           <div class="row g-3">
             <div class="col-lg-8"><%= yield %></div>
-            <div class="col-lg-4"><%= render "shared/player", user: @player_user || current_user %> <%= yield :sidebar %></div>
+            <div class="col-lg-4"><%= yield :sidebar %></div>
           </div>
+        <% else %>
+          <%= yield %>
         <% end %>
       </div>
     <% else %>
