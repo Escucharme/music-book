@@ -101,12 +101,13 @@ export default class extends Controller {
 
     this.songs.forEach((song, index) => {
       const item = this.templateTarget.content.firstElementChild.cloneNode(true)
-
+      
+      item.querySelector('[data-field="stats"]').textContent =
+        `${song.plays} plays · ${song.listeners} listeners`
       item.querySelector('[data-field="rank"]').textContent = index + 1
       item.querySelector('[data-field="title"]').textContent = song.title
       item.querySelector('[data-field="artist"]').textContent = song.artist
-      item.querySelector('[data-field="stats"]').textContent =
-        `${song.plays} plays · ${song.listeners} listeners`
+
 
       if (song.cover_url) {
         const cover = item.querySelector('[data-field="cover"]')
