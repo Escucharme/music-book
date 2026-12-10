@@ -9,7 +9,7 @@
           <%= link_to "Around Me", around_me_path, class: nav_link_class(around_me_path) %>
         </li>
         <li class="nav-item">
-          <%= link_to "AI system", "#", class: "nav-link px-3" %>
+          <%= link_to "Playlists", playlists_path, class: nav_link_class(playlists_path) %>
         </li>
       </ul>
       <div class="position-relative me-3">
@@ -46,9 +46,7 @@
       </div>
       <div class="dropdown">
         <a href="#" class="position-relative d-inline-block text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false">
-          <span class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-            <%= current_user.username.first.upcase %>
-          </span>
+          <%= render "shared/avatar", user: current_user %>
           <% if current_user.pending_requests_count > 0 %>
             <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
               <%= current_user.pending_requests_count %>
