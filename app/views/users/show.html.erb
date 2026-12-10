@@ -1,14 +1,12 @@
 <% content_for :page_title do %>
   <div class="d-flex align-items-center gap-3 mb-3">
     <%= render "shared/avatar", user: @user, size: 56 %>
-
     <div>
       <% if @user == current_user %>
         <h1 class="h3 mb-0">hello <%= @user.first_name.presence || @user.username %></h1>
       <% else %>
         <h1 class="h3 mb-0"><%= @user.first_name.presence || @user.username %>'s profile</h1>
       <% end %>
-
       <% if current_user.friends.include?(@user) %>
         <p class="mb-0">
           you are friends
@@ -25,6 +23,15 @@
         <%= link_to "add friend", user_friendships_path(@user), data: { turbo_method: :post }, class: "btn btn-dark btn-sm mt-1" %>
       <% end %>
     </div>
+  </div>
+<% end %>
+<% if @user == current_user && @pending_requests.any? %>
+  <div class="box">
+    <h2>friend requests</h2>
+    <% @pending_requests.each do |friendship| %>
+      <p><%= link_to friendship.requester.username, user_path(friendship.requester) %>
+        <%= link_to "accept", friendship_path(friendship), data: { turbo_method: :patch }, class: "btn btn-dark btn-sm ms-2" %></p>
+    <% end %>
   </div>
 <% end %>
 <div class="box">

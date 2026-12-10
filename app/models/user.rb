@@ -9,6 +9,7 @@ class User < ApplicationRecord
   has_many :be_musics, dependent: :destroy
   has_many :playlists, -> { order(:position) }, dependent: :destroy
   has_many :added_playlist_songs, class_name: "PlaylistSong", foreign_key: :added_by_id, dependent: :nullify
+  has_one_attached :photo
 
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
