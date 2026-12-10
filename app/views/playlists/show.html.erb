@@ -7,10 +7,8 @@
     <div>
       <% if @owner == current_user %>
         <h1 class="h3 mb-0">my playlists</h1>
-        <small class="text-muted">@<%= current_user.username %></small>
       <% else %>
         <h1 class="h3 mb-0">
-          @<%= @owner.username %>'s playlists
           <% if @is_friend %>
             <span class="badge rounded-pill bg-success-subtle text-success-emphasis fs-6 align-middle">Friend</span>
           <% end %>

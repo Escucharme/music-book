@@ -6,10 +6,8 @@
     <div>
       <% if @user == current_user %>
         <h1 class="h3 mb-0">hello <%= @user.first_name.presence || @user.username %></h1>
-        <small class="text-muted">@<%= @user.username %></small>
       <% else %>
         <h1 class="h3 mb-0"><%= @user.first_name.presence || @user.username %></h1>
-        <small class="text-muted">@<%= @user.username %></small>
       <% end %>
     </div>
   </div>
