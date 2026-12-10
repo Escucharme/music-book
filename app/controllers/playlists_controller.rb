@@ -22,14 +22,19 @@ class PlaylistsController < ApplicationController
 
   def new
     @playlist = Playlist.new
+    @song = Song.from_params(params)
   end
 
   def create
     @playlist = current_user.playlists.new(playlist_params)
 
     if @playlist.save
-      redirect_to playlist_path(@playlist), notice: "Playlist created!"
+      song = Song.from_params(params)
+      @playlist.playlist_songs.create(song: song, added_by: current_user) if song
+      notice = song ? "Playlist created with \"#{song.title}\"!" : "Playlist created!"
+      redirect_to playlist_path(@playlist), notice: notice
     else
+      @song = Song.from_params(params)
       render :new, status: :unprocessable_entity
     end
   end

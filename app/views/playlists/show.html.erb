@@ -84,6 +84,9 @@
                 ✕
               <% end %>
             <% end %>
+            <% unless @playlist.owned_by?(current_user) %>
+              <%= render "shared/add_to_playlist", song: song, label: "+" %>
+            <% end %>
           </li>
         <% end %>
       </ol>

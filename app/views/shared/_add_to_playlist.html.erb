@@ -1,0 +1,33 @@
+<%# Locals:
+    song:  a Song (optional). Without it, JavaScript fills the song in (step 5b).
+    label: the button text (optional, default "+ Add to playlist") %>
+<% song = local_assigns[:song] %>
+<% label = local_assigns.fetch(:label, "+ Add to playlist") %>
+
+<div class="dropdown d-inline-block" data-add-to-playlist>
+  <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle"
+          data-bs-toggle="dropdown" aria-expanded="false">
+    <%= label %>
+  </button>
+
+  <%= form_with url: playlists_path, method: :post, class: "dropdown-menu dropdown-menu-end p-1" do %>
+    <%= hidden_field_tag :song_id,   song&.id, id: nil, data: { song_field: "song_id" } %>
+    <%= hidden_field_tag :title,     nil,      id: nil, data: { song_field: "title" } %>
+    <%= hidden_field_tag :artist,    nil,      id: nil, data: { song_field: "artist" } %>
+    <%= hidden_field_tag :cover_url, nil,      id: nil, data: { song_field: "cover_url" } %>
+
+    <h6 class="dropdown-header">Add to…</h6>
+    <% current_user.playlists.each do |playlist| %>
+      <button type="submit" class="dropdown-item text-truncate"
+              formaction="<%= playlist_playlist_songs_path(playlist) %>">
+        <%= playlist.name %>
+      </button>
+    <% end %>
+
+    <div class="dropdown-divider"></div>
+    <button type="submit" class="dropdown-item text-primary"
+            formaction="<%= new_playlist_path %>" formmethod="get">
+      + New playlist
+    </button>
+  <% end %>
+</div>

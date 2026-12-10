@@ -23,4 +23,17 @@ class Song < ApplicationRecord
       .order("listeners_count DESC, plays_count DESC")
       .limit(limit)
   end
+
+  def self.from_params(params)
+    if params[:song_id].present?
+      find_by(id: params[:song_id])
+    elsif params[:title].present? && params[:artist].present?
+      song = find_or_create_by(title: params[:title].strip, artist_name: params[:artist].strip)
+      return nil unless song.persisted?
+
+      song.update(cover_url: params[:cover_url]) if song.cover_url.blank? && params[:cover_url].present?
+      song.update(lastfm_url: params[:lastfm_url]) if song.lastfm_url.blank? && params[:lastfm_url].present?
+      song
+    end
+  end
 end

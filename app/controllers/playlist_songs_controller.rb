@@ -1,7 +1,7 @@
 class PlaylistSongsController < ApplicationController
   before_action :set_my_playlist
   def create
-    song = find_or_create_song
+    song = Song.from_params(params)
     if song.nil?
       redirect_back fallback_location: playlist_path(@playlist),
                     alert: "Song not found.", status: :see_other
@@ -32,16 +32,5 @@ class PlaylistSongsController < ApplicationController
   # Only MY playlists can be changed
   def set_my_playlist
     @playlist = current_user.playlists.find(params[:playlist_id])
-  end
-
-  def find_or_create_song
-    if params[:song_id].present?
-      Song.find_by(id: params[:song_id])
-    elsif params[:title].present? && params[:artist].present?
-      song = Song.find_or_create_by(title: params[:title].strip, artist_name: params[:artist].strip)
-      song.update(cover_url: params[:cover_url]) if song.cover_url.blank? && params[:cover_url].present?
-      song.update(lastfm_url: params[:lastfm_url]) if song.lastfm_url.blank? && params[:lastfm_url].present?
-      song.persisted? ? song : nil
-    end
   end
 end
