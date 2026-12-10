@@ -1,5 +1,9 @@
 <% size = local_assigns.fetch(:size, 40) %>
-<span class="rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center flex-shrink-0"
-      style="width: <%= size %>px; height: <%= size %>px; font-size: <%= (size / 2.5).round %>px;">
-  <%= user.username.first.upcase %>
-</span>
+<% if user.photo.attached? && user.photo.persisted? %>
+  <%= image_tag user.photo, class: "rounded-circle object-fit-cover flex-shrink-0", width: size, height: size, alt: user.username %>
+<% else %>
+  <span class="rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center flex-shrink-0"
+        style="width: <%= size %>px; height: <%= size %>px; font-size: <%= (size / 2.5).round %>px;">
+    <%= user.username.first.upcase %>
+  </span>
+<% end %>
