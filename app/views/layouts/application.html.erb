@@ -27,8 +27,8 @@
     <% if user_signed_in? %>
       <div class="container my-3">
         <%# Title on the left, player on the top right %>
-        <div class="row g-3 mb-3 align-items-center">
-          <div class="col-lg-8"><%= yield :page_title %></div>
+        <div class="row g-3 mb-3">
+          <div class="col-lg-8 d-flex flex-column justify-content-center"><%= yield :page_title %></div>
           <div class="col-lg-4"><%= render "shared/player", user: @player_user || current_user %></div>
         </div>
         <% if content_for?(:sidebar) %>
