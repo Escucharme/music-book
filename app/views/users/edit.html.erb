@@ -3,13 +3,14 @@
 <% end %>
 <div class="box">
   <%= simple_form_for @user do |f| %>
-    <%= f.input :username, label: "Username" %>
-    <%= f.input :first_name, label: "First name" %>
-    <%= f.input :last_name, label: "Last name" %>
-    <%= f.input :bio, label: "About you" %>
-    <%= f.input :city, label: "City" %>
-    <%= f.input :location_sharing, label: "Share my location (for Around Me)" %>
-    <%= f.submit "Save", class: "btn btn-dark btn-lg" %>
+    <%= f.input :photo, as: :file, label: "profile picture" %>
+    <%= f.input :username, label: "username" %>
+    <%= f.input :first_name, label: "first name" %>
+    <%= f.input :last_name, label: "last name" %>
+    <%= f.input :bio, label: "about you" %>
+    <%= f.input :city, label: "city" %>
+    <%= f.input :location_sharing, label: "share my location (for Around Me)" %>
+    <%= f.submit "save", class: "btn btn-dark btn-lg" %>
   <% end %>
 </div>
 <% content_for :sidebar do %>
@@ -19,9 +20,9 @@
       <p>
         Connected as <strong><%= @lastfm_account.uid %></strong>
         <%= link_to connected_account_path(@lastfm_account),
-        data: { turbo_method: :delete, turbo_confirm: "Disconnect Last.fm?" },
+        data: { turbo_method: :delete, turbo_confirm: "disconnect Last.fm?" },
         class: "text-danger ms-2",
-        title: "Disconnect" do %>
+        title: "disconnect" do %>
           <i class="fa-solid fa-xmark"></i>
         <% end %>
       </p>

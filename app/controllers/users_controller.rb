@@ -19,13 +19,13 @@ class UsersController < ApplicationController
     if @user.update(user_params)
       redirect_to user_path(@user), notice: "profile updated successfully!"
     else
-      render :edit, status: :unprocessable_entitiy
+      render :edit, status: :unprocessable_entity
     end
   end
 
   private
 
   def user_params
-    params.require(:user).permit(:username, :first_name, :last_name, :bio, :city, :location_sharing)
+    params.require(:user).permit(:username, :first_name, :last_name, :bio, :city, :location_sharing, :photo)
   end
 end
