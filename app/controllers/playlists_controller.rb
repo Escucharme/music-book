@@ -1,4 +1,6 @@
 class PlaylistsController < ApplicationController
+  before_action :set_my_playlist, only: [:edit, :update, :destroy]
+
   def index
     @owner = current_user
     @playlist = current_user.playlists.first
@@ -18,7 +20,46 @@ class PlaylistsController < ApplicationController
     load_page
   end
 
+  def new
+    @playlist = Playlist.new
+  end
+
+  def create
+    @playlist = current_user.playlists.new(playlist_params)
+
+    if @playlist.save
+      redirect_to playlist_path(@playlist), notice: "Playlist created!"
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def edit
+  end
+
+  def update
+    if @playlist.update(playlist_params)
+      redirect_to playlist_path(@playlist), notice: "Playlist updated."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @playlist.destroy
+    redirect_to playlists_path, notice: "Playlist deleted.", status: :see_other
+  end
+
   private
+
+  # Only MY playlists can be edited or deleted
+  def set_my_playlist
+    @playlist = current_user.playlists.find(params[:id])
+  end
+
+  def playlist_params
+    params.require(:playlist).permit(:name, :description, :mood, :is_public)
+  end
 
   # Everything the page needs, for my playlists or someone else's
   def load_page

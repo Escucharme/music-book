@@ -9,6 +9,7 @@
         <h1 class="h3 mb-0">my playlists</h1>
       <% else %>
         <h1 class="h3 mb-0">
+          @<%= @owner.username %>'s playlists
           <% if @is_friend %>
             <span class="badge rounded-pill bg-success-subtle text-success-emphasis fs-6 align-middle">Friend</span>
           <% end %>
@@ -25,8 +26,9 @@
 <%# ---------- LEFT: Playlist info ---------- %>
 <% if @playlist %>
   <div class="box">
-    <div class="mb-3">
-      <h2 class="h4 mb-1"><%= @playlist.name %></h2>
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <div>
+        <h2 class="h4 mb-1"><%= @playlist.name %></h2>
       <p class="text-muted small mb-2">
         by <%= link_to "@#{@playlist.user.username}", user_path(@playlist.user) %>
         · <%= pluralize(@playlist_songs.size, "song") %>
@@ -36,6 +38,16 @@
       <% end %>
       <% unless @playlist.is_public? %>
         <span class="badge rounded-pill bg-secondary">Private</span>
+      <% end %>
+      </div>
+
+      <% if @playlist.owned_by?(current_user) %>
+        <div class="d-flex gap-2">
+          <%= link_to "Edit", edit_playlist_path(@playlist), class: "btn btn-sm btn-outline-secondary" %>
+          <%= button_to "Delete", playlist_path(@playlist), method: :delete,
+                class: "btn btn-sm btn-outline-danger",
+                form: { data: { turbo_confirm: "Delete \"#{@playlist.name}\"? This can't be undone." } } %>
+        </div>
       <% end %>
     </div>
 
