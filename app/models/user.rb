@@ -21,6 +21,10 @@ class User < ApplicationRecord
     User.where(id: sent + received)
   end
 
+  def friendship_with(other_user)
+    sent_friendships.find_by(receiver: other_user) || received_friendships.find_by(requester: other_user)
+  end
+
   def pending_requests_count
     received_friendships.where(status: "pending").count
   end

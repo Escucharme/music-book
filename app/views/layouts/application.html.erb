@@ -35,7 +35,11 @@
           <%= yield %>
         <% else %>
           <%# Default: page on the left, player + sidebar on the right %>
-          <%= yield :page_title %>
+          <% if content_for?(:page_title) %>
+            <div class="box">
+              <%= yield :page_title %>
+            </div>
+          <% end %>
           <div class="row g-3">
             <div class="col-lg-8"><%= yield %></div>
             <div class="col-lg-4"><%= render "shared/player", user: @player_user || current_user %> <%= yield :sidebar %></div>
