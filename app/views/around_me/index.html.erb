@@ -1,7 +1,8 @@
 <% content_for :title, "Around Me" %>
+<% content_for :player_on_top, "true" %>
 <% content_for :page_title do %>
   <h1 class="h3 mb-1">Around Me</h1>
-  <p class="text-muted mb-3">Discover what people are listening to near you.</p>
+  <p class="text-muted mb-0">Discover what people are listening to near you.</p>
 <% end %>
 <div
      data-controller="map"
@@ -11,22 +12,25 @@
   data-map-latitude-value="<%= current_user.latitude || 50.8503 %>"
   data-map-longitude-value="<%= current_user.longitude || 4.3517 %>"
   data-map-song-id-value="<%= @song_id %>">
-  <div class="box d-flex gap-2">
-    <%= select_tag :genre,
-              options_for_select(@genres.map { |genre| [genre.capitalize, genre] }),
-              include_blank: "All genres",
-class: "form-select form-select-sm",
-data: { map_target: "genre", action: "change->map#filter" } %>
-    <%= select_tag :period,
-              options_for_select([["This week", "week"], ["Today", "today"],
-                                  ["Last hour", "hour"], ["This month", "month"]], "week"),
-              class: "form-select form-select-sm",
-              data: { map_target: "period", action: "change->map#filter" } %>
-  </div>
   <div class="row g-3">
     <div class="col-lg-6">
       <div class="box p-0 position-relative overflow-hidden" style="height: 450px;">
         <div class="w-100 h-100" data-map-target="container"></div>
+
+        <div class="position-absolute top-0 start-0 m-2 p-2 bg-white rounded shadow-sm"
+             style="width: 200px; z-index: 1;">
+          <%= select_tag :genre,
+                options_for_select(@genres.map { |genre| [genre.capitalize, genre] }),
+                include_blank: "All genres",
+                class: "form-select form-select-sm mb-1",
+                data: { map_target: "genre", action: "change->map#filter" } %>
+
+          <%= select_tag :period,
+                options_for_select([["This week", "week"], ["Today", "today"],
+                                    ["Last hour", "hour"], ["This month", "month"]], "week"),
+                class: "form-select form-select-sm",
+                data: { map_target: "period", action: "change->map#filter" } %>
+        </div>
       </div>
     </div>
     <div class="col-lg-6">
