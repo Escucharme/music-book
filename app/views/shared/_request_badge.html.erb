@@ -1,0 +1,7 @@
+<span id="request_badge">
+  <% if user.pending_requests_count > 0 %>
+    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+      <%= user.pending_requests_count %>
+    </span>
+  <% end %>
+</span>
