@@ -14,7 +14,7 @@
       </ul>
       <div class="position-relative me-3">
         <%= form_with url: request.path, method: :get, class: "d-flex", data: { turbo_frame: "search_results", controller: "search" } do %>
-          <%= search_field_tag :query, params[:query], class: "form-control", placeholder: "Search friends or artists", autocomplete: "off", data: { action: "input->search#submit" } %>
+          <%= search_field_tag :query, params[:query], class: "form-control", placeholder: "Search friends or songs", autocomplete: "off", data: { action: "input->search#submit" } %>
         <% end %>
         <%= turbo_frame_tag "search_results" do %>
           <% if params[:query].present? %>
