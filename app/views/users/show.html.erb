@@ -1,7 +1,19 @@
 <div>
   <% content_for :page_title do %>
-    <h2> hello <%= @user.username %> </h2>
-  <% end %>
+  <div class="d-flex align-items-center gap-3 mb-3">
+    <%= render "shared/avatar", user: @user, size: 56 %>
+
+    <div>
+      <% if @user == current_user %>
+        <h1 class="h3 mb-0">hello <%= @user.first_name.presence || @user.username %></h1>
+        <small class="text-muted">@<%= @user.username %></small>
+      <% else %>
+        <h1 class="h3 mb-0"><%= @user.first_name.presence || @user.username %></h1>
+        <small class="text-muted">@<%= @user.username %></small>
+      <% end %>
+    </div>
+  </div>
+<% end %>
 </div>
 <div class="box">
   <h2>friends</h2>
