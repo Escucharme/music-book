@@ -1,0 +1,24 @@
+<%= simple_form_for @playlist do |f| %>
+  <% if @song %>
+    <div class="alert alert-light py-2 small">
+      🎵 <strong><%= @song.title %></strong> — <%= @song.artist_name %> will be added to this playlist.
+    </div>
+    <%= hidden_field_tag :song_id, @song.id %>
+  <% end %>
+  <%= f.input :name, placeholder: "Playlist title", input_html: { maxlength: 50 } %>
+
+  <%= f.input :mood,
+        collection: Playlist::MOODS.map { |mood| [mood.capitalize, mood] },
+        include_blank: "No mood" %>
+
+  <%= f.input :description, as: :text, required: false,
+        input_html: { rows: 3 }, placeholder: "What is this playlist about?" %>
+
+  <%= f.input :is_public, label: "Public (visible on my profile)" %>
+
+  <div class="d-flex gap-2">
+    <%= f.button :submit, class: "btn btn-primary" %>
+    <%= link_to "Cancel", @playlist.persisted? ? playlist_path(@playlist) : playlists_path,
+                class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

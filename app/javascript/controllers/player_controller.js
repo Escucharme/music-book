@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["cover", "label", "title", "artist"]
+  static targets = ["cover", "label", "title", "artist", "add"]
   static values = { url: String, prefix: String }
 
   connect() {
@@ -34,6 +34,8 @@ export default class extends Controller {
     } else {
       this.coverTarget.classList.add("d-none")
     }
+
+    this.fillAddToPlaylist(track)
   }
 
   showMessage(text) {
@@ -41,5 +43,18 @@ export default class extends Controller {
     this.titleTarget.textContent = ""
     this.artistTarget.textContent = ""
     this.coverTarget.classList.add("d-none")
+    if (this.hasAddTarget) this.addTarget.classList.add("d-none")
+  }
+
+  fillAddToPlaylist(track) {
+    if (!this.hasAddTarget) return
+
+    const field = (name) => this.addTarget.querySelector(`[data-song-field="${name}"]`)
+    field("song_id").value = ""
+    field("title").value = track.title
+    field("artist").value = track.artist
+    field("cover_url").value = track.cover_url || ""
+
+    this.addTarget.classList.remove("d-none")
   }
 }

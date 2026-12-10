@@ -10,6 +10,6 @@ class PlaylistSong < ApplicationRecord
   private
 
   def set_position
-    self.position ||= playlist.playlist_songs.count + 1
+    self.position ||= (playlist.playlist_songs.maximum(:position) || 0) + 1
   end
 end
