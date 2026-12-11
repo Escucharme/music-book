@@ -41,12 +41,12 @@
     <%= render "users/user", user: friend %>
   <% end  %>
 </div>
-<div class="box">
-  <h2> recent posts</h2>
-  <% @posts.each do |post| %>
-    <%= render "posts/post", post: post %>
-  <% end %>
-</div>
+
+<h2 class="h5 mb-3">Recent posts</h2>
+<% @posts.each do |post| %>
+  <%= render "posts/post", post: post %>
+<% end %>
+
 <% content_for :sidebar do %>
   <div class="box">
     <h2>playlists</h2>
