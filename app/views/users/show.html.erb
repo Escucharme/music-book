@@ -30,7 +30,8 @@
     <h2>friend requests</h2>
     <% @pending_requests.each do |friendship| %>
       <p><%= link_to friendship.requester.username, user_path(friendship.requester) %>
-        <%= link_to "accept", friendship_path(friendship), data: { turbo_method: :patch }, class: "btn btn-dark btn-sm ms-2" %></p>
+        <%= link_to "accept", friendship_path(friendship), data: { turbo_method: :patch }, class: "btn btn-dark btn-sm ms-2" %>
+        <%= link_to "decline", friendship_path(friendship), data: { turbo_method: :delete }, class: "btn btn-outline-dark btn-sm ms-2" %></p>
     <% end %>
   </div>
 <% end %>

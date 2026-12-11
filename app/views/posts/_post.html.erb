@@ -1,7 +1,19 @@
 <div>
- <em><%= post.user.username %></em>
+  <em><%= post.user.username %></em>
   <% if post.caption.present? %>
-  <div>  <strong> <%= post.caption %> </strong> </div>
+    <div>  <strong> <%= post.caption %> </strong> </div>
   <% end %>
   <div><%= post.song.artist_name%> - <%= post.song.title %></div>
+  <%= turbo_frame_tag dom_id(post, :likes) do %>
+    <% like = post.likes.find_by(user: current_user) %>
+    <% if like %>
+      <%= link_to post_like_path(post, like), data: { turbo_method: :delete }, class: "text-danger text-decoration-none" do %>
+        <i class="fa-solid fa-heart"></i> <%= post.likes.count %>
+      <% end %>
+    <% else %>
+      <%= link_to post_likes_path(post), data: { turbo_method: :post }, class: "text-danger text-decoration-none" do %>
+        <i class="fa-regular fa-heart"></i> <%= post.likes.count %>
+      <% end %>
+    <% end %>
+  <% end %>
 </div>

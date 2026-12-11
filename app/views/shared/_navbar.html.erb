@@ -38,14 +38,11 @@
           <% end %>
         <% end %>
       </div>
+      <%= turbo_stream_from current_user, "friend_requests" %>
       <div class="dropdown mt-1 me-2">
         <a href="#" class="position-relative d-inline-block text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false">
           <%= render "shared/avatar", user: current_user %>
-          <% if current_user.pending_requests_count > 0 %>
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-              <%= current_user.pending_requests_count %>
-            </span>
-          <% end %>
+          <%= render "shared/request_badge", user: current_user %>
         </a>
         <div class="dropdown-menu dropdown-menu-end">
           <span class="dropdown-item-text text-muted small">
