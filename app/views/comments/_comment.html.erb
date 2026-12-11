@@ -1,0 +1,21 @@
+<div class="d-flex align-items-start gap-2 py-1">
+  <%= render "shared/avatar", user: comment.user, size: 28 %>
+
+  <div class="flex-grow-1 small">
+    <%= link_to "@#{comment.user.username}", user_path(comment.user),
+                class: "fw-bold text-reset text-decoration-none",
+                data: { turbo_frame: "_top" } %>
+    <%= comment.content %>
+    <div class="text-muted" style="font-size: 0.75rem;">
+      <%= time_ago_in_words(comment.created_at) %> ago
+    </div>
+  </div>
+
+  <% if comment.user == current_user %>
+    <%= button_to post_comment_path(post, comment), method: :delete,
+          class: "btn btn-sm btn-link text-muted text-decoration-none p-0",
+          title: "Delete comment" do %>
+      ✕
+    <% end %>
+  <% end %>
+</div>

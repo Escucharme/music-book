@@ -98,7 +98,7 @@
                 <% end %>
               </div>
               <%= render "shared/add_to_playlist" %>
-              <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Post it</button>
+              <a href="#" class="btn btn-outline-secondary btn-sm" data-field="post_link">Post it</a>
               <% if @my_be_music %>
                 <button type="button" class="btn btn-outline-secondary btn-sm" disabled
                         title="Today: <%= @my_be_music.song.title %>">BeMusic posted</button>
