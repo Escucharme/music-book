@@ -79,7 +79,7 @@
               <a class="btn btn-success btn-sm" target="_blank" rel="noopener" data-field="spotify">Open in Spotify</a>
               <a class="btn btn-danger btn-sm d-none" target="_blank" rel="noopener" data-field="lastfm">Open in Last.fm</a>
               <%= render "shared/add_to_playlist" %>
-              <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Post it</button>
+              <a href="#" class="btn btn-outline-secondary btn-sm" data-field="post_link">Post it</a>
                             <% if @my_be_music %>
               <button type="button" class="btn btn-outline-secondary btn-sm" disabled
                         title="Today: <%= @my_be_music.song.title %>">BeMusic posted</button>

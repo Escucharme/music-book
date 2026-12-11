@@ -30,6 +30,11 @@
             formaction="<%= new_playlist_path %>" formmethod="get">
       + New playlist
     </button>
+          <div class="dropdown-divider"></div>
+    <button type="submit" class="dropdown-item"
+            formaction="<%= posts_path %>" formmethod="get">
+      ✎ Post it
+    </button>
         <% if local_assigns[:be_music] %>
       <div class="dropdown-divider"></div>
       <% if BeMusic.today.exists?(user: current_user) %>

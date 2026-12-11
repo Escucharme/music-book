@@ -1,7 +1,8 @@
 class PostsController < ApplicationController
   def index
     load_feed
-    @post = Post.new
+    @song = Song.from_params(params)   # song chosen with "Post it", or nil
+    @post = Post.new(song: @song)
   end
 
   def create
@@ -11,6 +12,7 @@ class PostsController < ApplicationController
       redirect_to posts_path, notice: "Posted!"
     else
       load_feed
+      @song = @post.song
       render :index, status: :unprocessable_entity
     end
   end
