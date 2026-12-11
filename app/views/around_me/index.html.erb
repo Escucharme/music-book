@@ -16,7 +16,6 @@
     <div class="col-lg-6">
       <div class="box p-0 position-relative overflow-hidden" style="height: 450px;">
         <div class="w-100 h-100" data-map-target="container"></div>
-
         <div class="position-absolute top-0 start-0 m-2 p-2 bg-white rounded shadow-sm"
              style="width: 200px; z-index: 1;">
           <%= select_tag :genre,
@@ -24,7 +23,6 @@
                 include_blank: "All genres",
                 class: "form-select form-select-sm mb-1",
                 data: { map_target: "genre", action: "change->map#filter" } %>
-
           <%= select_tag :period,
                 options_for_select([["This week", "week"], ["Today", "today"],
                                     ["Last hour", "hour"], ["This month", "month"]], "week"),
@@ -76,12 +74,33 @@
             <h6 class="small fw-bold mb-1">Friends who played it</h6>
             <div class="d-flex flex-wrap gap-1 mb-3" data-field="friends"></div>
             <div class="d-flex flex-wrap gap-1">
-              <a class="btn btn-success btn-sm" target="_blank" rel="noopener" data-field="spotify">Open in Spotify</a>
-              <a class="btn btn-danger btn-sm d-none" target="_blank" rel="noopener" data-field="lastfm">Open in Last.fm</a>
+              <div class="btn-group">
+                <% if @open_in == "lastfm" %>
+                  <a class="btn btn-danger btn-sm" target="_blank" rel="noopener" data-field="lastfm">Open in Last.fm</a>
+                  <button type="button" class="btn btn-danger btn-sm dropdown-toggle dropdown-toggle-split"
+                          data-bs-toggle="dropdown" aria-expanded="false"
+                          data-bs-popper-config='{"strategy":"fixed"}'>
+                    <span class="visually-hidden">More options</span>
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li><a class="dropdown-item text-success" target="_blank" rel="noopener" data-field="spotify">Open in Spotify</a></li>
+                  </ul>
+                <% else %>
+                  <a class="btn btn-success btn-sm" target="_blank" rel="noopener" data-field="spotify">Open in Spotify</a>
+                  <button type="button" class="btn btn-success btn-sm dropdown-toggle dropdown-toggle-split"
+                          data-bs-toggle="dropdown" aria-expanded="false"
+                          data-bs-popper-config='{"strategy":"fixed"}'>
+                    <span class="visually-hidden">More options</span>
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li><a class="dropdown-item text-danger" target="_blank" rel="noopener" data-field="lastfm">Open in Last.fm</a></li>
+                  </ul>
+                <% end %>
+              </div>
               <%= render "shared/add_to_playlist" %>
               <a href="#" class="btn btn-outline-secondary btn-sm" data-field="post_link">Post it</a>
-                            <% if @my_be_music %>
-              <button type="button" class="btn btn-outline-secondary btn-sm" disabled
+              <% if @my_be_music %>
+                <button type="button" class="btn btn-outline-secondary btn-sm" disabled
                         title="Today: <%= @my_be_music.song.title %>">BeMusic posted</button>
               <% else %>
                 <%= form_with url: be_musics_path, method: :post, class: "d-inline",

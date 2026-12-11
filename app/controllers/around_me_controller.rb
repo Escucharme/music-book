@@ -1,8 +1,8 @@
 class AroundMeController < ApplicationController
   PERIODS = {
-    "hour"  => -> { 1.hour.ago },
+    "hour" => -> { 1.hour.ago },
     "today" => -> { Time.current.beginning_of_day },
-    "week"  => -> { 7.days.ago },
+    "week" => -> { 7.days.ago },
     "month" => -> { 30.days.ago }
   }.freeze
 
@@ -12,6 +12,8 @@ class AroundMeController < ApplicationController
         @genres = available_genres
         @song_id = Song.where(id: params[:song_id]).pick(:id)
         @my_be_music = BeMusic.today.find_by(user: current_user)
+        providers = current_user.connected_accounts.pluck(:provider)
+        @open_in = providers.include?("lastfm") && !providers.include?("spotify") ? "lastfm" : "spotify"
       end
       format.json { render json: top_songs }
     end
@@ -31,7 +33,7 @@ class AroundMeController < ApplicationController
       listeners: listenings.distinct.count(:user_id),
       friends: friends_who_listened(listenings),
       spotify_url: spotify_search_url(song),
-      lastfm_url: song.lastfm_url,
+      lastfm_url: song.lastfm_link,
       spots: spots_for(listenings)
     }
   end
