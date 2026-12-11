@@ -80,7 +80,16 @@
               <a class="btn btn-danger btn-sm d-none" target="_blank" rel="noopener" data-field="lastfm">Open in Last.fm</a>
               <%= render "shared/add_to_playlist" %>
               <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Post it</button>
-              <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Set as BeMusic</button>
+                            <% if @my_be_music %>
+              <button type="button" class="btn btn-outline-secondary btn-sm" disabled
+                        title="Today: <%= @my_be_music.song.title %>">BeMusic posted</button>
+              <% else %>
+                <%= form_with url: be_musics_path, method: :post, class: "d-inline",
+                      data: { turbo_confirm: "Set this song as your BeMusic of the day?" } do %>
+                  <%= hidden_field_tag "be_music[song_id]", nil, id: nil, data: { song_field: "be_music_song_id" } %>
+                  <%= submit_tag "Set as BeMusic", class: "btn btn-outline-warning btn-sm" %>
+                <% end %>
+              <% end %>
             </div>
           </div>
         </div>

@@ -201,6 +201,10 @@ export default class extends Controller {
     if (addForm) {
       addForm.querySelector('[data-song-field="song_id"]').value = song.id
     }
+
+        // "Set as BeMusic": tell the form which song to post
+    const beMusicField = this.detailTarget.querySelector('[data-song-field="be_music_song_id"]')
+    if (beMusicField) beMusicField.value = song.id
   }
 
   //red circles where the song is played (bigger = more plays)
