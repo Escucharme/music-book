@@ -11,6 +11,7 @@ class AroundMeController < ApplicationController
       format.html do
         @genres = available_genres
         @song_id = Song.where(id: params[:song_id]).pick(:id)
+        @my_be_music = BeMusic.today.find_by(user: current_user)
       end
       format.json { render json: top_songs }
     end

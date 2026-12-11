@@ -1,22 +1,23 @@
 <%# Locals:
-    song:  a Song (optional). Without it, JavaScript fills the song in (step 5b).
-    label: the button text (optional, default "+ Add to playlist") %>
+    song:   a Song (optional). Without it, JavaScript fills the song in (step 5b).
+    title:  a song title (optional, for songs not in our database yet, e.g. from Last.fm)
+    artist: an artist name (optional, goes with title)
+    label:  the button text (optional, default "+ Add to playlist") %>
 <% song = local_assigns[:song] %>
+<% title = local_assigns[:title] %>
+<% artist = local_assigns[:artist] %>
 <% label = local_assigns.fetch(:label, "+ Add to playlist") %>
-
 <div class="dropdown d-inline-block" data-add-to-playlist>
   <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle"
           data-bs-toggle="dropdown" aria-expanded="false"
           data-bs-popper-config='{"strategy":"fixed"}'>
     <%= label %>
   </button>
-
-  <%= form_with url: playlists_path, method: :post, class: "dropdown-menu dropdown-menu-end p-1" do %>
+  <%= form_with url: playlists_path, method: :post, class: "dropdown-menu dropdown-menu-end p-1", data: { turbo_frame: "_top" } do %>
     <%= hidden_field_tag :song_id,   song&.id, id: nil, data: { song_field: "song_id" } %>
-    <%= hidden_field_tag :title,     nil,      id: nil, data: { song_field: "title" } %>
-    <%= hidden_field_tag :artist,    nil,      id: nil, data: { song_field: "artist" } %>
+    <%= hidden_field_tag :title,     title,      id: nil, data: { song_field: "title" } %>
+    <%= hidden_field_tag :artist,    artist,      id: nil, data: { song_field: "artist" } %>
     <%= hidden_field_tag :cover_url, nil,      id: nil, data: { song_field: "cover_url" } %>
-
     <h6 class="dropdown-header">Add to…</h6>
     <% current_user.playlists.each do |playlist| %>
       <button type="submit" class="dropdown-item text-truncate"
@@ -24,7 +25,6 @@
         <%= playlist.name %>
       </button>
     <% end %>
-
     <div class="dropdown-divider"></div>
     <button type="submit" class="dropdown-item text-primary"
             formaction="<%= new_playlist_path %>" formmethod="get">

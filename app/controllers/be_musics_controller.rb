@@ -1,5 +1,7 @@
 class BeMusicsController < ApplicationController
   def create
+    # From the feed or Around Me: be_music[song_id]
+    # From the player: song_id, or title + artist (song created if new)
     song = Song.from_params(params[:be_music] || params)
 
     if song.nil?
