@@ -205,6 +205,10 @@ export default class extends Controller {
         // "Set as BeMusic": tell the form which song to post
     const beMusicField = this.detailTarget.querySelector('[data-song-field="be_music_song_id"]')
     if (beMusicField) beMusicField.value = song.id
+
+        // "Post it": link to the new post page with this song
+    const postLink = this.detailTarget.querySelector('[data-field="post_link"]')
+    if (postLink) postLink.href = `/posts?song_id=${song.id}`
   }
 
   //red circles where the song is played (bigger = more plays)
