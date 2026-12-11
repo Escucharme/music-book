@@ -24,11 +24,7 @@ class FriendshipsController < ApplicationController
   def destroy
     @friendship = Friendship.find(params[:id])
     if @friendship.requester == current_user || @friendship.receiver == current_user
-      if @friendship.status == "pending"
-        message = "friend request declined"
-      else
-        message = "friend removed"
-      end
+      message = @friendship.status == "pending" ? "friend request declined" : "friend removed"
       @friendship.destroy
       redirect_to user_path(current_user), notice: message, status: :see_other
     else
