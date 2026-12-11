@@ -1,26 +1,42 @@
 class PostsController < ApplicationController
   def index
-    @posts = Post.order(created_at: :desc)
+    load_feed
     @post = Post.new
-    @be_music = BeMusic.new
-    @be_musics = BeMusic.today.includes(:user, :song).order(created_at: :desc)
-    @my_be_music = BeMusic.today.find_by(user: current_user)
   end
 
   def create
-    @post = Post.new(post_params)
-    @post.user = current_user
+    @post = current_user.posts.new(post_params)
+
     if @post.save
-      redirect_to posts_path
+      redirect_to posts_path, notice: "Posted!"
     else
-      @posts = Post.order(created_at: :desc)
+      load_feed
       render :index, status: :unprocessable_entity
     end
+  end
+
+  def destroy
+    post = current_user.posts.find(params[:id])
+    post.destroy
+    redirect_to posts_path, notice: "Post deleted.", status: :see_other
   end
 
   private
 
   def post_params
     params.require(:post).permit(:song_id, :caption)
+  end
+
+  # Everything the feed page needs (also used when a post fails)
+  def load_feed
+    author_ids = current_user.friends.ids + [current_user.id]
+
+    @posts = Post.where(user_id: author_ids)
+                 .includes(:user, :song, :likes, comments: :user)
+                 .order(created_at: :desc)
+
+    @be_music = BeMusic.new
+    @be_musics = BeMusic.today.includes(:user, :song).order(created_at: :desc)
+    @my_be_music = BeMusic.today.find_by(user: current_user)
   end
 end
