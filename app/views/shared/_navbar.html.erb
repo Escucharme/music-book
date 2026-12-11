@@ -1,15 +1,21 @@
 <nav class="navbar navbar-expand navbar-light bg-light sticky-top border-bottom">
-  <div class="container-fluid">
+  <div class="container container-narrow">
     <% if user_signed_in? %>
       <ul class="navbar-nav me-auto gap-2">
         <li class="nav-item">
-          <%= link_to "MusicBook", root_path, class: nav_link_class(root_path) %>
+          <%= link_to root_path, class: nav_link_class(root_path) do %>
+            <%= image_tag "musicbook-logo.svg", alt: "the best music app in the world", width: 20, height: 20, class: "me-1" %> MusicBook
+          <% end %>
         </li>
         <li class="nav-item">
-          <%= link_to "Around Me", around_me_path, class: nav_link_class(around_me_path) %>
+          <%= link_to around_me_path, class: nav_link_class(around_me_path) do %>
+            <i class="fa-solid fa-street-view"></i> Around Me
+          <% end %>
         </li>
         <li class="nav-item">
-          <%= link_to "Playlists", playlists_path, class: nav_link_class(playlists_path) %>
+          <%= link_to playlists_path, class: nav_link_class(playlists_path) do %>
+            <i class="fa-solid fa-shuffle"></i> Playlists
+          <% end %>
         </li>
       </ul>
       <div class="position-relative me-3">

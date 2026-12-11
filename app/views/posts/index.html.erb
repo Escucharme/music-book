@@ -1,4 +1,3 @@
-
 <% content_for :container_class, "container-narrow" %>
 <% content_for :page_title do %>
   <div class="box mb-0 h-100 px-3 py-2 d-flex flex-column justify-content-center">
@@ -106,5 +105,33 @@
 <% else %>
   <div class="box text-center text-muted">
     No posts yet. Share a song, or add friends to see their posts here.
+  </div>
+<% end %>
+
+<% content_for :sidebar do %>
+  <% top_songs = [
+    ["As It Was", "Harry Styles", 17],
+    ["Sky and Sand", "Paul Kalkbrenner", 16],
+    ["Lila Wolken", "Marteria", 11],
+    ["Die With A Smile", "Lady Gaga & Bruno Mars", 11],
+    ["SICKO MODE", "Travis Scott", 11],
+    ["Anti-Hero", "Taylor Swift", 13],
+    ["Levitating", "Dua Lipa", 9],
+    ["Malibu", "Roméo Elvis", 8],
+    ["God's Plan", "Drake", 7],
+    ["bad guy", "Billie Eilish", 6]
+  ] %>
+
+  <div class="box">
+    <h2 class="h5 mb-3">Top 10 in your city</h2>
+    <% top_songs.each_with_index do |(title, artist, plays), index| %>
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0 small" style="width: 24px; height: 24px;"><%= index + 1 %></span>
+        <div class="flex-grow-1 overflow-hidden">
+          <div class="fw-bold text-truncate small"><%= title %></div>
+          <div class="text-muted text-truncate small"><%= artist %> · <%= plays %> plays</div>
+        </div>
+      </div>
+    <% end %>
   </div>
 <% end %>

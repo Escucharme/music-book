@@ -1,11 +1,8 @@
 <% content_for :container_class, "container-narrow" %>
-
 <% content_for :title, @playlist ? @playlist.name : "Playlists" %>
-
 <% content_for :page_title do %>
   <div class="d-flex align-items-center gap-3 mb-3">
     <%= render "shared/avatar", user: @owner, size: 56 %>
-
     <div>
       <% if @owner == current_user %>
         <h1 class="h3 mb-0">my playlists</h1>
@@ -24,25 +21,23 @@
     </div>
   </div>
 <% end %>
-
 <%# ---------- LEFT: Playlist info ---------- %>
 <% if @playlist %>
   <div class="box">
     <div class="d-flex justify-content-between align-items-start mb-3">
       <div>
         <h2 class="h4 mb-1"><%= @playlist.name %></h2>
-      <p class="text-muted small mb-2">
-        by <%= link_to "@#{@playlist.user.username}", user_path(@playlist.user) %>
-        · <%= pluralize(@playlist_songs.size, "song") %>
-      </p>
-      <% if @playlist.mood.present? %>
-        <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis"><%= @playlist.mood %></span>
-      <% end %>
-      <% unless @playlist.is_public? %>
-        <span class="badge rounded-pill bg-secondary">Private</span>
-      <% end %>
+        <p class="text-muted small mb-2">
+          by <%= link_to "@#{@playlist.user.username}", user_path(@playlist.user) %>
+          · <%= pluralize(@playlist_songs.size, "song") %>
+        </p>
+        <% if @playlist.mood.present? %>
+          <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis"><%= @playlist.mood %></span>
+        <% end %>
+        <% unless @playlist.is_public? %>
+          <span class="badge rounded-pill bg-secondary">Private</span>
+        <% end %>
       </div>
-
       <% if @playlist.owned_by?(current_user) %>
         <div class="d-flex gap-2">
           <%= link_to "Edit", edit_playlist_path(@playlist), class: "btn btn-sm btn-outline-secondary" %>
@@ -52,28 +47,23 @@
         </div>
       <% end %>
     </div>
-
     <% if @playlist.description.present? %>
       <p><%= @playlist.description %></p>
     <% end %>
-
     <% if @playlist_songs.any? %>
       <ol class="list-group list-group-flush">
         <% @playlist_songs.each_with_index do |playlist_song, index| %>
           <% song = playlist_song.song %>
-          <li class="list-group-item d-flex align-items-center gap-3 px-0">
+          <li class="list-group-item d-flex align-items-center gap-3 px-3">
             <span class="text-muted" style="width: 1.5rem;"><%= index + 1 %></span>
-
             <% if song.cover_url.present? %>
               <%= image_tag song.cover_url, class: "rounded", width: 40, height: 40, alt: "Cover" %>
             <% end %>
-
             <div class="flex-grow-1 overflow-hidden">
               <%= link_to song.title, around_me_path(song_id: song.id),
                           class: "fw-bold text-truncate d-block text-reset text-decoration-none" %>
               <small class="text-muted"><%= song.artist_name %></small>
             </div>
-
             <% if playlist_song.added_by && playlist_song.added_by != @playlist.user %>
               <small class="text-muted text-nowrap">added by @<%= playlist_song.added_by.username %></small>
             <% end %>
@@ -104,7 +94,6 @@
     <%= link_to "Create my first playlist", new_playlist_path, class: "btn btn-primary" %>
   </div>
 <% end %>
-
 <%# ---------- RIGHT: My playlists + AI (under the player) ---------- %>
 <% content_for :sidebar do %>
   <div class="box">
@@ -116,7 +105,6 @@
         <%= link_to "+ New", new_playlist_path, class: "btn btn-sm btn-outline-primary" %>
       <% end %>
     </div>
-
     <% if @sidebar_playlists.any? %>
       <div class="list-group list-group-flush">
         <% @sidebar_playlists.each do |playlist| %>
@@ -131,7 +119,6 @@
       <p class="text-muted small mb-0">No playlist yet.</p>
     <% end %>
   </div>
-
   <div class="box mt-3">
     <h2 class="h6">AI suggestions</h2>
     <p class="text-muted small mb-0">Coming soon.</p>
