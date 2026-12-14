@@ -2,3 +2,11 @@
 .dropdown-item {
   border-radius: .5rem;
 }
+
+// Same width for every icon in a menu, so the texts line up
+.dropdown-item i,
+.dropdown-item-text i {
+  width: 1.25em;
+  text-align: center;
+  margin-right: .25rem;
+}
