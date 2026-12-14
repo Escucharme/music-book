@@ -15,7 +15,7 @@
     <%= button_to post_comment_path(post, comment), method: :delete,
           class: "btn btn-sm btn-link text-muted text-decoration-none p-0",
           title: "Delete comment" do %>
-      ✕
+      <%= icon("xmark") %>
     <% end %>
   <% end %>
 </div>

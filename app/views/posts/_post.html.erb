@@ -19,7 +19,7 @@
             class: "btn btn-sm btn-link text-muted text-decoration-none p-0",
             title: "Delete post",
             form: { data: { turbo_confirm: "Delete this post?" } } do %>
-        ✕
+        <%= icon("xmark") %>
       <% end %>
     <% end %>
   </div>
@@ -36,7 +36,7 @@
             class: "rounded flex-shrink-0", style: "object-fit: cover;" %>
     <% else %>
       <span class="rounded bg-primary-subtle text-primary-emphasis d-flex align-items-center justify-content-center fs-4 flex-shrink-0"
-            style="width: 56px; height: 56px;">♪</span>
+            style="width: 56px; height: 56px;"><%= icon("music") %></span>
     <% end %>
 
     <div class="flex-grow-1 overflow-hidden">
@@ -45,7 +45,7 @@
       <small><%= artist_link(song.artist_name) %></small>
     </div>
 
-    <%= render "shared/add_to_playlist", song: song, label: "+" %>
+    <%= render "shared/add_to_playlist", song: song, label: icon("plus") %>
   </div>
 
   <%# ---------- Actions: like + comments (comments open on click) ---------- %>
@@ -81,7 +81,9 @@
           <%= form_with model: [post, Comment.new], class: "d-flex gap-2 mt-2" do |f| %>
             <%= f.text_field :content, id: nil, required: true, maxlength: 500, autocomplete: "off",
                   class: "form-control form-control-sm", placeholder: "Write a comment…" %>
-            <%= f.submit "Send", class: "btn btn-sm btn-primary" %>
+            <%= f.button class: "btn btn-sm btn-primary", title: "Send" do %>
+              <%= icon("paper-plane") %>
+            <% end %>
           <% end %>
         </div>
       </div>

@@ -14,7 +14,7 @@
                     aria-expanded="false" title="Post my BeMusic">+</button>
           </div>
         <% end %>
-        
+
         <%# One profile picture per BeMusic (hover: the song) %>
         <% @be_musics.each do |be_music| %>
           <% song = be_music.song %>
@@ -42,7 +42,9 @@
                 label_method: ->(song) { "#{song.title} — #{song.artist_name}" },
                 input_html: { class: "form-select-sm" },
                 wrapper_html: { class: "flex-grow-1 mb-0" } %>
-          <%= f.submit "Post", class: "btn btn-sm btn-primary" %>
+          <%= button_tag type: "submit", class: "btn btn-sm btn-primary" do %>
+            <%= icon("star", "Post") %>
+          <% end %>
         <% end %>
       </div>
     <% end %>
@@ -68,14 +70,14 @@
           <div class="fw-bold text-truncate"><%= @song.title %></div>
           <small class="text-muted"><%= @song.artist_name %></small>
         </div>
-        <%= link_to "✕", posts_path, class: "text-muted text-decoration-none", title: "Remove this song" %>
+        <%= link_to icon("xmark"), posts_path, class: "text-muted text-decoration-none", title: "Remove this song" %>
       </div>
       <%= f.hidden_field :song_id %>
     <% else %>
       <button type="button" class="btn btn-outline-primary w-100 py-3 mb-2"
               style="border-style: dashed;"
               data-controller="share" data-action="share#focusSearch">
-        + Share a song
+        <%= icon("plus", "Share a song") %>
       </button>
     <% end %>
 
@@ -84,7 +86,9 @@
           input_html: { rows: 2, maxlength: 280, autofocus: @song.present? } %>
 
     <div class="text-end">
-      <%= f.button :submit, "Post", class: "btn btn-primary btn-sm", disabled: @song.nil? %>
+      <%= button_tag type: "submit", class: "btn btn-primary btn-sm", disabled: @song.nil? do %>
+        <%= icon("paper-plane", "Post") %>
+      <% end %>
     </div>
   <% end %>
 </div>
