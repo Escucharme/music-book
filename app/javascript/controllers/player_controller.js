@@ -27,6 +27,7 @@ export default class extends Controller {
     this.labelTarget.textContent = track.playing ? this.prefixValue : "Recently played"
     this.titleTarget.textContent = track.title
     this.artistTarget.textContent = track.artist
+    this.artistTarget.href = `/artists/${encodeURIComponent(track.artist)}`
 
     if (track.cover_url) {
       this.coverTarget.src = track.cover_url
@@ -42,6 +43,7 @@ export default class extends Controller {
     this.labelTarget.textContent = text
     this.titleTarget.textContent = ""
     this.artistTarget.textContent = ""
+    this.artistTarget.removeAttribute("href")
     this.coverTarget.classList.add("d-none")
     if (this.hasAddTarget) this.addTarget.classList.add("d-none")
   }

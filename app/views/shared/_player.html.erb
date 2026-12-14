@@ -7,7 +7,7 @@
     <div class="flex-grow-1 overflow-hidden">
       <small class="text-muted" data-player-target="label">Loading…</small>
       <div class="fw-bold text-truncate" data-player-target="title"></div>
-      <div class="text-muted text-truncate" data-player-target="artist"></div>
+      <a class="d-block text-truncate <%= ApplicationHelper::ARTIST_LINK_CLASS %>" data-turbo-frame="_top" data-player-target="artist"></a>
     </div>
     <div class="flex-shrink-0 d-none" data-player-target="add">
       <%= render "shared/add_to_playlist", label: "+", be_music: true %>

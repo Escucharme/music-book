@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import mapboxgl from "mapbox-gl"
 
 export default class extends Controller {
-  static targets = ["container", "list", "template", "listPanel", "detail", "genre", "period", "title"]
+  static targets = ["container", "list", "template", "listPanel", "detail", "genre", "artist", "period", "title", "mode", "clearArtist"]
   static values = { token: String, url: String, latitude: Number, longitude: Number, songId: Number } // 6b: songId
 
   connect() {
@@ -34,6 +34,7 @@ export default class extends Controller {
     this.map.on("click", (event) => this.closeOnMapClick(event))
 
     if (!this.songIdValue) this.centerOnUser() // 6b
+    this.updateTitle() // title + "All artists" button when coming from an artist page
   }
 
   disconnect() {
@@ -61,7 +62,9 @@ export default class extends Controller {
       east: bounds.getEast(),
       west: bounds.getWest(),
       genre: this.genreTarget.value,
-      period: this.periodTarget.value
+      artist: this.artistTarget.value,
+      period: this.periodTarget.value,
+      mode: this.mode
     })
 
     const response = await fetch(`${this.urlValue}?${params}`, {
@@ -82,7 +85,7 @@ export default class extends Controller {
       element.className = "badge rounded-pill bg-primary fs-6 shadow"
       element.style.cursor = "pointer"
       element.textContent = index + 1
-      element.addEventListener("click", () => this.selectSong(song, index))
+      element.addEventListener("click", () => this.select(song, index))
 
       return new mapboxgl.Marker(element)
         .setLngLat([song.lng, song.lat])
@@ -95,7 +98,7 @@ export default class extends Controller {
 
     if (this.songs.length === 0) {
       this.listTarget.innerHTML =
-        '<li class="list-group-item text-muted">No songs match these filters in this area. Try zooming out or changing filters.</li>'
+        '<li class="list-group-item text-muted">Nothing matches these filters in this area. Try zooming out or changing filters.</li>'
       return
     }
 
@@ -105,22 +108,54 @@ export default class extends Controller {
       item.querySelector('[data-field="stats"]').textContent =
         `${song.plays} plays · ${song.listeners} listeners`
       item.querySelector('[data-field="rank"]').textContent = index + 1
-      item.querySelector('[data-field="title"]').textContent = song.title
-      item.querySelector('[data-field="artist"]').textContent = song.artist
+      // Artists mode: name + round photo. Songs mode: title + artist + cover
+      item.querySelector('[data-field="title"]').textContent = song.title || song.name
+      item.querySelector('[data-field="artist"]').textContent = song.artist || ""
 
-
-      if (song.cover_url) {
+      const picture = song.cover_url || song.picture_url
+      if (picture) {
         const cover = item.querySelector('[data-field="cover"]')
-        cover.src = song.cover_url
+        cover.src = picture
+        cover.classList.toggle("rounded-circle", this.mode === "artists")
         cover.classList.remove("d-none")
       }
 
       item.classList.add("list-group-item-action")
       item.style.cursor = "pointer"
-      item.addEventListener("click", () => this.selectSong(song, index, true))
+      item.addEventListener("click", () => this.select(song, index, true))
 
       this.listTarget.appendChild(item)
     })
+  }
+
+  // Click on a marker or a list item: a song opens its panel, an artist shows their top songs
+  select(item, index, fly = false) {
+    if (this.mode === "artists") return this.selectArtist(item)
+    this.selectSong(item, index, fly)
+  }
+
+  // ---------- ARTISTS ----------
+
+  get mode() {
+    return this.modeTargets.find((input) => input.checked).value
+  }
+
+  changeMode() {
+    this.artistTarget.value = "" // an artist filter only makes sense for songs
+    this.filter()
+  }
+
+  // Switch to Songs, filtered on this artist, and fly to where they are listened to
+  selectArtist(artist) {
+    this.modeTargets.find((input) => input.value === "songs").checked = true
+    this.artistTarget.value = artist.name
+    this.map.flyTo({ center: [artist.lng, artist.lat], zoom: Math.max(this.map.getZoom(), 13) })
+    this.filter()
+  }
+
+  clearArtist() {
+    this.artistTarget.value = ""
+    this.filter()
   }
 
   // ---------- SONG PANEL ----------
@@ -163,6 +198,7 @@ export default class extends Controller {
 
     field("title").textContent = song.title
     field("artist").textContent = song.artist
+    field("artist").href = `/artists/${encodeURIComponent(song.artist)}`
     field("genre").textContent = song.genre || "Unknown genre"
     field("plays").textContent = song.plays
     field("listeners").textContent = song.listeners
@@ -266,10 +302,12 @@ export default class extends Controller {
   }
 
   updateTitle() {
-    const parts = ["Top 10"]
+    const parts = [this.mode === "artists" ? "Top 10 artists" : "Top 10"]
     if (this.genreTarget.value) parts.push(this.genreTarget.selectedOptions[0].text)
+    if (this.artistTarget.value) parts.push(this.artistTarget.value)
     parts.push(this.periodTarget.selectedOptions[0].text)
     this.titleTarget.textContent = parts.join(" · ")
+    this.clearArtistTarget.classList.toggle("d-none", !this.artistTarget.value)
   }
 
   // ---------- HELPERS ----------

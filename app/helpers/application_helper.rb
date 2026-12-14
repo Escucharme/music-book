@@ -8,4 +8,13 @@ module ApplicationHelper
       "nav-link px-3"
     end
   end
+
+  # Grey artist name that opens the artist page (underlined on hover)
+  ARTIST_LINK_CLASS = "link-secondary link-underline-opacity-0 link-underline-opacity-75-hover".freeze
+
+  def artist_link(name)
+    return if name.blank?
+
+    link_to name, artist_path(name), class: ARTIST_LINK_CLASS, data: { turbo_frame: "_top" }
+  end
 end

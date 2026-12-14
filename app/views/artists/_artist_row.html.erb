@@ -1,0 +1,12 @@
+<%# Locals: artists ([["Stromae", 46], ...]), first_rank (rank of the first artist, default 1) %>
+<% first_rank = local_assigns.fetch(:first_rank, 1) %>
+
+<div class="scroll-row-wrapper">
+  <div class="scroll-row pb-1"
+       data-controller="drag-scroll"
+       data-action="mousedown->drag-scroll#start mousemove->drag-scroll#move mouseup->drag-scroll#stop mouseleave->drag-scroll#stop click->drag-scroll#preventClickAfterDrag">
+    <% artists.each_with_index do |(name, _plays), index| %>
+      <%= render "artists/artist_card", name: name, rank: first_rank + index %>
+    <% end %>
+  </div>
+</div>

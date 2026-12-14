@@ -20,11 +20,22 @@
         <div class="w-100 h-100" data-map-target="container"></div>
         <div class="position-absolute top-0 start-0 m-2 p-2 bg-white rounded shadow-sm"
              style="width: 200px; z-index: 1;">
+          <%# Show the top songs or the top artists %>
+          <div class="btn-group btn-group-sm w-100 mb-1" role="group">
+            <input type="radio" class="btn-check" name="mode" id="mode-songs" value="songs" checked
+                   data-map-target="mode" data-action="change->map#changeMode">
+            <label class="btn btn-outline-primary" for="mode-songs">Songs</label>
+            <input type="radio" class="btn-check" name="mode" id="mode-artists" value="artists"
+                   data-map-target="mode" data-action="change->map#changeMode">
+            <label class="btn btn-outline-primary" for="mode-artists">Artists</label>
+          </div>
           <%= select_tag :genre,
                 options_for_select(@genres.map { |genre| [genre.capitalize, genre] }),
                 include_blank: "All genres",
                 class: "form-select form-select-sm mb-1",
                 data: { map_target: "genre", action: "change->map#filter" } %>
+          <%# Songs of one artist only (from "See on the map" or a click on an artist) %>
+          <%= hidden_field_tag :artist, @artist, data: { map_target: "artist" } %>
           <%= select_tag :period,
                 options_for_select([["This week", "week"], ["Today", "today"],
                                     ["Last hour", "hour"], ["This month", "month"]], "week"),
@@ -38,7 +49,12 @@
         <div class="d-flex flex-column overflow-auto h-100">
           <%# Panel 1 : top 10 %>
           <div class="d-flex flex-column h-100" data-map-target="listPanel">
-            <h5 class="card-title" data-map-target="title">Top 10 in this area</h5>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <h5 class="card-title mb-0 text-truncate" data-map-target="title">Top 10 in this area</h5>
+              <%# Remove the artist filter %>
+              <button type="button" class="btn btn-sm btn-light rounded-pill py-0 ms-auto flex-shrink-0 d-none"
+                      data-map-target="clearArtist" data-action="map#clearArtist">✕ All artists</button>
+            </div>
             <ul class="list-group list-group-flush overflow-auto" data-map-target="list">
               <li class="list-group-item text-muted">Loading…</li>
             </ul>
@@ -55,7 +71,7 @@
                   <span class="badge bg-light text-dark" data-field="genre"></span>
                 </div>
                 <h5 class="mb-0 text-truncate" data-field="title"></h5>
-                <p class="text-muted small mb-0" data-field="artist"></p>
+                <a class="d-block small text-truncate <%= ApplicationHelper::ARTIST_LINK_CLASS %>" data-turbo-frame="_top" data-field="artist"></a>
               </div>
             </div>
             <div class="row g-2 text-center mb-1">
