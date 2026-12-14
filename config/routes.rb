@@ -11,6 +11,9 @@ Rails.application.routes.draw do
     resources :comments, only: [:create, :destroy, :update]
   end
 
+  get "artists", to: "artists#index", as: :artists
+  get "artists/:name", to: "artists#show", as: :artist, constraints: { name: %r{[^/]+} }
+
   resources :be_musics, only: [:create, :destroy]
 
   resources :connected_accounts, only: [:create, :destroy]

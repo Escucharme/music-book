@@ -3,7 +3,9 @@ require "json"
 
 # Talks to the public Deezer API (free, no API key)
 class DeezerClient
-  SEARCH_URL = "https://api.deezer.com/search"
+  BASE_URL = "https://api.deezer.com"
+
+  # ---------- Songs ----------
 
   # Returns the album cover URL of a song, or nil if not found
   def self.cover_for(title, artist)
@@ -14,13 +16,53 @@ class DeezerClient
   end
 
   def self.search_track(query)
-    uri = URI(SEARCH_URL)
-    uri.query = URI.encode_www_form(q: query, limit: 1)
+    get_json("/search", q: query, limit: 1)&.dig("data", 0)
+  end
+
+  # ---------- Artists ----------
+
+  # Returns { id:, name:, picture_url:, fans:, deezer_url: } or nil
+  def self.artist(name)
+    Rails.cache.fetch(["deezer_artist", name.downcase], expires_in: 12.hours, skip_nil: true) do
+      artist = get_json("/search/artist", q: name, limit: 1)&.dig("data", 0)
+      next nil unless artist
+
+      {
+        id: artist["id"],
+        name: artist["name"],
+        picture_url: artist["picture_xl"] || artist["picture_big"],
+        fans: artist["nb_fan"],
+        deezer_url: artist["link"]
+      }
+    end
+  end
+
+  # Returns the artist's most popular songs: [{ title:, artist:, cover_url: }, ...]
+  def self.top_tracks(artist_id, limit: 10)
+    Rails.cache.fetch(["deezer_top_tracks", artist_id, limit], expires_in: 12.hours) do
+      tracks = get_json("/artist/#{artist_id}/top", limit: limit)&.dig("data")
+
+      Array.wrap(tracks).map do |track|
+        {
+          title: track["title"],
+          artist: track.dig("artist", "name"),
+          cover_url: track.dig("album", "cover_xl") || track.dig("album", "cover_big")
+        }
+      end
+    end
+  end
+
+  # ---------- Helper ----------
+
+  # Calls the Deezer API and returns the parsed JSON, or nil if something goes wrong
+  def self.get_json(path, params = {})
+    uri = URI("#{BASE_URL}#{path}")
+    uri.query = URI.encode_www_form(params)
 
     response = Net::HTTP.get_response(uri)
     return nil unless response.is_a?(Net::HTTPSuccess)
 
-    JSON.parse(response.body)["data"]&.first
+    JSON.parse(response.body)
   rescue StandardError
     nil
   end

@@ -17,6 +17,11 @@
             <i class="fa-solid fa-shuffle"></i> Playlists
           <% end %>
         </li>
+        <li class="nav-item">
+          <%= link_to artists_path, class: nav_link_class(artists_path) do %>
+            <i class="fa-solid fa-microphone-lines"></i> Artist
+          <% end %>
+        </li>
       </ul>
       <div class="position-relative me-3">
         <%= form_with url: request.path, method: :get, class: "d-flex", data: { turbo_frame: "search_results", controller: "search" } do %>
