@@ -1,11 +1,14 @@
 class UsersController < ApplicationController
-  def show
+ def show
     @user = User.find(params[:id])
-    @posts = @user.posts.order(created_at: :desc)
     @player_user = @user
+    @pending_requests = current_user.received_friendships.where(status: "pending")
+    @can_see_details = can_see_details?(@user)
+    return unless @can_see_details
+
+    @posts = @user.posts.order(created_at: :desc)
     @playlists = @user.playlists
     @friends = @user.friends
-    @pending_requests = current_user.received_friendships.where(status: "pending")
   end
 
   def edit
@@ -25,6 +28,10 @@ class UsersController < ApplicationController
   end
 
   private
+
+  def can_see_details?(user)
+    user == current_user || user.public_profile || current_user.friends.include?(user)
+  end
 
   def user_params
     params.require(:user).permit(:username, :first_name, :last_name, :bio, :address, :location_sharing,

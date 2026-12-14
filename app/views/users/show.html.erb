@@ -41,28 +41,34 @@
     <% end %>
   </div>
 <% end %>
-<div class="box">
-  <h2 class="h5 mb-3"><%= icon("user-group", "Friends") %></h2>
-  <% if @friends.any? %>
-    <div class="d-flex flex-wrap gap-3">
-      <% @friends.each do |friend| %>
-        <%= render "users/user", user: friend %>
+<% if @can_see_details %>
+  <div class="box">
+    <h2 class="h5 mb-3"><%= icon("user-group", "Friends") %></h2>
+    <% if @friends.any? %>
+      <div class="d-flex flex-wrap gap-3">
+        <% @friends.each do |friend| %>
+          <%= render "users/user", user: friend %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-muted small mb-0">No friends yet.</p>
+    <% end %>
+  </div>
+
+  <% @posts.each do |post| %>
+    <%= render "posts/post", post: post %>
+  <% end %>
+
+  <% content_for :sidebar do %>
+    <div class="box">
+      <h2 class="h5 mb-3"><%= icon("list", "Playlists") %></h2>
+      <% @playlists.each do |playlist| %>
+        <%= render "playlists/playlist", playlist: playlist %>
       <% end %>
     </div>
-  <% else %>
-    <p class="text-muted small mb-0">No friends yet.</p>
   <% end %>
-</div>
-
-<% @posts.each do |post| %>
-  <%= render "posts/post", post: post %>
-<% end %>
-
-<% content_for :sidebar do %>
+<% else %>
   <div class="box">
-    <h2 class="h5 mb-3"><%= icon("list", "Playlists") %></h2>
-    <% @playlists.each do |playlist| %>
-      <%= render "playlists/playlist", playlist: playlist %>
-    <% end %>
+    <p class="text-muted mb-0"><%= icon("lock", "This profile is private. Only friends can see their friends, posts and playlists.") %></p>
   </div>
 <% end %>
