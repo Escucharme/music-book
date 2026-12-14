@@ -163,6 +163,7 @@ export default class extends Controller {
 
     field("title").textContent = song.title
     field("artist").textContent = song.artist
+    field("artist").href = `/artists/${encodeURIComponent(song.artist)}`
     field("genre").textContent = song.genre || "Unknown genre"
     field("plays").textContent = song.plays
     field("listeners").textContent = song.listeners

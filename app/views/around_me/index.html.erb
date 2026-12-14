@@ -55,7 +55,7 @@
                   <span class="badge bg-light text-dark" data-field="genre"></span>
                 </div>
                 <h5 class="mb-0 text-truncate" data-field="title"></h5>
-                <p class="text-muted small mb-0" data-field="artist"></p>
+                <a class="d-block small text-truncate <%= ApplicationHelper::ARTIST_LINK_CLASS %>" data-turbo-frame="_top" data-field="artist"></a>
               </div>
             </div>
             <div class="row g-2 text-center mb-1">

@@ -62,7 +62,7 @@
             <div class="flex-grow-1 overflow-hidden">
               <%= link_to song.title, around_me_path(song_id: song.id),
                           class: "fw-bold text-truncate d-block text-reset text-decoration-none" %>
-              <small class="text-muted"><%= song.artist_name %></small>
+              <small><%= artist_link(song.artist_name) %></small>
             </div>
             <% if playlist_song.added_by && playlist_song.added_by != @playlist.user %>
               <small class="text-muted text-nowrap">added by @<%= playlist_song.added_by.username %></small>

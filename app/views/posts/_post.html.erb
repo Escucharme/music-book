@@ -42,7 +42,7 @@
     <div class="flex-grow-1 overflow-hidden">
       <%= link_to song.title, around_me_path(song_id: song.id),
                   class: "fw-bold text-truncate d-block text-reset text-decoration-none" %>
-      <small class="text-muted"><%= song.artist_name %></small>
+      <small><%= artist_link(song.artist_name) %></small>
     </div>
 
     <%= render "shared/add_to_playlist", song: song, label: "+" %>
