@@ -1,3 +1,6 @@
-<div>
-  <%= link_to user.username, user_path(user) %>
-</div>
+<%# One friend: round photo + @username, links to their profile %>
+<%= link_to user_path(user), class: "text-center text-reset text-decoration-none", style: "width: 64px;",
+      title: "@#{user.username}" do %>
+  <%= render "shared/avatar", user: user, size: 48 %>
+  <div class="small text-truncate mt-1">@<%= user.username %></div>
+<% end %>

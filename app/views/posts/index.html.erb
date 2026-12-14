@@ -53,7 +53,14 @@
 
 <%# ---------- FEED: new post ---------- %>
 <div class="box">
-  <h2 class="h4 mb-3">New post</h2>
+  <%# Header like a post: my photo, @username, "New post" %>
+  <div class="d-flex align-items-center gap-2 mb-2">
+    <%= render "shared/avatar", user: current_user, size: 36 %>
+    <div class="lh-sm">
+      <div class="fw-bold">@<%= current_user.username %></div>
+      <small class="text-muted">New post</small>
+    </div>
+  </div>
 
   <%= simple_form_for @post do |f| %>
     <%# One frame: the song square on the left, the caption on the right %>

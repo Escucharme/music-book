@@ -43,12 +43,17 @@
 <% end %>
 <div class="box">
   <h2 class="h5 mb-3"><%= icon("user-group", "Friends") %></h2>
-  <% @friends.each do |friend| %>
-    <%= render "users/user", user: friend %>
-  <% end  %>
+  <% if @friends.any? %>
+    <div class="d-flex flex-wrap gap-3">
+      <% @friends.each do |friend| %>
+        <%= render "users/user", user: friend %>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-muted small mb-0">No friends yet.</p>
+  <% end %>
 </div>
 
-<h2 class="h5 mb-3">Recent posts</h2>
 <% @posts.each do |post| %>
   <%= render "posts/post", post: post %>
 <% end %>
