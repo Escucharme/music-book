@@ -19,6 +19,7 @@
     <link href="https://api.mapbox.com/mapbox-gl-js/v3.36.1/mapbox-gl.css" rel="stylesheet">
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <%= favicon_link_tag "musicbook-icon.svg", type: "image/svg+xml" %>
   </head>
   <body>
     <% if user_signed_in? %>

@@ -3,29 +3,33 @@
     <% if user_signed_in? %>
       <ul class="navbar-nav me-auto gap-2">
         <li class="nav-item">
-          <%= link_to root_path, class: nav_link_class(root_path) do %>
-            <%= image_tag "musicbook-logo.svg", alt: "the best music app in the world", width: 20, height: 20, class: "me-1" %> MusicBook
+          <%= link_to root_path, class: nav_link_class(root_path),
+                title: "Feed", aria: { label: "Feed" }, data: { controller: "tooltip" } do %>
+            <%= image_tag "musicbook-icon.svg", alt: "", width: 28, height: 28 %>
           <% end %>
         </li>
         <li class="nav-item">
-          <%= link_to around_me_path, class: nav_link_class(around_me_path) do %>
-            <i class="fa-solid fa-street-view"></i> Around Me
+          <%= link_to around_me_path, class: nav_link_class(around_me_path),
+                title: "Around Me", aria: { label: "Around Me" }, data: { controller: "tooltip" } do %>
+            <%= icon("map-location-dot", size: "xl") %>
           <% end %>
         </li>
         <li class="nav-item">
-          <%= link_to playlists_path, class: nav_link_class(playlists_path) do %>
-            <i class="fa-solid fa-shuffle"></i> Playlists
+          <%= link_to artists_path, class: nav_link_class(artists_path),
+                title: "Artists", aria: { label: "Artists" }, data: { controller: "tooltip" } do %>
+            <%= icon("music", size: "xl") %>
           <% end %>
         </li>
         <li class="nav-item">
-          <%= link_to artists_path, class: nav_link_class(artists_path) do %>
-            <i class="fa-solid fa-microphone-lines"></i> Artist
+          <%= link_to playlists_path, class: nav_link_class(playlists_path),
+                title: "Playlists", aria: { label: "Playlists" }, data: { controller: "tooltip" } do %>
+            <%= icon("list", size: "xl") %>
           <% end %>
         </li>
       </ul>
       <div class="position-relative me-3">
         <%= form_with url: request.path, method: :get, class: "d-flex", data: { turbo_frame: "search_results", controller: "search" } do %>
-          <%= search_field_tag :query, params[:query], id: "navbar-search", class: "form-control", placeholder: "Search friends or songs", autocomplete: "off", data: { action: "input->search#submit" } %>
+          <%= search_field_tag :query, params[:query], id: "navbar-search", class: "form-control rounded-pill px-3", placeholder: "Search friends or songs", autocomplete: "off", data: { action: "input->search#submit" } %>
         <% end %>
         <%= turbo_frame_tag "search_results" do %>
           <% if params[:query].present? %>
@@ -91,8 +95,8 @@
     <% else %>
       <%= link_to "MusicBook", root_path, class: "navbar-brand fw-bold" %>
       <div class="ms-auto d-flex gap-2">
-        <%= link_to "Log in", new_user_session_path, class: "btn btn-outline-dark" %>
-        <%= link_to "Sign up", new_user_registration_path, class: "btn btn-dark" %>
+        <%= link_to icon("right-to-bracket", "Log in"), new_user_session_path, class: "btn btn-outline-primary rounded-pill" %>
+        <%= link_to icon("user-plus", "Sign up"), new_user_registration_path, class: "btn btn-primary rounded-pill" %>
       </div>
     <% end %>
   </div>
