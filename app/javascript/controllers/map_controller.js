@@ -81,16 +81,34 @@ export default class extends Controller {
     this.removeMarkers() // 6b
 
     this.markers = this.songs.map((song, index) => {
-      const element = document.createElement("div")
-      element.className = "badge rounded-pill bg-primary fs-6 shadow"
-      element.style.cursor = "pointer"
-      element.textContent = index + 1
+      const element = this.markerElement(song, index + 1)
       element.addEventListener("click", () => this.select(song, index))
 
       return new mapboxgl.Marker(element)
         .setLngLat([song.lng, song.lat])
         .addTo(this.map)
     })
+  }
+
+  // Cover (song) or round photo (artist) with the rank in the corner
+  markerElement(item, rank) {
+    const picture = item.cover_url || item.picture_url
+    const element = document.createElement("div")
+    element.style.cursor = "pointer"
+
+    // No picture: the old blue badge
+    if (!picture) {
+      element.className = "badge rounded-pill bg-primary fs-6 shadow"
+      element.textContent = rank
+      return element
+    }
+
+    // position-relative goes on an inner div: on the marker itself it would break Mapbox's positioning
+    element.innerHTML = `
+      <img src="${picture}" width="44" height="44" alt="" draggable="false"
+           class="rounded-circle border border-2 border-white shadow d-block" style="object-fit: cover;">
+    `
+    return element
   }
 
   showList() {
