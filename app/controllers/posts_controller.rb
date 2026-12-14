@@ -38,7 +38,7 @@ class PostsController < ApplicationController
                  .order(created_at: :desc)
 
     @be_music = BeMusic.new
-    @be_musics = BeMusic.today.includes(:user, :song).order(created_at: :desc)
+    @be_musics = BeMusic.today.where(user_id: author_ids).includes(:user, :song).order(created_at: :desc)
     @my_be_music = BeMusic.today.find_by(user: current_user)
   end
 end
