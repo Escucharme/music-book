@@ -12,9 +12,6 @@ class AroundMeController < ApplicationController
         @genres = available_genres
         @artist = params[:artist].presence # coming from "See on the map" on an artist page
         @song_id = Song.where(id: params[:song_id]).pick(:id)
-        @my_be_music = BeMusic.today.find_by(user: current_user)
-        providers = current_user.connected_accounts.pluck(:provider)
-        @open_in = providers.include?("lastfm") && !providers.include?("spotify") ? "lastfm" : "spotify"
       end
       format.json { render json: params[:mode] == "artists" ? top_artists : top_songs }
     end

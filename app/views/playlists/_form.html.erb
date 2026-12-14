@@ -17,8 +17,10 @@
   <%= f.input :is_public, label: "Public (visible on my profile)" %>
 
   <div class="d-flex gap-2">
-    <%= f.button :submit, class: "btn btn-primary" %>
-    <%= link_to "Cancel", @playlist.persisted? ? playlist_path(@playlist) : playlists_path,
+    <%= button_tag type: "submit", class: "btn btn-primary" do %>
+      <%= @playlist.persisted? ? icon("floppy-disk", "Save") : icon("plus", "Create playlist") %>
+    <% end %>
+    <%= link_to icon("xmark", "Cancel"), @playlist.persisted? ? playlist_path(@playlist) : playlists_path,
                 class: "btn btn-outline-secondary" %>
   </div>
 <% end %>

@@ -17,4 +17,11 @@ module ApplicationHelper
 
     link_to name, artist_path(name), class: ARTIST_LINK_CLASS, data: { turbo_frame: "_top" }
   end
+
+  # Font Awesome icon, with an optional text and size: icon("pen", "Edit") / icon("music", size: "lg")
+  def icon(name, text = nil, style: "solid", size: nil)
+    classes = ["fa-#{style}", "fa-#{name}", ("fa-#{size}" if size)].compact
+    icon_tag = tag.i(class: classes, aria: { hidden: true })
+    text ? safe_join([icon_tag, " ", text]) : icon_tag
+  end
 end
