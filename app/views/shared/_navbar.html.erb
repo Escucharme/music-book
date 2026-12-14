@@ -95,8 +95,8 @@
     <% else %>
       <%= link_to "MusicBook", root_path, class: "navbar-brand fw-bold" %>
       <div class="ms-auto d-flex gap-2">
-        <%= link_to "Log in", new_user_session_path, class: "btn btn-outline-dark" %>
-        <%= link_to "Sign up", new_user_registration_path, class: "btn btn-dark" %>
+        <%= link_to icon("right-to-bracket", "Log in"), new_user_session_path, class: "btn btn-outline-primary rounded-pill" %>
+        <%= link_to icon("user-plus", "Sign up"), new_user_registration_path, class: "btn btn-primary rounded-pill" %>
       </div>
     <% end %>
   </div>

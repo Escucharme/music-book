@@ -13,7 +13,9 @@
         <%= f.input :remember_me, as: :boolean if devise_mapping.rememberable? %>
       </div>
       <div class="form-actions">
-        <%= f.button :submit, "Log in", class: "btn btn-dark btn-lg" %>
+        <%= button_tag type: "submit", class: "btn btn-primary btn-lg rounded-pill px-4" do %>
+          <%= icon("right-to-bracket", "Log in") %>
+        <% end %>
       </div>
     <% end %>
    <%= render "devise/shared/links" %>

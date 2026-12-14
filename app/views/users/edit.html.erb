@@ -4,13 +4,13 @@
 <% end %>
 <div class="box">
   <%= simple_form_for @user do |f| %>
-    <%= f.input :photo, as: :file, label: "profile picture" %>
-    <%= f.input :username, label: "username" %>
-    <%= f.input :first_name, label: "first name" %>
-    <%= f.input :last_name, label: "last name" %>
-    <%= f.input :bio, label: "about you" %>
-    <%= f.input :city, label: "city" %>
-    <%= f.input :location_sharing, label: "share my location (for Around Me)" %>
+    <%= f.input :photo, as: :file, label: "Profile picture" %>
+    <%= f.input :username, label: "Username" %>
+    <%= f.input :first_name, label: "First name" %>
+    <%= f.input :last_name, label: "Last name" %>
+    <%= f.input :bio, label: "About you" %>
+    <%= f.input :city, label: "City" %>
+    <%= f.input :location_sharing, label: "Share my location (for Around Me)" %>
     <%= button_tag type: "submit", class: "btn btn-primary rounded-pill px-4" do %>
       <%= icon("floppy-disk", "Save") %>
     <% end %>
