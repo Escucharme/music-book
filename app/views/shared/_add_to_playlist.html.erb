@@ -3,7 +3,6 @@
     title:  a song title (optional, for songs not in our database yet, e.g. from Last.fm)
     artist: an artist name (optional, goes with title)
     playlists: false to hide the playlists part (e.g. on your own playlist), default true %>
-
 <% song = local_assigns[:song] %>
 <% title = local_assigns[:title] %>
 <% artist = local_assigns[:artist] %>
@@ -21,7 +20,6 @@
     <%= hidden_field_tag :title,     title,      id: nil, data: { song_field: "title" } %>
     <%= hidden_field_tag :artist,    artist,      id: nil, data: { song_field: "artist" } %>
     <%= hidden_field_tag :cover_url, nil,      id: nil, data: { song_field: "cover_url" } %>
-
     <% if local_assigns.fetch(:playlists, true) %>
       <h6 class="dropdown-header">Add to…</h6>
       <% current_user.playlists.each do |playlist| %>
