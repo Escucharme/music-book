@@ -3,6 +3,7 @@ require "json"
 
 class LastfmClient
   BASE_URL = "https://ws.audioscrobbler.com/2.0/"
+  PLACEHOLDER_IMAGE = "2a96cbd8b46e442fc41c2b86b821562f"
 
   def self.search(query)
     uri = URI(BASE_URL)
@@ -77,8 +78,12 @@ class LastfmClient
     []
   end
 
+  # Grey star from last fm
   def cover_from(track)
     image = Array.wrap(track["image"]).find { |img| img["size"] == "extralarge" }
-    image&.dig("#text").presence
+    url = image&.dig("#text").presence
+    return nil if url.nil? || url.include?(PLACEHOLDER_IMAGE)
+
+    url
   end
 end

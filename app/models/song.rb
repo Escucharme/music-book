@@ -8,6 +8,8 @@ class Song < ApplicationRecord
   validates :title, :artist_name, presence: true
   validates :spotify_id, uniqueness: true, allow_nil: true
 
+  after_create_commit :fetch_cover_later, if: -> { cover_url.blank? }
+
   def self.top_from(listenings, limit: 10)
     joins(:listenings)
       .merge(listenings)
@@ -41,5 +43,11 @@ class Song < ApplicationRecord
     return lastfm_url if lastfm_url.present?
 
     "https://www.last.fm/music/#{CGI.escape(artist_name)}/_/#{CGI.escape(title)}"
+  end
+
+  private
+
+  def fetch_cover_later
+    FetchSongCoverJob.perform_later(id)
   end
 end
