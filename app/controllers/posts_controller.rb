@@ -40,5 +40,22 @@ class PostsController < ApplicationController
     @be_music = BeMusic.new
     @be_musics = BeMusic.today.where(user_id: author_ids).includes(:user, :song).order(created_at: :desc)
     @my_be_music = BeMusic.today.find_by(user: current_user)
+    @top_city = top_city
+    @city_top = city_top_songs
+  end
+
+  # My city, or the most active city this week if I didn't set one
+  def top_city
+    current_user.city.presence ||
+      Listening.recent.joins(:user).where.not(users: { city: [nil, ""] })
+               .group("users.city").order(Arel.sql("COUNT(*) DESC")).limit(1).pluck("users.city").first
+  end
+
+  # Top 10 songs this week among the users of that city (at least 2 listeners, like Around Me)
+  def city_top_songs
+    return Song.none if @top_city.blank?
+
+    listenings = Listening.recent.joins(:user).where(users: { city: @top_city })
+    Song.top_from(listenings)
   end
 end

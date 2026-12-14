@@ -109,29 +109,27 @@
 <% end %>
 
 <% content_for :sidebar do %>
-  <% top_songs = [
-    ["As It Was", "Harry Styles", 17],
-    ["Sky and Sand", "Paul Kalkbrenner", 16],
-    ["Lila Wolken", "Marteria", 11],
-    ["Die With A Smile", "Lady Gaga & Bruno Mars", 11],
-    ["SICKO MODE", "Travis Scott", 11],
-    ["Anti-Hero", "Taylor Swift", 13],
-    ["Levitating", "Dua Lipa", 9],
-    ["Malibu", "Roméo Elvis", 8],
-    ["God's Plan", "Drake", 7],
-    ["bad guy", "Billie Eilish", 6]
-  ] %>
-
   <div class="box">
-    <h2 class="h5 mb-3">Top 10 in your city</h2>
-    <% top_songs.each_with_index do |(title, artist, plays), index| %>
-      <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0 small" style="width: 24px; height: 24px;"><%= index + 1 %></span>
-        <div class="flex-grow-1 overflow-hidden">
-          <div class="fw-bold text-truncate small"><%= title %></div>
-          <div class="text-muted text-truncate small"><%= artist %> · <%= plays %> plays</div>
+    <h2 class="h5 mb-1">Top 10 in <%= @top_city || "your city" %></h2>
+    <% if current_user.city.blank? %>
+      <p class="text-muted small mb-3">
+        <%= link_to "Add your city", edit_user_path(current_user) %> to see your own top.
+      </p>
+    <% end %>
+
+    <% if @city_top.empty? %>
+      <p class="text-muted small mb-0">Not enough listens in this city this week yet.</p>
+    <% else %>
+      <% @city_top.each_with_index do |song, index| %>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0 small" style="width: 24px; height: 24px;"><%= index + 1 %></span>
+          <div class="flex-grow-1 overflow-hidden">
+            <%= link_to song.title, around_me_path(song_id: song.id),
+                  class: "d-block fw-bold text-truncate small text-reset text-decoration-none" %>
+            <div class="text-truncate small"><%= artist_link(song.artist_name) %> <span class="text-muted">· <%= song.plays_count %> plays</span></div>
+          </div>
         </div>
-      </div>
+      <% end %>
     <% end %>
   </div>
 <% end %>
