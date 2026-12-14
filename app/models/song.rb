@@ -5,6 +5,12 @@ class Song < ApplicationRecord
   has_many :playlist_songs, dependent: :destroy
   has_many :playlists, through: :playlist_songs
 
+  # Artist names that are collaborations ("Angèle & Roméo Elvis", "X feat. Y", "A x B")
+  COLLAB_PATTERN = '\s(&|x|feat\.?|ft\.?)\s'.freeze
+
+  # Songs of an artist, collaborations included ("Angèle" finds "Angèle & Roméo Elvis")
+  scope :by_artist, ->(name) { where("songs.artist_name ILIKE ?", "%#{sanitize_sql_like(name)}%") }
+
   validates :title, :artist_name, presence: true
   validates :spotify_id, uniqueness: true, allow_nil: true
 

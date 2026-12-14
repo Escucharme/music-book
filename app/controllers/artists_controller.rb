@@ -1,6 +1,4 @@
 class ArtistsController < ApplicationController
-  # Artist names that are collaborations ("Angèle & Roméo Elvis", "X feat. Y", "A x B")
-  COLLAB_PATTERN = '\s(&|x|feat\.?|ft\.?)\s'.freeze
 
   def index
     @trending = top_artists(Listening.recent)
@@ -41,13 +39,13 @@ class ArtistsController < ApplicationController
   private
 
   def artist_songs
-    @artist_songs ||= Song.where("artist_name ILIKE ?", "%#{Song.sanitize_sql_like(@name)}%")
+    @artist_songs ||= Song.by_artist(@name)
   end
 
   # The most played artists in these listenings: [["Stromae", 212], ["Angèle", 180], ...]
   def top_artists(listenings, limit: 12)
     listenings.joins(:song)
-              .where("songs.artist_name !~* ?", COLLAB_PATTERN)
+              .where("songs.artist_name !~* ?", Song::COLLAB_PATTERN)
               .group("songs.artist_name")
               .order(Arel.sql("COUNT(*) DESC"))
               .limit(limit)

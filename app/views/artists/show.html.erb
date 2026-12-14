@@ -24,7 +24,6 @@
       <% if @artist %>
         <small class="text-muted">
           <%= number_with_delimiter(@artist[:fans]) %> fans on Deezer
-          · <%= link_to "Deezer ↗", @artist[:deezer_url], target: "_blank", rel: "noopener" %>
         </small>
       <% end %>
     </div>

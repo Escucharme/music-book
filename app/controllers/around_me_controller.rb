@@ -10,12 +10,13 @@ class AroundMeController < ApplicationController
     respond_to do |format|
       format.html do
         @genres = available_genres
+        @artist = params[:artist].presence # coming from "See on the map" on an artist page
         @song_id = Song.where(id: params[:song_id]).pick(:id)
         @my_be_music = BeMusic.today.find_by(user: current_user)
         providers = current_user.connected_accounts.pluck(:provider)
         @open_in = providers.include?("lastfm") && !providers.include?("spotify") ? "lastfm" : "spotify"
       end
-      format.json { render json: top_songs }
+      format.json { render json: params[:mode] == "artists" ? top_artists : top_songs }
     end
   end
 
@@ -40,12 +41,18 @@ class AroundMeController < ApplicationController
 
   private
 
-  def top_songs
+  # Listenings shown on the map: shared positions, in the period, in the visible area
+  def map_listenings
     listenings = Listening.with_location.shared.since(period_start)
-    listenings = listenings.within_bounds(bounds) if bounds
+    bounds ? listenings.within_bounds(bounds) : listenings
+  end
+
+  def top_songs
+    listenings = map_listenings
 
     songs = Song.all
     songs = songs.where(genre: params[:genre]) if params[:genre].present?
+    songs = songs.by_artist(params[:artist]) if params[:artist].present?
 
     songs.top_from(listenings).map do |song|
       {
@@ -68,6 +75,29 @@ class AroundMeController < ApplicationController
 
   def available_genres
     Song.where.not(genre: [nil, ""]).distinct.order(:genre).pluck(:genre)
+  end
+
+  # Top 10 artists in the area: same privacy rule as songs (at least 2 listeners)
+  def top_artists
+    listenings = map_listenings.joins(:song).where("songs.artist_name !~* ?", Song::COLLAB_PATTERN)
+    listenings = listenings.where(songs: { genre: params[:genre] }) if params[:genre].present?
+
+    listenings.group("songs.artist_name")
+              .having("COUNT(DISTINCT listenings.user_id) >= 2")
+              .order(Arel.sql("COUNT(DISTINCT listenings.user_id) DESC, COUNT(*) DESC"))
+              .limit(10)
+              .pluck("songs.artist_name", Arel.sql("COUNT(*)"), Arel.sql("COUNT(DISTINCT listenings.user_id)"),
+                     Arel.sql("AVG(listenings.latitude)"), Arel.sql("AVG(listenings.longitude)"))
+              .map do |name, plays, listeners, lat, lng|
+                {
+                  name: name,
+                  picture_url: DeezerClient.artist(name)&.dig(:picture_url),
+                  plays: plays,
+                  listeners: listeners,
+                  lat: lat.to_f,
+                  lng: lng.to_f
+                }
+              end
   end
 
   def friends_who_listened(listenings)
