@@ -1,6 +1,6 @@
 <% content_for :container_class, "container-narrow" %>
 <% content_for :page_title do %>
-<div>
+  <div>
     <small class="fw-bold d-block mb-1">BeMusic</small>
     <div class="d-flex align-items-center">
       <div class="d-flex gap-2 overflow-auto">
@@ -10,49 +10,54 @@
             <button type="button"
                     class="btn btn-outline-primary rounded-circle d-flex align-items-center justify-content-center p-0"
                     style="width: 38px; height: 38px; border-style: dashed;"
-                    data-bs-toggle="collapse" data-bs-target="#be-music-form"
-                    aria-expanded="false" title="Post my BeMusic">+</button>
+                    data-controller="share" data-action="share#focusSearch"
+                    data-share-placeholder-value="Search your BeMusic…"
+                    title="Post my BeMusic">+</button>
           </div>
         <% end %>
-        
         <%# One profile picture per BeMusic (hover: the song) %>
         <% @be_musics.each do |be_music| %>
           <% song = be_music.song %>
           <% ring = be_music.user == current_user ? "border border-3 border-primary" : "border border-2 border-white shadow-sm" %>
-          <%= link_to around_me_path(song_id: song.id),
-                class: "rounded-circle d-inline-flex flex-shrink-0 #{ring}",
-                title: "#{song.title} — #{song.artist_name} (@#{be_music.user.username})" do %>
+          <button type="button"
+                  class="btn p-0 rounded-circle d-inline-flex flex-shrink-0 <%= ring %>"
+                  data-bs-toggle="modal" data-bs-target="#be-music-<%= be_music.id %>"
+                  title="<%= song.title %> — <%= song.artist_name %> (@<%= be_music.user.username %>)">
             <%= render "shared/avatar", user: be_music.user, size: 38 %>
-          <% end %>
+          </button>
         <% end %>
-
         <% if @be_musics.empty? && @my_be_music %>
           <p class="text-muted small mb-0">No BeMusic yet today.</p>
         <% end %>
       </div>
     </div>
-
-    <%# The form, hidden until the "+" circle is clicked %>
-    <% unless @my_be_music %>
-      <div class="collapse mt-2" id="be-music-form">
-        <%= simple_form_for @be_music, html: { class: "d-flex gap-2 align-items-start" } do |f| %>
-          <%= f.association :song,
-                label: false,
-                prompt: "Pick today's song",
-                label_method: ->(song) { "#{song.title} — #{song.artist_name}" },
-                input_html: { class: "form-select-sm" },
-                wrapper_html: { class: "flex-grow-1 mb-0" } %>
-          <%= f.submit "Post", class: "btn btn-sm btn-primary" %>
-        <% end %>
+    <%# One pop-up per BeMusic, hidden until its profile picture is clicked %>
+    <% @be_musics.each do |be_music| %>
+      <% song = be_music.song %>
+      <div class="modal fade" id="be-music-<%= be_music.id %>" tabindex="-1" aria-hidden="true" data-controller="bemusic">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+          <div class="modal-content text-center">
+            <div class="modal-body">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small text-muted">@<%= be_music.user.username %>'s BeMusic</span>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" data-bemusic-target="close"></button>
+              </div>
+              <% if song.cover_url.present? %>
+                <%= image_tag song.cover_url, alt: song.title, class: "img-fluid rounded mb-3" %>
+              <% end %>
+              <h5 class="mb-1"><%= song.title %></h5>
+              <p class="text-muted mb-0"><%= song.artist_name %></p>
+            </div>
+          </div>
+        </div>
       </div>
     <% end %>
+    <%# The form, hidden until the "+" circle is clicked %>
   </div>
 <% end %>
-
 <%# ---------- FEED: new post ---------- %>
 <div class="box">
   <h2 class="h4 mb-3">New post</h2>
-
   <%= simple_form_for @post do |f| %>
     <%# The chosen song, or an empty placeholder %>
     <% if @song %>
@@ -78,17 +83,14 @@
         + Share a song
       </button>
     <% end %>
-
     <%= f.input :caption, as: :text, label: false,
           placeholder: "Say something about this song…",
           input_html: { rows: 2, maxlength: 280, autofocus: @song.present? } %>
-
     <div class="text-end">
       <%= f.button :submit, "Post", class: "btn btn-primary btn-sm", disabled: @song.nil? %>
     </div>
   <% end %>
 </div>
-
 <%# ---------- FEED: posts of my friends and me ---------- %>
 <% if @posts.any? %>
   <% @posts.each do |post| %>
@@ -99,7 +101,6 @@
     No posts yet. Share a song, or add friends to see their posts here.
   </div>
 <% end %>
-
 <% content_for :sidebar do %>
   <div class="box">
     <h2 class="h5 mb-1">Top 10 in <%= @top_city || "your city" %></h2>
@@ -108,7 +109,6 @@
         <%= link_to "Add your city", edit_user_path(current_user) %> to see your own top.
       </p>
     <% end %>
-
     <% if @city_top.empty? %>
       <p class="text-muted small mb-0">Not enough listens in this city this week yet.</p>
     <% else %>
