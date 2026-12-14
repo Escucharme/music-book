@@ -17,7 +17,8 @@ class UsersController < ApplicationController
   def update
     @user = current_user
     if @user.update(user_params)
-      redirect_to user_path(@user), notice: "profile updated successfully!"
+      notice = @user.address.present? ? "location updated: #{@user.city}" : "profile updated successfully!"
+      redirect_to user_path(@user), notice: notice
     else
       render :edit, status: :unprocessable_entity
     end
@@ -26,6 +27,7 @@ class UsersController < ApplicationController
   private
 
   def user_params
-    params.require(:user).permit(:username, :first_name, :last_name, :bio, :city, :location_sharing, :public_profile, :photo)
+    params.require(:user).permit(:username, :first_name, :last_name, :bio, :address, :location_sharing,
+                                 :public_profile, :photo)
   end
 end

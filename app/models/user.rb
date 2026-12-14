@@ -16,6 +16,19 @@ class User < ApplicationRecord
 
   validates :username, presence: true, uniqueness: true
 
+  attr_accessor :address
+
+  geocoded_by :address do |user, results|
+    if (result = results.first)
+      user.latitude = result.latitude.round(2)
+      user.longitude = result.longitude.round(2)
+      user.city = result.city
+    else
+      user.errors.add(:address, "not found. Try neighbourhood and city, e.g. Sternschanze, Hamburg")
+    end
+  end
+  after_validation :geocode, if: -> { address.present? }
+
   def friends
     sent = sent_friendships.where(status: "accepted").pluck(:receiver_id)
     received = received_friendships.where(status: "accepted").pluck(:requester_id)

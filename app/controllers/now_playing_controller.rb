@@ -21,12 +21,26 @@ class NowPlayingController < ApplicationController
     last = user.listenings.order(played_at: :desc).first
     return if last && last.song_id == song.id && last.played_at > 10.minutes.ago
 
+    latitude, longitude = listening_location(user)
+
     user.listenings.create(
       song: song,
       source: "lastfm",
       played_at: Time.current,
-      latitude: (user.latitude if user.location_sharing),
-      longitude: (user.longitude if user.location_sharing)
+      latitude: latitude,
+      longitude: longitude
     )
+  end
+
+  # Where the song is heard: the browser's position (rounded) if sent, otherwise the home neighbourhood.
+  # Nothing at all if the user doesn't share.
+  def listening_location(user)
+    return [nil, nil] unless user.location_sharing
+
+    if params[:latitude].present? && params[:longitude].present?
+      [params[:latitude].to_f.round(2), params[:longitude].to_f.round(2)]
+    else
+      [user.latitude, user.longitude]
+    end
   end
 end
