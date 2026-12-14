@@ -1,7 +1,8 @@
 <div class="box mb-0"
      data-controller="player"
      data-player-url-value="<%= now_playing_path(user_id: user.id) %>"
-     data-player-prefix-value="<%= user == current_user ? 'Now playing...' : "#{user.username} is listening to" %>">
+    data-player-prefix-value="<%= user == current_user ? 'Now playing...' : "#{user.username} is listening to" %>"
+     data-player-share-value="<%= user == current_user && current_user.location_sharing %>">
   <div class="d-flex align-items-center gap-3">
     <img data-player-target="cover" class="rounded d-none" width="64" height="64" alt="Cover">
     <div class="flex-grow-1 overflow-hidden">

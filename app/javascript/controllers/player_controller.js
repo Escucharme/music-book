@@ -2,11 +2,22 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["cover", "label", "title", "artist", "add"]
-  static values = { url: String, prefix: String }
+  static values = { url: String, prefix: String, share: Boolean }
 
   connect() {
+    this.locate()
     this.refresh()
     this.timer = setInterval(() => this.refresh(), 15000)
+  }
+
+  // Asks the browser where I am (only if I share), rounded to about 1 km
+  locate() {
+    if (!this.shareValue || !navigator.geolocation) return
+
+    navigator.geolocation.watchPosition((position) => {
+      this.latitude = position.coords.latitude.toFixed(2)
+      this.longitude = position.coords.longitude.toFixed(2)
+    })
   }
 
   disconnect() {
@@ -14,7 +25,12 @@ export default class extends Controller {
   }
 
   async refresh() {
-    const response = await fetch(this.urlValue, { headers: { Accept: "application/json" } })
+    const url = new URL(this.urlValue, window.location.origin)
+    if (this.latitude) {
+      url.searchParams.set("latitude", this.latitude)
+      url.searchParams.set("longitude", this.longitude)
+    }
+    const response = await fetch(url, { headers: { Accept: "application/json" } })
     if (!response.ok) return
     this.display(await response.json())
   }

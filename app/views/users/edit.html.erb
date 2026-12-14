@@ -4,22 +4,30 @@
 <% end %>
 <div class="box">
   <%= simple_form_for @user do |f| %>
-    <%= f.input :photo, as: :file, label: "Profile picture" %>
-    <%= f.input :username, label: "Username" %>
-    <%= f.input :first_name, label: "First name" %>
-    <%= f.input :last_name, label: "Last name" %>
-    <%= f.input :bio, label: "About you" %>
-    <%= f.input :city, label: "City" %>
-    <%= f.input :location_sharing, label: "Share my location (for Around Me)" %>
-    <%= button_tag type: "submit", class: "btn btn-primary rounded-pill px-4" do %>
-      <%= icon("floppy-disk", "Save") %>
-    <% end %>
+    <div class="box">
+      <%= simple_form_for @user do |f| %>
+        <%= f.input :photo, as: :file, label: "Profile picture" %>
+        <%= f.input :username, label: "Username" %>
+        <%= f.input :first_name, label: "First name" %>
+        <%= f.input :last_name, label: "Last name" %>
+        <%= f.input :bio, label: "About you" %>
+        <%= f.input :address,
+          label: "Where do you live?",
+          hint: "Neighbourhood and city. We only save the city (now: #{@user.city.presence || "none"}).",
+          input_html: { data: { address_autocomplete_target: "address" }, class: "d-none" },
+          wrapper_html: { data: { controller: "address-autocomplete", address_autocomplete_api_key_value: ENV["MAPBOX_API_KEY"] } } %>
+        <%= f.input :location_sharing, label: "Share my location (for Around Me)" %>
+        <%= f.input :public_profile, label: "Public profile (everyone can see my friends, posts and playlists)" %>
+        <%= button_tag type: "submit", class: "btn btn-primary rounded-pill px-4" do %>
+          <%= icon("floppy-disk", "Save") %>
+        <% end %>
+      <% end %>
+    </div>
   <% end %>
 </div>
 <% content_for :sidebar do %>
   <div class="box">
     <h2 class="h5 mb-3"><%= icon("link", "Connected accounts") %></h2>
-
     <%# Last.fm: works today %>
     <div class="d-flex align-items-center gap-2 py-2">
       <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white flex-shrink-0"
@@ -45,7 +53,6 @@
         <%= button_tag "Connect", type: "submit", class: "btn btn-danger btn-sm rounded-pill px-3" %>
       <% end %>
     <% end %>
-
     <%# Other services: not available yet %>
     <% [["spotify", "Spotify", "#1DB954"], ["deezer", "Deezer", "#A238FF"], ["apple", "Apple Music", "#FA243C"]].each do |logo, name, color| %>
       <div class="d-flex align-items-center gap-2 py-2 opacity-50">
