@@ -1,8 +1,15 @@
+<% content_for :container_class, "container-narrow" %>
 <% content_for :title, @name %>
 
 <%# ---------- TOP LEFT: artist header (+ MusicBook stats and friends), next to the player ---------- %>
 <% content_for :page_title do %>
-  <div class="box mb-0 h-100 py-2 d-flex align-items-center gap-3">
+  <div class="box mb-0 h-100 py-2 ps-4 d-flex align-items-center gap-3 position-relative">
+    <%# Back to the Artists page %>
+    <%= link_to artists_path, class: "position-absolute top-0 start-0 mt-1 ms-2 text-muted small",
+          title: "Back to Artists", aria: { label: "Back to Artists" } do %>
+      <i class="fa-solid fa-arrow-left"></i>
+    <% end %>
+
     <% if @artist&.dig(:picture_url).present? %>
       <%= image_tag @artist[:picture_url], alt: @name, width: 72, height: 72,
             class: "rounded-circle flex-shrink-0", style: "object-fit: cover;" %>
@@ -100,14 +107,16 @@
         <% next if releases.empty? %>
         <% active = key == "albums" || @albums.empty? %>
         <div class="tab-pane fade <%= 'show active' if active %>" id="discography-<%= key %>">
-          <div class="row row-cols-3 row-cols-md-4 g-3">
+          <div class="scroll-row pb-2"
+               data-controller="drag-scroll"
+               data-action="mousedown->drag-scroll#start mousemove->drag-scroll#move mouseup->drag-scroll#stop mouseleave->drag-scroll#stop click->drag-scroll#preventClickAfterDrag">
             <% releases.each do |release| %>
-              <div class="col">
+              <div class="flex-shrink-0" style="width: 96px;">
                 <%= link_to artist_album_path(@name, release[:id]),
                       class: "text-decoration-none text-reset d-block",
                       data: { turbo_frame: "album_tracks" } do %>
-                  <%= image_tag release[:cover_url], alt: release[:title],
-                        class: "img-fluid rounded shadow-sm mb-1" if release[:cover_url] %>
+                  <%= image_tag release[:cover_url], alt: release[:title], width: 96, height: 96,
+                        class: "rounded shadow-sm mb-1", style: "object-fit: cover;", draggable: false if release[:cover_url] %>
                   <div class="small fw-bold text-truncate"><%= release[:title] %></div>
                   <div class="small text-muted"><%= release[:year] %></div>
                 <% end %>

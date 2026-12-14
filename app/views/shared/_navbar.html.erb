@@ -39,7 +39,11 @@
               <% if @search_artists.any? %>
                 <div class="list-group-item bg-light text-muted small fw-bold">Artists</div>
                 <% @search_artists.each do |artist| %>
-                  <div class="list-group-item"><%= artist %></div>
+                    <%= link_to artist_path(artist),
+                        class: "list-group-item list-group-item-action",
+                        data: { turbo_frame: "_top" } do %>
+                    <i class="fa-solid fa-microphone-lines text-muted me-1"></i> <%= artist %>
+                  <% end %>
                 <% end %>
               <% end %>
               <% if @search_songs.any? || @search_lastfm.any? %>

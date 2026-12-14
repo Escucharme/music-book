@@ -1,0 +1,35 @@
+// Horizontal list that scrolls by dragging, without the grey scrollbar
+.scroll-row {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  cursor: grab;
+  scrollbar-width: none;            // Firefox
+
+  &::-webkit-scrollbar {            // Chrome, Safari
+    display: none;
+  }
+
+  // Photos and links can't be dragged or selected: the drag scrolls the row instead
+  img,
+  a {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+}
+
+// White fade on the right edge: shows there is more to scroll
+.scroll-row-wrapper {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 48px;
+    background: linear-gradient(to right, rgba(255, 255, 255, 0), white);
+    pointer-events: none;
+  }
+}

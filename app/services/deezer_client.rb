@@ -65,13 +65,42 @@ class DeezerClient
             title: album["title"],
             cover_url: album["cover_big"] || album["cover_medium"],
             year: album["release_date"].to_s.first(4),
+            release_date: album["release_date"].to_s,
             type: album["record_type"]
           }
         end
         .uniq { |album| [album[:title].downcase, album[:type]] }
-        .sort_by { |album| album[:year] }
+        .sort_by { |album| album[:release_date] }
         .reverse
     end
+  end
+
+  # Top albums on Deezer (worldwide chart) released in the last 30 days
+  # [{ id:, title:, artist:, cover_url:, type:, date: }, ...]
+  def self.new_releases(limit: 8)
+    Rails.cache.fetch(["deezer_new_releases", limit], expires_in: 12.hours, skip_nil: true) do
+      chart = Array.wrap(get_json("/chart/0/albums", limit: 50)&.dig("data"))
+      releases = []
+
+      chart.each do |album|
+        # The chart has no release date: we read it on the album page (until we have enough)
+        date_text = album["release_date"] || get_json("/album/#{album['id']}")&.dig("release_date")
+        date = (Date.parse(date_text.to_s) rescue nil)
+        next unless date && date >= 30.days.ago.to_date
+
+        releases << {
+          id: album["id"],
+          title: album["title"],
+          artist: album.dig("artist", "name"),
+          cover_url: album["cover_big"] || album["cover_medium"],
+          type: album["record_type"] || "album",
+          date: date
+        }
+        break if releases.size >= limit
+      end
+
+      releases.presence # nil when empty, so an empty result is not cached
+    end || []
   end
 
   # Returns an album with its songs: { title:, cover_url:, year:, tracks: [{ title:, artist: }, ...] }

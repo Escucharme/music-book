@@ -1,5 +1,16 @@
 class ArtistsController < ApplicationController
+  # Artist names that are collaborations ("Angèle & Roméo Elvis", "X feat. Y", "A x B")
+  COLLAB_PATTERN = '\s(&|x|feat\.?|ft\.?)\s'.freeze
+
   def index
+    @trending = top_artists(Listening.recent)
+    @friends_top = top_artists(Listening.recent.where(user_id: current_user.friends.ids))
+    @my_top = top_artists(current_user.listenings.where("played_at >= ?", 30.days.ago))
+    @new_releases = DeezerClient.new_releases
+
+    # The #1 trending artist, shown in big with their most popular song
+    @hero = DeezerClient.artist(@trending.first.first) if @trending.any?
+    @hero_song = DeezerClient.top_tracks(@hero[:id]).first if @hero
   end
 
   def show
@@ -31,5 +42,16 @@ class ArtistsController < ApplicationController
 
   def artist_songs
     @artist_songs ||= Song.where("artist_name ILIKE ?", "%#{Song.sanitize_sql_like(@name)}%")
+  end
+
+  # The most played artists in these listenings: [["Stromae", 212], ["Angèle", 180], ...]
+  def top_artists(listenings, limit: 12)
+    listenings.joins(:song)
+              .where("songs.artist_name !~* ?", COLLAB_PATTERN)
+              .group("songs.artist_name")
+              .order(Arel.sql("COUNT(*) DESC"))
+              .limit(limit)
+              .count
+              .to_a
   end
 end

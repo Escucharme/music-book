@@ -1,4 +1,115 @@
+<% content_for :container_class, "container-narrow" %>
+<% content_for :title, "Artists" %>
+
+<%# ---------- TOP LEFT: title + search button, next to the player ---------- %>
 <% content_for :page_title do %>
-  <h1 class="h3 mb-0">Artists</h1>
+  <div class="box mb-0 h-100 d-flex align-items-center justify-content-between gap-3">
+    <div>
+      <h1 class="h3 mb-1">Artists</h1>
+      <small class="text-muted">Discover what's trending and what your friends listen to.</small>
+    </div>
+    <button type="button" class="btn btn-outline-primary flex-shrink-0"
+            data-controller="share"
+            data-share-placeholder-value="Search an artist…"
+            data-action="share#focusSearch">
+      <i class="fa-solid fa-magnifying-glass"></i> Search an artist
+    </button>
+  </div>
 <% end %>
-<div class="box">Coming soon.</div>
+
+<%# ---------- TOP ARTISTS: one box, 3 tabs ---------- %>
+<% tabs = [
+     ["trending", "Trending", @trending, "Nobody listened to music this week."],
+     ["friends", "Friends", @friends_top, "Your friends didn't listen to anything this week."],
+     ["you", "You", @my_top, "Connect Last.fm in your profile to see your top artists."]
+   ] %>
+
+<div class="box">
+  <ul class="nav nav-pills mb-3" role="tablist">
+    <% tabs.each_with_index do |(key, label, _artists, _empty), index| %>
+      <li class="nav-item">
+        <button class="nav-link <%= 'active' if index.zero? %>" type="button"
+                data-bs-toggle="pill" data-bs-target="#top-<%= key %>">
+          <%= label %>
+        </button>
+      </li>
+    <% end %>
+  </ul>
+
+  <div class="tab-content">
+    <% tabs.each_with_index do |(key, _label, artists, empty_message), index| %>
+      <div class="tab-pane fade <%= 'show active' if index.zero? %>" id="top-<%= key %>">
+
+        <%# Trending: the #1 artist in big %>
+        <% if key == "trending" && @hero %>
+          <div class="d-flex align-items-center gap-3 p-3 mb-3 rounded bg-light">
+            <%= link_to artist_path(@hero[:name]), class: "flex-shrink-0" do %>
+              <%= image_tag @hero[:picture_url], alt: @hero[:name], width: 120, height: 120,
+                    class: "rounded-circle shadow", style: "object-fit: cover;" if @hero[:picture_url] %>
+            <% end %>
+            <div class="overflow-hidden flex-grow-1">
+              <span class="badge bg-dark mb-1">#1 this week on MusicBook</span>
+              <h2 class="h4 mb-1 text-truncate">
+                <%= link_to @hero[:name], artist_path(@hero[:name]), class: "text-reset text-decoration-none" %>
+              </h2>
+              <% if @hero_song %>
+                <div class="d-flex align-items-center gap-2">
+                  <small class="text-muted text-truncate">Most popular: <strong><%= @hero_song[:title] %></strong></small>
+                  <%= render "shared/add_to_playlist", title: @hero_song[:title], artist: @hero_song[:artist],
+                             label: "+", be_music: true %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <% list = key == "trending" && @hero ? artists.drop(1) : artists %>
+        <% if list.any? %>
+          <%= render "artists/artist_row", artists: list, first_rank: (key == "trending" && @hero ? 2 : 1) %>
+        <% elsif artists.empty? %>
+          <p class="text-muted mb-0"><%= empty_message %></p>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<%# ---------- FEED ARTIST (coming soon): stretches down to the bottom of New releases ---------- %>
+<% content_for :main_class, "d-flex flex-column" %>
+<div class="box text-center text-muted py-5 flex-grow-1 d-flex flex-column justify-content-center align-items-center">
+  <i class="fa-solid fa-newspaper fa-2x mb-2"></i>
+  <h2 class="h6 mb-1">Feed artist</h2>
+  <p class="small mb-0">Coming soon</p>
+</div>
+
+<%# ---------- RIGHT: Deezer releases of the last 30 days ---------- %>
+<% content_for :sidebar do %>
+  <div class="box">
+    <h2 class="h6 mb-1">New releases</h2>
+    <p class="text-muted small mb-3">Top releases of the last 30 days</p>
+
+    <% if @new_releases.any? %>
+      <% @new_releases.each do |release| %>
+        <%= link_to artist_path(release[:artist]),
+              class: "d-flex align-items-center gap-2 mb-3 text-decoration-none text-reset" do %>
+          <%= image_tag release[:cover_url], alt: release[:title], width: 48, height: 48,
+                class: "rounded flex-shrink-0", style: "object-fit: cover;" if release[:cover_url] %>
+          <div class="overflow-hidden flex-grow-1">
+            <div class="small fw-bold text-truncate">
+              <%= release[:title] %>
+              <% if release[:date] > 7.days.ago.to_date %>
+                <span class="badge bg-danger ms-1">NEW</span>
+              <% end %>
+            </div>
+            <div class="small text-truncate"><%= release[:artist] %></div>
+            <div class="text-muted" style="font-size: 0.75rem;">
+              <%= release[:type].to_s.capitalize %> · <%= release[:date].strftime("%b %-d, %Y") %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    <% else %>
+      <p class="text-muted small mb-0">No new releases found.</p>
+    <% end %>
+  </div>
+<% end %>

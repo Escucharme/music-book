@@ -34,7 +34,7 @@
         </div>
         <% if content_for?(:sidebar) %>
           <div class="row g-3">
-            <div class="col-lg-8"><%= yield %></div>
+            <div class="col-lg-8 <%= yield :main_class %>"><%= yield %></div>
             <div class="col-lg-4"><%= yield :sidebar %></div>
           </div>
         <% else %>

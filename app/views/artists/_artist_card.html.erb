@@ -1,0 +1,23 @@
+<%# Locals: name (artist name), rank (optional, e.g. 1 for "#1") %>
+<% picture = DeezerClient.artist(name)&.dig(:picture_url) %>
+
+<div class="flex-shrink-0 text-center" style="width: 84px;">
+  <%= link_to artist_path(name), class: "text-decoration-none text-reset d-block" do %>
+    <div class="position-relative d-inline-block mb-1">
+      <% if picture %>
+        <%= image_tag picture, alt: name, width: 72, height: 72, draggable: false,
+              class: "rounded-circle shadow-sm", style: "object-fit: cover;" %>
+      <% else %>
+        <span class="rounded-circle bg-primary-subtle text-primary-emphasis d-inline-flex align-items-center justify-content-center fs-4"
+              style="width: 72px; height: 72px;">♪</span>
+      <% end %>
+
+      <% if local_assigns[:rank] %>
+        <span class="position-absolute top-0 start-0 badge rounded-pill bg-dark border border-2 border-white">
+          #<%= rank %>
+        </span>
+      <% end %>
+    </div>
+    <div class="small fw-bold text-truncate"><%= name %></div>
+  <% end %>
+</div>
