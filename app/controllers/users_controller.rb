@@ -7,7 +7,7 @@ class UsersController < ApplicationController
     return unless @can_see_details
 
     @posts = @user.posts.order(created_at: :desc)
-    @playlists = @user.playlists
+    @playlists = @user == current_user ? @user.playlists : @user.playlists.visible
     @friends = @user.friends
   end
 
