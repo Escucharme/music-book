@@ -3,7 +3,7 @@
 
 <%# ---------- TOP LEFT: artist header (+ MusicBook stats and friends), next to the player ---------- %>
 <% content_for :page_title do %>
-  <div class="box mb-0 h-100 py-2 ps-4 d-flex align-items-center gap-3 position-relative">
+  <div class="ps-4 d-flex align-items-center gap-3 position-relative">
     <%# Back to the Artists page %>
     <%= link_to artists_path, class: "position-absolute top-0 start-0 mt-1 ms-2 text-muted small",
           title: "Back to Artists", aria: { label: "Back to Artists" } do %>
