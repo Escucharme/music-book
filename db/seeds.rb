@@ -1,3 +1,4 @@
+require "open-uri"
 puts "Cleaning database..."
 User.destroy_all
 Song.destroy_all
@@ -88,9 +89,12 @@ users_data = [
   { username: "emily",  first_name: "Emily",  city: "Hamburg", area: "Barmbek" }
 ]
 
-users = users_data.map do |data|
+# Users who get a woman's portrait (the others get a man's)
+women = %w[sarah emma ines chloe lina mia lea hannah emily]
+
+users = users_data.each_with_index.map do |data, index|
   lat, lng = CITIES[data[:city]][data[:area]]
-  User.create!(
+  user = User.create!(
     email: "#{data[:username]}@musicbook.com",
     password: "123456",
     username: data[:username],
@@ -101,6 +105,13 @@ users = users_data.map do |data|
     location_sharing: true,
     bio: "Music lover from #{data[:area]}, #{data[:city]} 🎧"
   )
+
+  # Profile picture from randomuser.me (free portraits)
+  gender = women.include?(data[:username]) ? "women" : "men"
+  photo = URI.open("https://randomuser.me/api/portraits/#{gender}/#{index + 10}.jpg")
+  user.photo.attach(io: photo, filename: "#{data[:username]}.jpg", content_type: "image/jpeg")
+
+  user
 end
 
 users_by_name = users.index_by(&:username)
