@@ -45,7 +45,7 @@
       <small><%= artist_link(song.artist_name) %></small>
     </div>
 
-    <%= render "shared/add_to_playlist", song: song, label: icon("plus") %>
+    <%= render "shared/add_to_playlist", song: song, be_music: true %>
   </div>
 
   <%# ---------- Actions: like + comments (comments open on click) ---------- %>

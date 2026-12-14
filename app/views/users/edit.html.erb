@@ -11,27 +11,51 @@
     <%= f.input :bio, label: "about you" %>
     <%= f.input :city, label: "city" %>
     <%= f.input :location_sharing, label: "share my location (for Around Me)" %>
-    <%= f.submit "save", class: "btn btn-dark btn-lg" %>
+    <%= button_tag type: "submit", class: "btn btn-primary rounded-pill px-4" do %>
+      <%= icon("floppy-disk", "Save") %>
+    <% end %>
   <% end %>
 </div>
 <% content_for :sidebar do %>
   <div class="box">
-    <h2>Last.fm</h2>
-    <% if @lastfm_account %>
-      <p>
-        Connected as <strong><%= @lastfm_account.uid %></strong>
-        <%= link_to connected_account_path(@lastfm_account),
-        data: { turbo_method: :delete, turbo_confirm: "disconnect Last.fm?" },
-        class: "text-danger ms-2",
-        title: "disconnect" do %>
-          <i class="fa-solid fa-xmark"></i>
+    <h2 class="h5 mb-3"><%= icon("link", "Connected accounts") %></h2>
+
+    <%# Last.fm: works today %>
+    <div class="d-flex align-items-center gap-2 py-2">
+      <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white flex-shrink-0"
+            style="width: 32px; height: 32px; background: #D51007;"><%= icon("lastfm", style: "brands") %></span>
+      <div class="flex-grow-1 small overflow-hidden">
+        <div class="fw-bold">Last.fm</div>
+        <% if @lastfm_account %>
+          <div class="text-muted text-truncate">Connected as <strong><%= @lastfm_account.uid %></strong></div>
+        <% else %>
+          <div class="text-muted">Not connected</div>
         <% end %>
-      </p>
-    <% else %>
-      <%= simple_form_for @connected_account do |f| %>
-        <%= f.input :uid, label: "Last.fm username" %>
-        <%= f.submit "Connect", class: "btn btn-dark btn-lg" %>
+      </div>
+      <% if @lastfm_account %>
+        <%= link_to icon("xmark"), connected_account_path(@lastfm_account),
+              data: { turbo_method: :delete, turbo_confirm: "Disconnect Last.fm?" },
+              class: "text-danger", title: "Disconnect" %>
       <% end %>
+    </div>
+    <% unless @lastfm_account %>
+      <%= simple_form_for @connected_account, html: { class: "d-flex gap-2 mb-2" } do |f| %>
+        <%= f.input :uid, label: false, placeholder: "Last.fm username",
+              wrapper_html: { class: "flex-grow-1 mb-0" }, input_html: { class: "form-control-sm" } %>
+        <%= button_tag "Connect", type: "submit", class: "btn btn-danger btn-sm rounded-pill px-3" %>
+      <% end %>
+    <% end %>
+
+    <%# Other services: not available yet %>
+    <% [["spotify", "Spotify", "#1DB954"], ["deezer", "Deezer", "#A238FF"], ["apple", "Apple Music", "#FA243C"]].each do |logo, name, color| %>
+      <div class="d-flex align-items-center gap-2 py-2 opacity-50">
+        <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white flex-shrink-0"
+              style="width: 32px; height: 32px; background: <%= color %>;"><%= icon(logo, style: "brands") %></span>
+        <div class="flex-grow-1 small">
+          <div class="fw-bold"><%= name %></div>
+          <div class="text-muted">Coming soon</div>
+        </div>
+      </div>
     <% end %>
   </div>
 <% end %>

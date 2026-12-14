@@ -250,19 +250,11 @@ export default class extends Controller {
     lastfm.classList.toggle("d-none", !song.lastfm_url)
     if (song.lastfm_url) lastfm.href = song.lastfm_url
 
-        // "Add to playlist": tell the form which song to add
+    // "+" menu (playlist, post, BeMusic): tell the form which song to add
     const addForm = this.detailTarget.querySelector("[data-add-to-playlist]")
     if (addForm) {
       addForm.querySelector('[data-song-field="song_id"]').value = song.id
     }
-
-        // "Set as BeMusic": tell the form which song to post
-    const beMusicField = this.detailTarget.querySelector('[data-song-field="be_music_song_id"]')
-    if (beMusicField) beMusicField.value = song.id
-
-        // "Post it": link to the new post page with this song
-    const postLink = this.detailTarget.querySelector('[data-field="post_link"]')
-    if (postLink) postLink.href = `/posts?song_id=${song.id}`
   }
 
   //red circles where the song is played (bigger = more plays)
