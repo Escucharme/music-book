@@ -26,3 +26,13 @@ $border-radius-xl:            .5rem;
 $border-radius-xxl:           1rem;
 
 // Override other variables below!
+
+// Tooltips (navbar page names): pill shape
+$tooltip-border-radius: 50rem;
+$tooltip-padding-x: .75rem;
+
+// Dropdown menus: rounded, with a little space around the items
+$dropdown-border-radius: 1rem;
+$dropdown-padding-x: .5rem;
+$dropdown-padding-y: .5rem;
+$dropdown-link-hover-bg: #F2F2F2;
