@@ -1,0 +1,25 @@
+<%# Locals: track ({ title:, artist:, cover_url: }), index, songs_on_musicbook %>
+<% song = songs_on_musicbook[track[:title].downcase] %>
+
+<li class="list-group-item d-flex align-items-center gap-3 px-0">
+  <span class="text-muted text-end flex-shrink-0" style="width: 1.5rem;"><%= index + 1 %></span>
+
+  <% if track[:cover_url].present? %>
+    <%= image_tag track[:cover_url], alt: track[:title], width: 48, height: 48,
+          class: "rounded flex-shrink-0", style: "object-fit: cover;" %>
+  <% end %>
+
+  <div class="flex-grow-1 overflow-hidden">
+    <% if song %>
+      <%= link_to track[:title], around_me_path(song_id: song.id),
+                  class: "fw-bold text-truncate d-block text-reset text-decoration-none",
+                  data: { turbo_frame: "_top" } %>
+    <% else %>
+      <div class="fw-bold text-truncate"><%= track[:title] %></div>
+    <% end %>
+    <small class="text-muted"><%= track[:artist] %></small>
+  </div>
+
+  <%= render "shared/add_to_playlist", title: track[:title], artist: track[:artist],
+             label: "+", be_music: true %>
+</li>

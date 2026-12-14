@@ -52,6 +52,45 @@ class DeezerClient
     end
   end
 
+  # Returns all releases of an artist: [{ id:, title:, cover_url:, year:, type: }, ...]
+  # type is "album", "single", "ep" or "compile"
+  def self.albums(artist_id)
+    Rails.cache.fetch(["deezer_albums", artist_id], expires_in: 12.hours) do
+      albums = get_json("/artist/#{artist_id}/albums", limit: 100)&.dig("data")
+
+      Array.wrap(albums)
+        .map do |album|
+          {
+            id: album["id"],
+            title: album["title"],
+            cover_url: album["cover_big"] || album["cover_medium"],
+            year: album["release_date"].to_s.first(4),
+            type: album["record_type"]
+          }
+        end
+        .uniq { |album| [album[:title].downcase, album[:type]] }
+        .sort_by { |album| album[:year] }
+        .reverse
+    end
+  end
+
+  # Returns an album with its songs: { title:, cover_url:, year:, tracks: [{ title:, artist: }, ...] }
+  def self.album(album_id)
+    Rails.cache.fetch(["deezer_album", album_id], expires_in: 12.hours, skip_nil: true) do
+      album = get_json("/album/#{album_id}")
+      next nil if album.nil? || album["error"]
+
+      tracks = get_json("/album/#{album_id}/tracks", limit: 100)&.dig("data")
+
+      {
+        title: album["title"],
+        cover_url: album["cover_big"],
+        year: album["release_date"].to_s.first(4),
+        tracks: Array.wrap(tracks).map { |track| { title: track["title"], artist: track.dig("artist", "name") } }
+      }
+    end
+  end
+
   # ---------- Helper ----------
 
   # Calls the Deezer API and returns the parsed JSON, or nil if something goes wrong

@@ -1,4 +1,142 @@
+<% content_for :title, @name %>
+
+<%# ---------- TOP LEFT: artist header (+ MusicBook stats and friends), next to the player ---------- %>
 <% content_for :page_title do %>
-  <h1 class="h3 mb-0"><%= params[:name] %></h1>
+  <div class="box mb-0 h-100 py-2 d-flex align-items-center gap-3">
+    <% if @artist&.dig(:picture_url).present? %>
+      <%= image_tag @artist[:picture_url], alt: @name, width: 72, height: 72,
+            class: "rounded-circle flex-shrink-0", style: "object-fit: cover;" %>
+    <% else %>
+      <span class="rounded-circle bg-primary-subtle text-primary-emphasis d-flex align-items-center justify-content-center fs-3 flex-shrink-0"
+            style="width: 72px; height: 72px;">♪</span>
+    <% end %>
+
+    <%# Name + Deezer %>
+    <div class="overflow-hidden">
+      <h1 class="h3 mb-1 text-truncate"><%= @name %></h1>
+      <% if @artist %>
+        <small class="text-muted">
+          <%= number_with_delimiter(@artist[:fans]) %> fans on Deezer
+          · <%= link_to "Deezer ↗", @artist[:deezer_url], target: "_blank", rel: "noopener" %>
+        </small>
+      <% end %>
+    </div>
+
+    <%# MusicBook stats + friends, on the right of the frame %>
+    <div class="ms-auto text-end small flex-shrink-0" style="max-width: 50%;">
+      <% if @plays.positive? %>
+        <div class="mb-1">
+          <strong><%= @plays %></strong> plays · <strong><%= @listeners %></strong> listeners
+          <span class="text-muted">this week</span>
+        </div>
+      <% else %>
+        <div class="text-muted mb-1">No plays on MusicBook this week</div>
+      <% end %>
+
+      <% if @friends.any? %>
+        <% friends = @friends.to_a %>
+        <div class="d-flex flex-wrap justify-content-end align-items-center gap-1">
+          <%# Show 4 friends, the others in a "+N" menu %>
+          <% friends.first(4).each do |friend| %>
+            <%= link_to "@#{friend.username}", user_path(friend),
+                  class: "badge rounded-pill bg-primary-subtle text-primary-emphasis text-decoration-none" %>
+          <% end %>
+
+          <% if friends.size > 4 %>
+            <div class="dropdown">
+              <button type="button" class="badge rounded-pill bg-primary text-white border-0"
+                      data-bs-toggle="dropdown" aria-expanded="false"
+                      data-bs-popper-config='{"strategy":"fixed"}'>
+                +<%= friends.size - 4 %>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end overflow-auto" style="max-height: 240px;">
+                <h6 class="dropdown-header"><%= pluralize(friends.size, "friend") %> listened this week</h6>
+                <% friends.drop(4).each do |friend| %>
+                  <%= link_to "@#{friend.username}", user_path(friend), class: "dropdown-item small" %>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-muted">No friends listened yet</div>
+      <% end %>
+    </div>
+  </div>
 <% end %>
-<div class="box">Artist page coming soon.</div>
+
+<%# ---------- Artist not found ---------- %>
+<% if @artist.nil? %>
+  <div class="box">
+    <p class="text-muted mb-2">We couldn't find "<%= params[:name] %>".</p>
+    <%= link_to "← Back to artists", artists_path %>
+  </div>
+<% end %>
+
+<%# ---------- LEFT: discography ---------- %>
+<% if @albums.any? || @singles.any? %>
+  <div class="box">
+    <h2 class="h5 mb-3">Discography</h2>
+
+    <ul class="nav nav-pills mb-3" role="tablist">
+      <% if @albums.any? %>
+        <li class="nav-item">
+          <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#discography-albums" type="button">
+            Albums (<%= @albums.size %>)
+          </button>
+        </li>
+      <% end %>
+      <% if @singles.any? %>
+        <li class="nav-item">
+          <button class="nav-link <%= 'active' if @albums.empty? %>" data-bs-toggle="pill" data-bs-target="#discography-singles" type="button">
+            Singles & EPs (<%= @singles.size %>)
+          </button>
+        </li>
+      <% end %>
+    </ul>
+
+    <div class="tab-content">
+      <% [["albums", @albums], ["singles", @singles]].each do |key, releases| %>
+        <% next if releases.empty? %>
+        <% active = key == "albums" || @albums.empty? %>
+        <div class="tab-pane fade <%= 'show active' if active %>" id="discography-<%= key %>">
+          <div class="row row-cols-3 row-cols-md-4 g-3">
+            <% releases.each do |release| %>
+              <div class="col">
+                <%= link_to artist_album_path(@name, release[:id]),
+                      class: "text-decoration-none text-reset d-block",
+                      data: { turbo_frame: "album_tracks" } do %>
+                  <%= image_tag release[:cover_url], alt: release[:title],
+                        class: "img-fluid rounded shadow-sm mb-1" if release[:cover_url] %>
+                  <div class="small fw-bold text-truncate"><%= release[:title] %></div>
+                  <div class="small text-muted"><%= release[:year] %></div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <%= turbo_frame_tag "album_tracks", autoscroll: true, data: { autoscroll_block: "start" } do %>
+      <p class="text-muted small mt-3 mb-0">Click on a release to see its songs.</p>
+    <% end %>
+  </div>
+<% end %>
+
+<%# ---------- RIGHT: top songs ---------- %>
+<% content_for :sidebar do %>
+  <div class="box">
+    <h2 class="h5 mb-3">Top songs</h2>
+
+    <% if @top_tracks.any? %>
+      <ol class="list-group list-group-flush">
+        <% @top_tracks.each_with_index do |track, index| %>
+          <%= render "artists/track", track: track, index: index, songs_on_musicbook: @songs_on_musicbook %>
+        <% end %>
+      </ol>
+    <% else %>
+      <p class="text-muted mb-0">No songs found for this artist.</p>
+    <% end %>
+  </div>
+<% end %>

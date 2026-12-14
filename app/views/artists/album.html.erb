@@ -1,0 +1,19 @@
+<%= turbo_frame_tag "album_tracks" do %>
+  <% if @album %>
+    <div class="d-flex align-items-center gap-3 mb-3 mt-4 pt-3 border-top">
+      <%= image_tag @album[:cover_url], alt: @album[:title], width: 72, height: 72, class: "rounded" if @album[:cover_url] %>
+      <div>
+        <h3 class="h5 mb-0"><%= @album[:title] %></h3>
+        <small class="text-muted"><%= @album[:year] %> · <%= pluralize(@album[:tracks].size, "song") %></small>
+      </div>
+    </div>
+
+    <ol class="list-group list-group-flush">
+      <% @album[:tracks].each_with_index do |track, index| %>
+        <%= render "artists/track", track: track, index: index, songs_on_musicbook: @songs_on_musicbook %>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="text-muted mt-3 mb-0">This album could not be loaded.</p>
+  <% end %>
+<% end %>

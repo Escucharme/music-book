@@ -13,6 +13,7 @@ Rails.application.routes.draw do
 
   get "artists", to: "artists#index", as: :artists
   get "artists/:name", to: "artists#show", as: :artist, constraints: { name: %r{[^/]+} }
+  get "artists/:name/albums/:album_id", to: "artists#album", as: :artist_album, constraints: { name: %r{[^/]+} }
 
   resources :be_musics, only: [:create, :destroy]
 
