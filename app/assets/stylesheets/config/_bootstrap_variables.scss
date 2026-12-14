@@ -18,12 +18,12 @@ $info:       $yellow;
 $danger:     $red;
 $warning:    $orange;
 
-// Buttons & inputs' radius
-$border-radius-sm:            .0625rem;
-$border-radius:               .125rem;
-$border-radius-lg:            .25rem;
-$border-radius-xl:            .5rem;
-$border-radius-xxl:           1rem;
+// Buttons & inputs' radius (soft, rounded look)
+$border-radius-sm:            .5rem;
+$border-radius:               .75rem;
+$border-radius-lg:            1rem;
+$border-radius-xl:            1.25rem;
+$border-radius-xxl:           2rem;
 
 // Override other variables below!
 
