@@ -7,16 +7,23 @@
 // General style
 $font-family-sans-serif: $body-font;
 $headings-font-family:   $headers-font;
-$body-bg:                $light-gray;
+$body-bg:                $off-white;
 $font-size-base:         1rem;
 
 // Colors
-$body-color: $gray;
-$primary:    $blue;
+$body-color: $graphite;
+$primary:    $orange;
 $success:    $green;
 $info:       $yellow;
 $danger:     $red;
 $warning:    $orange;
+
+// "Minimal" palette: light, dark and soft tints follow our colors
+$light:              $off-white;  // bg-light, text-bg-light (search headers, badges, hero card)
+$dark:               $graphite;   // bg-dark badges (#1, ranks, ✕ on the chosen song)
+$primary-bg-subtle:  $peach;      // bg-primary-subtle (soft orange backgrounds)
+$primary-border-subtle: $peach;   // border-primary-subtle (soft orange outlines)
+$tooltip-bg:         $graphite;   // navbar tooltips
 
 // Buttons & inputs' radius (soft, rounded look)
 $border-radius-sm:            .5rem;
@@ -35,4 +42,14 @@ $tooltip-padding-x: .75rem;
 $dropdown-border-radius: 1rem;
 $dropdown-padding-x: .5rem;
 $dropdown-padding-y: .5rem;
-$dropdown-link-hover-bg: #F2F2F2;
+$dropdown-link-hover-bg: $peach;
+
+// Navbar icons: graphite, orange on hover and on the current page
+$navbar-light-color:        $graphite;
+$navbar-light-hover-color:  $orange;
+$navbar-light-active-color: $orange;
+
+// Lists (e.g. "My playlists"): the selected item is peach with orange text
+$list-group-active-bg:           $peach;
+$list-group-active-color:        $orange;
+$list-group-active-border-color: $peach;

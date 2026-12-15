@@ -65,7 +65,7 @@
   </div>
   <%= simple_form_for @post do |f| %>
     <%# One frame: the song square on the left, the caption on the right %>
-    <div class="d-flex align-items-center gap-3 p-2 mb-2 border rounded">
+    <div class="d-flex align-items-center gap-3 p-2 mb-2 border border-primary-subtle rounded">
       <% if @song %>
         <%# Chosen song: its cover, with a ✕ in the corner to change it %>
         <div class="position-relative flex-shrink-0">
@@ -84,7 +84,7 @@
         <%# No song yet: a square to pick one %>
         <button type="button" title="Choose a song"
                 class="btn btn-outline-primary rounded flex-shrink-0 d-flex align-items-center justify-content-center p-0"
-                style="width: 56px; height: 56px;"
+                style="width: 56px; height: 56px; --bs-btn-bg: var(--bs-primary-bg-subtle);"
                 data-bs-toggle="modal" data-bs-target="#post-search-modal">
           <%= icon("plus", size: "lg") %>
         </button>
@@ -133,7 +133,7 @@
     <% else %>
       <% @city_top.each_with_index do |song, index| %>
         <div class="d-flex align-items-center gap-2 mb-2">
-          <span class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0 small" style="width: 24px; height: 24px;"><%= index + 1 %></span>
+          <span class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0 small" style="width: 24px; height: 24px;"><%= index + 1 %></span>
           <div class="flex-grow-1 overflow-hidden">
             <%= link_to song.title, around_me_path(song_id: song.id),
                   class: "d-block fw-bold text-truncate small text-reset text-decoration-none" %>

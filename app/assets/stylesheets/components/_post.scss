@@ -1,0 +1,14 @@
+// A "⋯" menu that only shows when hovering its frame (posts, player)
+// (only on screens with a mouse: on phones it stays visible)
+@media (hover: hover) {
+  .hover-card .hover-menu {
+    opacity: 0;
+    transition: opacity .15s;
+  }
+
+  .hover-card:hover .hover-menu,
+  .hover-card .hover-menu:focus-within,
+  .hover-card .hover-menu:has(.show) {
+    opacity: 1;
+  }
+}

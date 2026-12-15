@@ -62,8 +62,14 @@
   <% content_for :sidebar do %>
     <div class="box">
       <h2 class="h5 mb-3"><%= icon("list", "Playlists") %></h2>
-      <% @playlists.each do |playlist| %>
-        <%= render "playlists/playlist", playlist: playlist %>
+      <% if @playlists.any? %>
+        <div class="list-group list-group-flush">
+          <% @playlists.each do |playlist| %>
+            <%= render "playlists/playlist", playlist: playlist %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-muted small mb-0">No playlist yet.</p>
       <% end %>
     </div>
   <% end %>

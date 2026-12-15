@@ -7,7 +7,7 @@
     <%# Back to the Artists page %>
     <%= link_to artists_path, class: "position-absolute top-0 start-0 mt-1 ms-2 text-muted small",
           title: "Back to Artists", aria: { label: "Back to Artists" } do %>
-      <i class="fa-solid fa-arrow-left"></i>
+      <%= icon("backward-fast") %>
     <% end %>
 
     <% if @artist&.dig(:picture_url).present? %>
@@ -75,7 +75,7 @@
 <% if @artist.nil? %>
   <div class="box">
     <p class="text-muted mb-2">We couldn't find "<%= params[:name] %>".</p>
-    <%= link_to "← Back to artists", artists_path %>
+    <%= link_to icon("backward-fast", "Back to artists"), artists_path %>
   </div>
 <% end %>
 
@@ -138,7 +138,7 @@
     <h2 class="h5 mb-3">Top songs</h2>
 
     <% if @top_tracks.any? %>
-      <ol class="list-group list-group-flush">
+      <ol class="list-group list-group-flush rounded-3 overflow-hidden">
         <% @top_tracks.each_with_index do |track, index| %>
           <%= render "artists/track", track: track, index: index, songs_on_musicbook: @songs_on_musicbook %>
         <% end %>

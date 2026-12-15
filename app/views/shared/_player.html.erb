@@ -1,4 +1,4 @@
-<div class="box mb-0"
+<div class="box mb-0 hover-card position-relative"
      data-controller="player"
      data-player-url-value="<%= now_playing_path(user_id: user.id) %>"
     data-player-prefix-value="<%= user == current_user ? 'Now playing...' : "#{user.username} is listening to" %>"
@@ -10,8 +10,9 @@
       <div class="fw-bold text-truncate" data-player-target="title"></div>
       <a class="d-block text-truncate <%= ApplicationHelper::ARTIST_LINK_CLASS %>" data-turbo-frame="_top" data-player-target="artist"></a>
     </div>
-    <div class="flex-shrink-0 d-none" data-player-target="add">
-      <%= render "shared/add_to_playlist", label: "+" %>
+    <%# Actions on the current song ("⋯"), in the top right corner %>
+    <div class="position-absolute top-0 end-0 m-2 d-none hover-menu" data-player-target="add">
+      <%= render "shared/add_to_playlist" %>
     </div>
   </div>
 </div>

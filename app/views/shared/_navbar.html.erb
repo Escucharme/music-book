@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand navbar-light bg-light sticky-top border-bottom">
+<nav class="navbar navbar-expand navbar-light bg-white sticky-top border-bottom">
   <div class="container container-narrow">
     <% if user_signed_in? %>
       <ul class="navbar-nav me-auto gap-2">
@@ -28,7 +28,7 @@
         </li>
       </ul>
       <div class="position-relative me-3">
-        <%= render "shared/search", input_id: "navbar-search", frame_id: "search_results", placeholder: "search friends or songs" %>
+        <%= render "shared/search", input_id: "navbar-search", frame_id: "search_results", placeholder: "Search friends or songs" %>
       </div>
       <%= turbo_stream_from current_user, "friend_requests" %>
       <div class="dropdown mt-1 me-2">

@@ -1,5 +1,5 @@
 <%= form_with url: request.path, method: :get, class: "d-flex", data: { turbo_frame: frame_id, controller: "search" } do %>
-  <%= search_field_tag :query, params[:query], id: input_id, class: "form-control rounded-pill px-3", placeholder: placeholder, autocomplete: "off", data: { action: "input->search#submit" } %>
+  <%= search_field_tag :query, params[:query], id: input_id, class: "form-control rounded-pill px-3 border-primary", placeholder: placeholder, autocomplete: "off", data: { action: "input->search#submit" } %>
 <% end %>
 <%= turbo_frame_tag frame_id do %>
   <% if params[:query].present? %>

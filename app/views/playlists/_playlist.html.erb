@@ -1,3 +1,6 @@
-<div>
-  <%= link_to playlist.name, playlist_path(playlist) %>
-</div>
+<%# One playlist in a list: name + number of songs (same style as "My playlists") %>
+<%= link_to playlist_path(playlist),
+      class: "list-group-item list-group-item-action d-flex justify-content-between align-items-center px-2 border-0 rounded-3 mb-1" do %>
+  <span class="text-truncate"><%= playlist.name %></span>
+  <span class="badge rounded-pill bg-primary-subtle text-primary"><%= playlist.playlist_songs.size %></span>
+<% end %>

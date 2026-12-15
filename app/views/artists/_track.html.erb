@@ -1,7 +1,7 @@
 <%# Locals: track ({ title:, artist:, cover_url: }), index, songs_on_musicbook %>
 <% song = songs_on_musicbook[track[:title].downcase] %>
 
-<li class="list-group-item d-flex align-items-center gap-3 px-0">
+<li class="list-group-item d-flex align-items-center gap-3 px-2 hover-card">
   <span class="text-muted text-end flex-shrink-0" style="width: 1.5rem;"><%= index + 1 %></span>
 
   <% if track[:cover_url].present? %>
@@ -20,6 +20,8 @@
     <small class="text-muted"><%= track[:artist] %></small>
   </div>
 
-  <%= render "shared/add_to_playlist", title: track[:title], artist: track[:artist],
-             label: "+", be_music: true %>
+  <%# Song actions ("⋯"), shown when hovering the track %>
+  <div class="hover-menu flex-shrink-0">
+    <%= render "shared/add_to_playlist", title: track[:title], artist: track[:artist], be_music: true %>
+  </div>
 </li>
