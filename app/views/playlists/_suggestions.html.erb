@@ -17,8 +17,8 @@
   </div>
 
   <% if suggestions.present? %>
-    <% suggestions.each do |song| %>
-      <div class="d-flex align-items-center gap-2 mb-3 position-relative hover-card">
+    <% suggestions.each_with_index do |song, index| %>
+      <div class="d-flex align-items-center gap-2 mb-3 position-relative hover-card" id="suggestion_<%= index %>">
         <%= image_tag song[:cover_url], alt: song[:title], width: 40, height: 40,
               class: "rounded flex-shrink-0", style: "object-fit: cover;" if song[:cover_url].present? %>
         <div class="flex-grow-1 overflow-hidden small pe-4">
@@ -28,8 +28,10 @@
         </div>
         <%# Song actions ("⋯"), in the top right corner when hovering the suggestion %>
         <div class="position-absolute top-0 end-0 hover-menu">
+          <%# stream: add the song without reloading the page, then remove this suggestion %>
           <%= render "shared/add_to_playlist", title: song[:title], artist: song[:artist],
-                     cover_url: song[:cover_url], be_music: true %>
+                     cover_url: song[:cover_url], be_music: true,
+                     stream: { remove: "suggestion_#{index}", shown_playlist: playlist.id } %>
         </div>
       </div>
     <% end %>
