@@ -1,0 +1,47 @@
+<%= form_with url: request.path, method: :get, class: "d-flex", data: { turbo_frame: frame_id, controller: "search" } do %>
+  <%= search_field_tag :query, params[:query], id: input_id, class: "form-control rounded-pill px-3", placeholder: placeholder, autocomplete: "off", data: { action: "input->search#submit" } %>
+<% end %>
+<%= turbo_frame_tag frame_id do %>
+  <% if params[:query].present? %>
+    <div class="list-group position-absolute w-100 shadow">
+      <% if @search_users.any? %>
+        <div class="list-group-item bg-light text-muted small fw-bold">Friends</div>
+        <% @search_users.each do |user| %>
+          <%= link_to user.username, user_path(user), class: "list-group-item list-group-item-action", data: { turbo_frame: "_top" } %>
+        <% end %>
+      <% end %>
+      <% if @search_artists.any? %>
+        <div class="list-group-item bg-light text-muted small fw-bold">Artists</div>
+        <% @search_artists.each do |artist| %>
+          <%= link_to artist_path(artist),
+                        class: "list-group-item list-group-item-action",
+                        data: { turbo_frame: "_top" } do %>
+            <i class="fa-solid fa-microphone-lines text-muted me-1"></i> <%= artist %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <% if @search_songs.any? || @search_lastfm.any? %>
+        <div class="list-group-item bg-light text-muted small fw-bold">Songs</div>
+        <% @search_songs.each do |song| %>
+          <div class="list-group-item d-flex justify-content-between align-items-center">
+            <%= render "shared/song_pick_link", mode: local_assigns[:mode], label: "#{song.title} - #{song.artist_name}", song_params: { song_id: song.id } %>
+            <%= render "shared/add_to_playlist", song: song, label: "+", be_music: true %>
+          </div>
+        <% end %>
+        <% @search_lastfm.each do |track| %>
+          <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <% if local_assigns[:mode] == "post" || local_assigns[:mode] == "be_music" %>
+              <%= render "shared/song_pick_link", mode: local_assigns[:mode], label: "#{track[:title]} - #{track[:artist]}", song_params: { title: track[:title], artist: track[:artist] } %>
+            <% else %>
+              <span><%= track[:title] %> - <%= track[:artist] %></span>
+            <% end %>
+            <%= render "shared/add_to_playlist", title: track[:title], artist: track[:artist], label: "+", be_music: true %>
+          </div>
+        <% end %>
+      <% end %>
+      <% if @search_users.empty? && @search_artists.empty? && @search_songs.empty? && @search_lastfm.empty? %>
+        <span class="list-group-item text-muted">no results</span>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

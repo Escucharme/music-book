@@ -1,0 +1,8 @@
+<%# The link on a song in the search results. mode: nil (navbar), "post" or "be_music" %>
+<% if mode == "be_music" %>
+  <%= link_to label, be_musics_path(song_params), class: "text-reset text-decoration-none", data: { turbo_method: :post, turbo_frame: "_top" } %>
+<% elsif mode == "post" %>
+  <%= link_to label, posts_path(song_params), class: "text-reset text-decoration-none", data: { turbo_frame: "_top" } %>
+<% else %>
+  <%= link_to label, around_me_path(song_params), class: "text-reset text-decoration-none", data: { turbo_frame: "_top" } %>
+<% end %>
