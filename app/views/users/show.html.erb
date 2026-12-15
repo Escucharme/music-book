@@ -1,29 +1,53 @@
 <% content_for :container_class, "container-narrow" %>
 <% content_for :page_title do %>
-  <div class="d-flex align-items-center gap-3 mb-3">
+  <div class="d-flex align-items-center gap-3">
     <%= render "shared/avatar", user: @user, size: 56 %>
-    <div>
+
+    <%# Left: name + one line "city · bio" %>
+    <div class="overflow-hidden">
       <% if @user == current_user %>
         <h1 class="h3 mb-0">Hello <%= @user.first_name.presence || @user.username %></h1>
       <% else %>
         <h1 class="h3 mb-0"><%= @user.first_name.presence || @user.username %>'s profile</h1>
       <% end %>
+      <% if @can_see_details %>
+        <% details = [(safe_join([tag.span(icon("location-dot"), class: "text-primary"), " ", @user.city]) if @user.city.present?), @user.bio.presence].compact %>
+        <% if details.any? %>
+          <div class="text-muted small text-truncate"><%= safe_join(details, " · ") %></div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%# Right: counters (hidden on a private profile) + friend status %>
+    <div class="ms-auto text-end small flex-shrink-0">
+      <% if @can_see_details %>
+        <%# Counters: 3 peach pills, icon + number in orange %>
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+          <% [[@posts.size, "paper-plane", "post"], [@friends.size, "user-group", "friend"],
+              [@playlists.size, "list", "playlist"]].each do |count, logo, word| %>
+            <span class="badge rounded-pill bg-primary-subtle text-primary fw-normal fs-6 px-3 py-2"
+                  title="<%= pluralize(count, word) %>" aria-label="<%= pluralize(count, word) %>">
+              <%= icon(logo) %> <strong><%= count %></strong>
+            </span>
+          <% end %>
+        </div>
+      <% end %>
       <% if current_user.friends.include?(@user) %>
-        <div class="d-flex align-items-center gap-2 mt-1">
+        <div class="d-flex align-items-center justify-content-end gap-2 mt-2">
           <span class="badge rounded-pill bg-success-subtle text-success-emphasis"><%= icon("user-check", "Friend") %></span>
           <%= link_to icon("user-xmark"), friendship_path(current_user.friendship_with(@user)),
                 data: { turbo_method: :delete, turbo_confirm: "Remove @#{@user.username} from your friends?" },
-                class: "text-muted small", title: "Remove friend" %>
+                class: "text-muted", title: "Remove friend" %>
         </div>
       <% elsif current_user.sent_friendships.find_by(receiver: @user, status: "pending") %>
-        <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis mt-1"><%= icon("clock", "Request sent") %></span>
+        <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis"><%= icon("clock", "Request sent") %></span>
       <% elsif @user != current_user %>
         <%= link_to icon("user-plus", "Add friend"), user_friendships_path(@user),
-              data: { turbo_method: :post }, class: "btn btn-primary btn-sm rounded-pill mt-1" %>
+              data: { turbo_method: :post }, class: "btn btn-primary btn-sm rounded-pill" %>
       <% end %>
     </div>
   </div>
-<% end %>
+<% end %> 
 <% if @user == current_user && @pending_requests.any? %>
   <div class="box">
     <h2 class="h5 mb-3"><%= icon("user-group", "Friend requests") %></h2>

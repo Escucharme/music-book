@@ -1,5 +1,21 @@
 <%# Locals: playlist, suggestions (nil = not asked yet, [] = nothing found), exclude (songs already suggested) %>
 <%= turbo_frame_tag "ai_suggestions" do %>
+  <%# Title + "suggest" button (only the icon) on the top right %>
+  <%# It sends back every song already suggested, so a new click gives new ones %>
+  <% exclude = Array.wrap(local_assigns[:exclude]) + Array.wrap(suggestions).map { |song| "#{song[:title]} - #{song[:artist]}" } %>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 mb-0"><%= icon("wand-magic-sparkles", "AI suggestions") %></h2>
+    <%= button_to suggestions_playlist_path(playlist),
+          params: { exclude: exclude },
+          class: "badge rounded-pill bg-primary text-white border-0 me-2", # same pill as the "+" of My playlists
+          title: suggestions.nil? ? "Suggest songs" : "Suggest again",
+          aria: { label: suggestions.nil? ? "Suggest songs" : "Suggest again" },
+          data: { turbo_submits_with: '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>' } do %>
+      <%# "+" the first time, "refresh" to get new suggestions %>
+      <%= icon(suggestions.nil? ? "plus" : "rotate-right") %>
+    <% end %>
+  </div>
+
   <% if suggestions.present? %>
     <% suggestions.each do |song| %>
       <div class="d-flex align-items-center gap-2 mb-3 position-relative hover-card">
@@ -18,17 +34,9 @@
       </div>
     <% end %>
   <% elsif suggestions == [] %>
-    <p class="text-muted small">No suggestions found. Try again!</p>
+    <p class="text-muted small mb-0">No suggestions found. Try again!</p>
   <% else %>
-    <p class="text-muted small">Get new songs that fit this playlist: its name, mood and songs.</p>
+    <p class="text-muted small mb-0">Click + to get new songs that fit this playlist: its name, mood and songs.</p>
   <% end %>
 
-  <%# Send back every song already suggested, so "Suggest again" gives new ones %>
-  <% exclude = Array.wrap(local_assigns[:exclude]) + Array.wrap(suggestions).map { |song| "#{song[:title]} - #{song[:artist]}" } %>
-  <%= button_to suggestions_playlist_path(playlist),
-        params: { exclude: exclude },
-        class: "btn btn-primary btn-sm rounded-pill w-100",
-        data: { turbo_submits_with: "Thinking…" } do %>
-    <%= icon("wand-magic-sparkles", suggestions.nil? ? "Suggest songs" : "Suggest again") %>
-  <% end %>
 <% end %>

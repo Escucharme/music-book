@@ -41,15 +41,22 @@ export default class extends Controller {
     this.map.remove()
   }
 
+  // Fly to my position right away (last known one, or the one saved in my profile),
+  // then ask the browser for my real position and fly there when it answers
   centerOnUser() {
+    const known = this.lastPosition || [this.longitudeValue, this.latitudeValue]
+    this.map.flyTo({ center: known, zoom: 13 })
+
     if (!navigator.geolocation) return
 
-    navigator.geolocation.getCurrentPosition((position) => {
-      this.map.flyTo({
-        center: [position.coords.longitude, position.coords.latitude],
-        zoom: 13
-      })
-    })
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        this.lastPosition = [position.coords.longitude, position.coords.latitude]
+        this.map.flyTo({ center: this.lastPosition, zoom: 13 })
+      },
+      () => {}, // location refused or unavailable: we stay on the known position
+      { maximumAge: 10 * 60 * 1000, timeout: 5000 } // a position from the last 10 minutes is good enough
+    )
   }
 
   // ---------- TOP 10 ----------
