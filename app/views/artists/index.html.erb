@@ -7,9 +7,10 @@
       <h1 class="h3 mb-1">Artists</h1>
       <small class="text-muted">Discover what's trending and what your friends listen to.</small>
     </div>
-    <button type="button" class="btn btn-outline-primary flex-shrink-0"
+    <button type="button" title="Search an artist" aria-label="Search an artist"
+            class="badge rounded-pill bg-primary text-white border-0 fw-normal fs-6 px-3 py-2 flex-shrink-0"
             data-bs-toggle="modal" data-bs-target="#artist-search-modal">
-      <i class="fa-solid fa-magnifying-glass"></i> Search an artist
+      <%= icon("magnifying-glass") %>
     </button>
   </div>
 <% end %>

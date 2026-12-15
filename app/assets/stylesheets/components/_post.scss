@@ -1,4 +1,4 @@
-// A "⋯" menu that only shows when hovering its frame (posts, player)
+// A "⋯" menu that only shows when hovering its frame (posts, player, songs…)
 // (only on screens with a mouse: on phones it stays visible)
 @media (hover: hover) {
   .hover-card .hover-menu {
@@ -11,4 +11,22 @@
   .hover-card .hover-menu:has(.show) {
     opacity: 1;
   }
+
+  // A frame inside another frame (a song inside the playlist box): its menu only shows
+  // when hovering this song, not when hovering the big box around it
+  .hover-card .hover-card:not(:hover) .hover-menu:not(:focus-within):not(:has(.show)) {
+    opacity: 0;
+  }
+}
+
+// A link in the text color that turns orange on hover (e.g. profile counters)
+.link-primary-hover:hover,
+.link-primary-hover:hover .text-muted {
+  color: $orange !important;
+}
+
+// Pill buttons (badge style): no blue outline after a mouse click (it stays for keyboard users)
+button.badge:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
 }

@@ -103,7 +103,7 @@ users = users_data.each_with_index.map do |data, index|
     latitude: lat,
     longitude: lng,
     location_sharing: true,
-    bio: "Music lover from #{data[:area]}, #{data[:city]} 🎧"
+    bio: "Music lover from #{data[:area]} 🎧"
   )
 
   # Profile picture from randomuser.me (free portraits)

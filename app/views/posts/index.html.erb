@@ -64,8 +64,12 @@
     </div>
   </div>
   <%= simple_form_for @post do |f| %>
+    <%# Error when the post is empty (no song and no text) %>
+    <% if @post.errors.any? %>
+      <p class="text-danger small mb-2"><%= icon("circle-exclamation", @post.errors.full_messages.to_sentence) %></p>
+    <% end %>
     <%# One frame: the song square on the left, the caption on the right %>
-    <div class="d-flex align-items-center gap-3 p-2 mb-2 border border-primary-subtle rounded">
+    <div class="d-flex align-items-center gap-3 py-1 px-2 mb-2 border border-primary-subtle rounded">
       <% if @song %>
         <%# Chosen song: its cover, with a ✕ in the corner to change it %>
         <div class="position-relative flex-shrink-0">
@@ -82,11 +86,11 @@
         <%= f.hidden_field :song_id %>
       <% else %>
         <%# No song yet: a square to pick one %>
-        <button type="button" title="Choose a song"
-                class="btn btn-outline-primary rounded flex-shrink-0 d-flex align-items-center justify-content-center p-0"
-                style="width: 56px; height: 56px; --bs-btn-bg: var(--bs-primary-bg-subtle);"
+        <%# Same orange pill as the search button of the Artists page %>
+        <button type="button" title="Search a song" aria-label="Search a song"
+                class="badge rounded-pill bg-primary text-white border-0 fw-normal fs-6 px-3 py-2 flex-shrink-0"
                 data-bs-toggle="modal" data-bs-target="#post-search-modal">
-          <%= icon("plus", size: "lg") %>
+          <%= icon("magnifying-glass") %>
         </button>
       <% end %>
       <%# Right side: the song name (once chosen) + the caption %>
@@ -97,14 +101,14 @@
           </div>
         <% end %>
         <%= f.input :caption, as: :text, label: false,
-              placeholder: "Say something about this song…",
+              placeholder: (@song ? "Say something about this song…" : "Say something, or search a song to share…"),
               wrapper_html: { class: "mb-0" },
-              input_html: { rows: 2, maxlength: 280, autofocus: @song.present?,
-                            class: "border-0 shadow-none bg-transparent p-1", style: "resize: none;" } %>
+              input_html: { rows: 1, maxlength: 280, autofocus: @song.present?,
+                            class: "border-0 shadow-none bg-transparent px-1 pb-0", style: "resize: none; min-height: 0; padding-top: .75rem;" } %>
       </div>
     </div>
     <div class="text-end">
-      <%= button_tag type: "submit", class: "btn btn-primary btn-sm rounded-pill px-3", disabled: @song.nil? do %>
+      <%= button_tag type: "submit", class: "btn btn-primary btn-sm rounded-pill px-3" do %>
         <%= icon("paper-plane", "Post") %>
       <% end %>
     </div>
@@ -122,7 +126,7 @@
 <% end %>
 <% content_for :sidebar do %>
   <div class="box">
-    <h2 class="h5 mb-1">Top 10 in <%= @top_city || "your city" %></h2>
+    <h2 class="h5 mb-3">Top 10 in <%= @top_city || "your city" %></h2>
     <% if current_user.city.blank? %>
       <p class="text-muted small mb-3">
         <%= link_to "Add your city", edit_user_path(current_user) %> to see your own top.
@@ -131,8 +135,10 @@
     <% if @city_top.empty? %>
       <p class="text-muted small mb-0">Not enough listens in this city this week yet.</p>
     <% else %>
+      <%# Same rounded frame around the songs as in the playlists and artist pages %>
+      <div class="list-group list-group-flush rounded-3 overflow-hidden">
       <% @city_top.each_with_index do |song, index| %>
-        <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="list-group-item d-flex align-items-center gap-2 px-2">
           <span class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0 small" style="width: 24px; height: 24px;"><%= index + 1 %></span>
           <div class="flex-grow-1 overflow-hidden">
             <%= link_to song.title, around_me_path(song_id: song.id),
@@ -141,6 +147,7 @@
           </div>
         </div>
       <% end %>
+      </div>
     <% end %>
   </div>
 <% end %>

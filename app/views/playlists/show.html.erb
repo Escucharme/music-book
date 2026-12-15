@@ -1,41 +1,58 @@
 <% content_for :container_class, "container-narrow" %>
 <% content_for :title, @playlist ? @playlist.name : "Playlists" %>
 <% content_for :page_title do %>
-  <div class="d-flex align-items-center gap-3 mb-3">
+  <div class="d-flex align-items-center gap-3">
     <%= link_to user_path(@owner), title: "@#{@owner.username}'s profile", class: "flex-shrink-0" do %>
       <%= render "shared/avatar", user: @owner, size: 56 %>
     <% end %>
-    <div>
+    <%# Left: title + one line of description %>
+    <div class="overflow-hidden">
       <% if @owner == current_user %>
         <h1 class="h3 mb-0">My playlists</h1>
+        <div class="text-muted small text-truncate">Collect your favorite songs and share them with friends.</div>
       <% else %>
-        <h1 class="h3 mb-0">
-          @<%= @owner.username %>'s playlists
-        </h1>
+        <h1 class="h3 mb-0">@<%= @owner.username %>'s playlists</h1>
+        <div class="text-muted small text-truncate">@<%= @owner.username %>'s public playlists</div>
+      <% end %>
+    </div>
+
+    <%# Right: peach pills (number of playlists and songs) %>
+    <% songs_count = @sidebar_playlists.sum { |playlist| playlist.playlist_songs.size } %>
+    <% stats = [["list", @sidebar_playlists.size, "playlist"], ["music", songs_count, "song"]] %>
+    <div class="ms-auto d-flex justify-content-end flex-wrap gap-2 flex-shrink-0">
+      <% stats.each do |logo, count, word| %>
+        <% label = pluralize(count, word) %>
+        <span class="badge rounded-pill bg-primary-subtle text-primary fw-normal fs-6 px-3 py-2"
+              title="<%= label %>" aria-label="<%= label %>">
+          <%= icon(logo) %> <strong><%= count %></strong>
+        </span>
       <% end %>
     </div>
   </div>
 <% end %>
 <%# ---------- LEFT: Playlist info ---------- %>
 <% if @playlist %>
-  <div class="box">
+  <div class="box hover-card">
     <div class="d-flex justify-content-between align-items-start mb-3">
       <div>
         <h2 class="h4 mb-1"><%= @playlist.name %></h2>
-        <p class="text-muted small mb-2">
-          by <%= link_to "@#{@playlist.user.username}", user_path(@playlist.user) %>
-          · <%= pluralize(@playlist_songs.size, "song") %>
-        </p>
-        <% if @playlist.mood.present? %>
-          <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis"><%= @playlist.mood %></span>
-        <% end %>
-        <% unless @playlist.is_public? %>
-          <span class="badge rounded-pill bg-secondary"><%= icon("lock", "Private") %></span>
-        <% end %>
+        <%# One line: (by @…) · N songs · mood · private %>
+        <div class="d-flex flex-wrap align-items-center gap-2 text-muted small">
+          <% unless @playlist.owned_by?(current_user) %>
+            <span>by <%= link_to "@#{@playlist.user.username}", user_path(@playlist.user) %> ·</span>
+          <% end %>
+          <span><%= pluralize(@playlist_songs.size, "song") %></span>
+          <% if @playlist.mood.present? %>
+            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis"><%= @playlist.mood %></span>
+          <% end %>
+          <% unless @playlist.is_public? %>
+            <span class="badge rounded-pill bg-secondary"><%= icon("lock", "Private") %></span>
+          <% end %>
+        </div>
       </div>
       <% if @playlist.owned_by?(current_user) %>
         <%# Edit / Delete, hidden in a "⋯" menu %>
-        <div class="dropdown">
+        <div class="dropdown hover-menu">
           <button type="button" class="btn btn-link text-muted p-1" title="Options"
                   data-bs-toggle="dropdown" aria-expanded="false" aria-label="Playlist options">
             <%= icon("ellipsis", size: "lg") %>
@@ -99,12 +116,13 @@
 <%# ---------- RIGHT: My playlists + AI (under the player) ---------- %>
 <% content_for :sidebar do %>
   <div class="box">
-    <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="d-flex justify-content-between align-items-center mb-3">
       <h2 class="h6 mb-0">
         <%= @owner == current_user ? "My playlists" : "@#{@owner.username}'s playlists" %>
       </h2>
       <% if @owner == current_user %>
-        <%= link_to icon("plus", "New"), new_playlist_path, class: "btn btn-sm btn-outline-primary" %>
+        <%= link_to icon("plus"), new_playlist_path, title: "New playlist", aria: { label: "New playlist" },
+              class: "badge rounded-pill bg-primary text-white text-decoration-none me-2" %>
       <% end %>
     </div>
     <% if @sidebar_playlists.any? %>
@@ -124,7 +142,6 @@
   <%# AI suggestions: only on my own playlist %>
   <% if @playlist&.owned_by?(current_user) %>
     <div class="box mt-3">
-      <h2 class="h6"><%= icon("wand-magic-sparkles", "AI suggestions") %></h2>
       <%= render "playlists/suggestions", playlist: @playlist, suggestions: nil %>
     </div>
   <% end %>
