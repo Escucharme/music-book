@@ -1,10 +1,14 @@
 class ArtistsController < ApplicationController
-
   def index
     @trending = top_artists(Listening.recent)
     @friends_top = top_artists(Listening.recent.where(user_id: current_user.friends.ids))
     @my_top = top_artists(current_user.listenings.where("played_at >= ?", 30.days.ago))
-    @new_releases = DeezerClient.new_releases
+    @new_releases = NewRelease.ordered
+    refresh_new_releases_once_a_day
+
+    # Artist photos: load them all at once (in parallel) instead of one by one in the view
+    names = (@trending + @friends_top + @my_top).map(&:first).uniq
+    DeezerClient.in_parallel(names) { |name| DeezerClient.artist(name) }
 
     # The #1 trending artist, shown in big with their most popular song
     @hero = DeezerClient.artist(@trending.first.first) if @trending.any?
@@ -51,5 +55,14 @@ class ArtistsController < ApplicationController
               .limit(limit)
               .count
               .to_a
+  end
+
+  # First visit of the day: refresh the list in the background (the visitor sees yesterday's list)
+  def refresh_new_releases_once_a_day
+    return unless NewRelease.outdated?
+    # Only one refresh at a time, even if several people open the page at the same moment
+    return unless Rails.cache.write("new_releases_refresh", true, unless_exist: true, expires_in: 10.minutes)
+
+    RefreshNewReleasesJob.perform_later
   end
 end
