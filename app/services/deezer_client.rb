@@ -75,32 +75,39 @@ class DeezerClient
     end
   end
 
-  # Top albums on Deezer (worldwide chart) released in the last 30 days
-  # [{ id:, title:, artist:, cover_url:, type:, date: }, ...]
-  def self.new_releases(limit: 8)
-    Rails.cache.fetch(["deezer_new_releases", limit], expires_in: 12.hours, skip_nil: true) do
-      chart = Array.wrap(get_json("/chart/0/albums", limit: 50)&.dig("data"))
-      releases = []
+  # Top albums of the Deezer chart, with their release date
+  # [{ deezer_id:, title:, artist_name:, cover_url:, record_type:, released_on: }, ...]
+  def self.chart_releases(limit: 100)
+    chart = Array.wrap(get_json("/chart/0/albums", limit: limit)&.dig("data"))
+    dates = in_parallel(chart) { |album| album_date(album["id"]) }
 
-      chart.each do |album|
-        # The chart has no release date: we read it on the album page (until we have enough)
-        date_text = album["release_date"] || get_json("/album/#{album['id']}")&.dig("release_date")
-        date = (Date.parse(date_text.to_s) rescue nil)
-        next unless date && date >= 30.days.ago.to_date
+    chart.zip(dates).filter_map do |album, date|
+      next unless date
 
-        releases << {
-          id: album["id"],
-          title: album["title"],
-          artist: album.dig("artist", "name"),
-          cover_url: album["cover_big"] || album["cover_medium"],
-          type: album["record_type"] || "album",
-          date: date
-        }
-        break if releases.size >= limit
-      end
+      {
+        deezer_id: album["id"],
+        title: album["title"],
+        artist_name: album.dig("artist", "name"),
+        cover_url: album["cover_big"] || album["cover_medium"],
+        record_type: album["record_type"] || "album",
+        released_on: date
+      }
+    end
+  end
 
-      releases.presence # nil when empty, so an empty result is not cached
-    end || []
+  # Release date of an album (kept 7 days: it never changes)
+  def self.album_date(album_id)
+    Rails.cache.fetch(["deezer_album_date", album_id], expires_in: 7.days, skip_nil: true) do
+      text = get_json("/album/#{album_id}")&.dig("release_date")
+      Date.parse(text.to_s) rescue nil
+    end
+  end
+
+  # Runs the block on each item, 8 at a time (Deezer calls in parallel instead of one by one)
+  def self.in_parallel(items, threads: 8)
+    items.each_slice(threads).flat_map do |slice|
+      slice.map { |item| Thread.new { yield item } }.map(&:value)
+    end
   end
 
   # Returns an album with its songs: { title:, cover_url:, year:, tracks: [{ title:, artist: }, ...] }

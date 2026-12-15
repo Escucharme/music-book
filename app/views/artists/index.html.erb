@@ -81,20 +81,18 @@
     <p class="text-muted small mb-3">Top releases of the last 30 days</p>
     <% if @new_releases.any? %>
       <% @new_releases.each do |release| %>
-        <%= link_to artist_path(release[:artist]),
+        <%= link_to artist_path(release.artist_name),
               class: "d-flex align-items-center gap-2 mb-3 text-decoration-none text-reset" do %>
-          <%= image_tag release[:cover_url], alt: release[:title], width: 48, height: 48,
-                class: "rounded flex-shrink-0", style: "object-fit: cover;" if release[:cover_url] %>
+          <%= image_tag release.cover_url, alt: release.title, width: 48, height: 48,
+                class: "rounded flex-shrink-0", style: "object-fit: cover;" if release.cover_url.present? %>
           <div class="overflow-hidden flex-grow-1">
-            <div class="small fw-bold text-truncate">
-              <%= release[:title] %>
-              <% if release[:date] > 7.days.ago.to_date %>
+            <div class="small fw-bold text-truncate"><%= release.title %></div>
+            <div class="small text-truncate"><%= release.artist_name %></div>
+            <div class="text-muted" style="font-size: 0.75rem;">
+              <%= release.record_type.to_s.capitalize %> · <%= release.released_on.strftime("%b %-d, %Y") %>
+              <% if release.released_on > 7.days.ago.to_date %>
                 <span class="badge rounded-pill bg-primary-subtle text-primary ms-1">NEW</span>
               <% end %>
-            </div>
-            <div class="small text-truncate"><%= release[:artist] %></div>
-            <div class="text-muted" style="font-size: 0.75rem;">
-              <%= release[:type].to_s.capitalize %> · <%= release[:date].strftime("%b %-d, %Y") %>
             </div>
           </div>
         <% end %>

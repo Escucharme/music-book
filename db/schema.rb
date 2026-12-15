@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_151051) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_104943) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -110,6 +110,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_151051) do
     t.index ["played_at"], name: "index_listenings_on_played_at"
     t.index ["song_id"], name: "index_listenings_on_song_id"
     t.index ["user_id"], name: "index_listenings_on_user_id"
+  end
+
+  create_table "new_releases", force: :cascade do |t|
+    t.bigint "deezer_id"
+    t.string "title"
+    t.string "artist_name"
+    t.string "cover_url"
+    t.string "record_type"
+    t.date "released_on"
+    t.integer "position"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "playlist_songs", force: :cascade do |t|
