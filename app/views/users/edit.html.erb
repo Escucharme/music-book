@@ -8,6 +8,9 @@
       <%= simple_form_for @user do |f| %>
         <%= f.input :photo, as: :file, label: "Profile picture" %>
         <%= f.input :username, label: "Username" %>
+        <p class="small text-muted">
+          Email: <%= @user.email %> · <%= link_to "Change email or password", edit_user_registration_path %>
+        </p>
         <%= f.input :first_name, label: "First name" %>
         <%= f.input :last_name, label: "Last name" %>
         <%= f.input :bio, label: "About you" %>

@@ -45,9 +45,9 @@
         <%= link_to icon("user-plus", "add friend"), user_friendships_path(@user),
               data: { turbo_method: :post }, class: "btn btn-primary btn-sm rounded-pill mt-1" %>
       <% end %>
-     </div>
+    </div>
     <% if @user == current_user %>
-      <button type="button" class="btn btn-outline-primary btn-sm rounded-pill ms-auto" data-bs-toggle="modal" data-bs-target="#qrModal">
+      <button type="button" class="btn btn-sm rounded-pill ms-auto text-nowrap bg-primary-subtle text-primary fw-bold border-0" data-bs-toggle="modal" data-bs-target="#qrModal">
         <%= icon("qrcode", "my QR code") %>
       </button>
     <% end %>
@@ -107,21 +107,20 @@
 <% end %>
 <% if params[:from] == "qr" && !@can_see_details %>
   <div class="modal fade" id="connectModal" tabindex="-1" data-controller="connect-modal">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Connect to <%= @user.username %>?</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-          </div>
-          <div class="modal-body">
-            <%= link_to icon("user-plus", "add friend"), user_friendships_path(@user),
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Connect to <%= @user.username %>?</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <%= link_to icon("user-plus", "add friend"), user_friendships_path(@user),
               data: { turbo_method: :post }, class: "btn btn-primary btn-sm rounded-pill mt-1" %>
-          </div>
         </div>
       </div>
     </div>
+  </div>
 <% end %>
-
 <% if @user == current_user %>
   <div class="modal fade" id="qrModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
