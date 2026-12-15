@@ -1,5 +1,12 @@
 class PlaylistsController < ApplicationController
-  before_action :set_my_playlist, only: [:edit, :update, :destroy]
+  before_action :set_my_playlist, only: [:edit, :update, :destroy, :suggestions]
+
+  rate_limit to: 10, within: 1.minute, only: :suggestions, by: -> { current_user.id },
+             with: -> {
+               render html: helpers.turbo_frame_tag("ai_suggestions") {
+                 helpers.tag.p("Too many requests. Try again in a minute.", class: "text-muted small")
+               }
+             }
 
   def index
     @owner = current_user
@@ -53,6 +60,13 @@ class PlaylistsController < ApplicationController
   def destroy
     @playlist.destroy
     redirect_to playlists_path, notice: "Playlist deleted.", status: :see_other
+  end
+
+  # AI suggestions for my playlist (only the "AI suggestions" frame is updated)
+  def suggestions
+    @suggestions = PlaylistSuggester.new(@playlist, exclude: params[:exclude]).call
+    render partial: "playlists/suggestions",
+           locals: { playlist: @playlist, suggestions: @suggestions, exclude: params[:exclude] }
   end
 
   private

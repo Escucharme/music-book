@@ -1,7 +1,7 @@
 <%= simple_form_for @playlist do |f| %>
   <% if @song %>
     <div class="alert alert-light py-2 small">
-      🎵 <strong><%= @song.title %></strong> — <%= @song.artist_name %> will be added to this playlist.
+      <%= icon("music") %> <strong><%= @song.title %></strong> — <%= @song.artist_name %> will be added to this playlist.
     </div>
     <%= hidden_field_tag :song_id, @song.id %>
   <% end %>
@@ -12,15 +12,15 @@
         include_blank: "No mood" %>
 
   <%= f.input :description, as: :text, required: false,
-        input_html: { rows: 3 }, placeholder: "What is this playlist about?" %>
+        input_html: { rows: 3, maxlength: 300 }, placeholder: "What is this playlist about?" %>
 
   <%= f.input :is_public, label: "Public (visible on my profile)" %>
 
   <div class="d-flex gap-2">
-    <%= button_tag type: "submit", class: "btn btn-primary" do %>
+    <%= button_tag type: "submit", class: "btn btn-primary rounded-pill px-4" do %>
       <%= @playlist.persisted? ? icon("floppy-disk", "Save") : icon("plus", "Create playlist") %>
     <% end %>
     <%= link_to icon("xmark", "Cancel"), @playlist.persisted? ? playlist_path(@playlist) : playlists_path,
-                class: "btn btn-outline-secondary" %>
+                class: "btn btn-outline-secondary rounded-pill px-4" %>
   </div>
 <% end %>

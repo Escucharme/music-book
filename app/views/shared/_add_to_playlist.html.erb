@@ -2,6 +2,7 @@
     song:   a Song (optional). Without it, JavaScript fills the song in (step 5b).
     title:  a song title (optional, for songs not in our database yet, e.g. from Last.fm)
     artist: an artist name (optional, goes with title)
+    cover_url: the cover of that song (optional, saved with it)
     playlists: false to hide the playlists part (e.g. on your own playlist), default true
     delete: (optional) a red action at the end of the menu, e.g. "Delete post":
             { path: post_path(post), label: "Delete post", confirm: "Delete this post?" } %>
@@ -20,7 +21,7 @@
     <%= hidden_field_tag :song_id,   song&.id, id: nil, data: { song_field: "song_id" } %>
     <%= hidden_field_tag :title,     title,      id: nil, data: { song_field: "title" } %>
     <%= hidden_field_tag :artist,    artist,      id: nil, data: { song_field: "artist" } %>
-    <%= hidden_field_tag :cover_url, nil,      id: nil, data: { song_field: "cover_url" } %>
+    <%= hidden_field_tag :cover_url, local_assigns[:cover_url], id: nil, data: { song_field: "cover_url" } %>
     <% if local_assigns.fetch(:playlists, true) %>
       <h6 class="dropdown-header">Add to…</h6>
       <% current_user.playlists.each do |playlist| %>

@@ -1,0 +1,34 @@
+<%# Locals: playlist, suggestions (nil = not asked yet, [] = nothing found), exclude (songs already suggested) %>
+<%= turbo_frame_tag "ai_suggestions" do %>
+  <% if suggestions.present? %>
+    <% suggestions.each do |song| %>
+      <div class="d-flex align-items-center gap-2 mb-3 position-relative hover-card">
+        <%= image_tag song[:cover_url], alt: song[:title], width: 40, height: 40,
+              class: "rounded flex-shrink-0", style: "object-fit: cover;" if song[:cover_url].present? %>
+        <div class="flex-grow-1 overflow-hidden small pe-4">
+          <div class="fw-bold text-truncate"><%= song[:title] %></div>
+          <div class="text-muted text-truncate"><%= song[:artist] %></div>
+          <div class="text-muted fst-italic" style="font-size: 0.75rem;"><%= song[:reason] %></div>
+        </div>
+        <%# Song actions ("⋯"), in the top right corner when hovering the suggestion %>
+        <div class="position-absolute top-0 end-0 hover-menu">
+          <%= render "shared/add_to_playlist", title: song[:title], artist: song[:artist],
+                     cover_url: song[:cover_url], be_music: true %>
+        </div>
+      </div>
+    <% end %>
+  <% elsif suggestions == [] %>
+    <p class="text-muted small">No suggestions found. Try again!</p>
+  <% else %>
+    <p class="text-muted small">Get new songs that fit this playlist: its name, mood and songs.</p>
+  <% end %>
+
+  <%# Send back every song already suggested, so "Suggest again" gives new ones %>
+  <% exclude = Array.wrap(local_assigns[:exclude]) + Array.wrap(suggestions).map { |song| "#{song[:title]} - #{song[:artist]}" } %>
+  <%= button_to suggestions_playlist_path(playlist),
+        params: { exclude: exclude },
+        class: "btn btn-primary btn-sm rounded-pill w-100",
+        data: { turbo_submits_with: "Thinking…" } do %>
+    <%= icon("wand-magic-sparkles", suggestions.nil? ? "Suggest songs" : "Suggest again") %>
+  <% end %>
+<% end %>
