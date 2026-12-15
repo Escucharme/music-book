@@ -1,5 +1,4 @@
 <% content_for :container_class, "container-narrow" %>
-
 <% content_for :title, "Around Me" %>
 <% content_for :player_on_top, "true" %>
 <% content_for :page_title do %>
@@ -113,7 +112,6 @@
                 </div>
               </div>
             </div>
-
             <%# Stats around me: plays and listeners, with the period under them %>
             <div class="row g-2 text-center">
               <div class="col">
@@ -130,7 +128,12 @@
               </div>
             </div>
             <p class="text-muted small text-center mt-1 mb-3" data-field="period"></p>
-
+            <%# Hint when the song can't be seen on the map near me (filled by the map controller) %>
+            <div class="text-center small mb-3 d-none" data-field="nearby-hint">
+              <p class="text-muted mb-1" data-field="nearby-text"></p>
+              <button type="button" class="btn btn-link btn-sm p-0 d-none" data-field="show-where"
+                      data-action="map#showWhere">Show where →</button>
+            </div>
             <%# Friends who played it %>
             <h6 class="small fw-bold mb-2"><%= icon("user-group", "Friends who played it") %></h6>
             <div class="d-flex flex-wrap gap-1" data-field="friends"></div>

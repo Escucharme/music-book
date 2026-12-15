@@ -1,7 +1,7 @@
 class PostsController < ApplicationController
   def index
     load_feed
-    @song = Song.from_params(params)   # song chosen with "Post it", or nil
+    @song = Song.from_params(params) # song chosen with "Post it", or nil
     @post = Post.new(song: @song)
   end
 
@@ -44,18 +44,16 @@ class PostsController < ApplicationController
     @city_top = city_top_songs
   end
 
-  # My city, or the most active city this week if I didn't set one
+  # My city from the profile, only for the title "Top 10 in …"
   def top_city
-    current_user.city.presence ||
-      Listening.recent.joins(:user).where.not(users: { city: [nil, ""] })
-               .group("users.city").order(Arel.sql("COUNT(*) DESC")).limit(1).pluck("users.city").first
+    current_user.city.presence
   end
 
-  # Top 10 songs this week among the users of that city (at least 2 listeners, like Around Me)
+  # Top 10 songs this week heard about 10 km around me (same area as Around Me, at least 2 listeners)
   def city_top_songs
-    return Song.none if @top_city.blank?
+    return Song.none if current_user.latitude.blank? || current_user.longitude.blank?
 
-    listenings = Listening.recent.joins(:user).where(users: { city: @top_city })
+    listenings = Listening.recent.with_location.around(current_user.latitude, current_user.longitude)
     Song.top_from(listenings)
   end
 end

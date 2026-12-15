@@ -19,6 +19,11 @@ class Listening < ApplicationRecord
           longitude: bounds[:west]..bounds[:east])
   }
 
+  # About 10 km around a point: the home page top 10 and Around Me count in the same area
+  scope :around, ->(lat, lng) {
+    within_bounds(north: lat + 0.09, south: lat - 0.09, east: lng + 0.14, west: lng - 0.14)
+  }
+
   private
 
   def set_played_at
