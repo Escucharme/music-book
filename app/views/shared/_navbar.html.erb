@@ -28,49 +28,7 @@
         </li>
       </ul>
       <div class="position-relative me-3">
-        <%= form_with url: request.path, method: :get, class: "d-flex", data: { turbo_frame: "search_results", controller: "search" } do %>
-          <%= search_field_tag :query, params[:query], id: "navbar-search", class: "form-control rounded-pill px-3", placeholder: "Search friends or songs", autocomplete: "off", data: { action: "input->search#submit" } %>
-        <% end %>
-        <%= turbo_frame_tag "search_results" do %>
-          <% if params[:query].present? %>
-            <div class="list-group position-absolute w-100 shadow">
-              <% if @search_users.any? %>
-                <div class="list-group-item bg-light text-muted small fw-bold">Friends</div>
-                <% @search_users.each do |user| %>
-                  <%= link_to user.username, user_path(user), class: "list-group-item list-group-item-action", data: { turbo_frame: "_top" } %>
-                <% end %>
-              <% end %>
-              <% if @search_artists.any? %>
-                <div class="list-group-item bg-light text-muted small fw-bold">Artists</div>
-                <% @search_artists.each do |artist| %>
-                    <%= link_to artist_path(artist),
-                        class: "list-group-item list-group-item-action",
-                        data: { turbo_frame: "_top" } do %>
-                    <i class="fa-solid fa-microphone-lines text-muted me-1"></i> <%= artist %>
-                  <% end %>
-                <% end %>
-              <% end %>
-              <% if @search_songs.any? || @search_lastfm.any? %>
-                <div class="list-group-item bg-light text-muted small fw-bold">Songs</div>
-                <% @search_songs.each do |song| %>
-                  <div class="list-group-item d-flex justify-content-between align-items-center">
-                    <%= link_to "#{song.title} - #{song.artist_name}", around_me_path(song_id: song.id), class: "text-reset text-decoration-none", data: { turbo_frame: "_top" } %>
-                    <%= render "shared/add_to_playlist", song: song, label: "+", be_music: true %>
-                  </div>
-                <% end %>
-                <% @search_lastfm.each do |track| %>
-                  <div class="list-group-item d-flex justify-content-between align-items-center">
-                    <span><%= track[:title] %> - <%= track[:artist] %></span>
-                    <%= render "shared/add_to_playlist", title: track[:title], artist: track[:artist], label: "+", be_music: true %>
-                  </div>
-                <% end %>
-              <% end %>
-              <% if @search_users.empty? && @search_artists.empty? && @search_songs.empty? && @search_lastfm.empty? %>
-                <span class="list-group-item text-muted">no results</span>
-              <% end %>
-            </div>
-          <% end %>
-        <% end %>
+        <%= render "shared/search", input_id: "navbar-search", frame_id: "search_results", placeholder: "search friends or songs" %>
       </div>
       <%= turbo_stream_from current_user, "friend_requests" %>
       <div class="dropdown mt-1 me-2">

@@ -1,6 +1,5 @@
 <% content_for :container_class, "container-narrow" %>
 <% content_for :title, "Artists" %>
-
 <%# ---------- TOP LEFT: title + search button, next to the player ---------- %>
 <% content_for :page_title do %>
   <div class="d-flex align-items-center justify-content-between gap-3">
@@ -9,21 +8,17 @@
       <small class="text-muted">Discover what's trending and what your friends listen to.</small>
     </div>
     <button type="button" class="btn btn-outline-primary flex-shrink-0"
-            data-controller="share"
-            data-share-placeholder-value="Search an artist…"
-            data-action="share#focusSearch">
+            data-bs-toggle="modal" data-bs-target="#artist-search-modal">
       <i class="fa-solid fa-magnifying-glass"></i> Search an artist
     </button>
   </div>
 <% end %>
-
 <%# ---------- TOP ARTISTS: one box, 3 tabs ---------- %>
 <% tabs = [
      ["trending", "Trending", @trending, "Nobody listened to music this week."],
      ["friends", "Friends", @friends_top, "Your friends didn't listen to anything this week."],
      ["you", "You", @my_top, "Connect Last.fm in your profile to see your top artists."]
    ] %>
-
 <div class="box">
   <ul class="nav nav-pills mb-3" role="tablist">
     <% tabs.each_with_index do |(key, label, _artists, _empty), index| %>
@@ -35,11 +30,9 @@
       </li>
     <% end %>
   </ul>
-
   <div class="tab-content">
     <% tabs.each_with_index do |(key, _label, artists, empty_message), index| %>
       <div class="tab-pane fade <%= 'show active' if index.zero? %>" id="top-<%= key %>">
-
         <%# Trending: the #1 artist in big %>
         <% if key == "trending" && @hero %>
           <div class="d-flex align-items-center gap-3 p-3 mb-3 rounded bg-light">
@@ -62,7 +55,6 @@
             </div>
           </div>
         <% end %>
-
         <% list = key == "trending" && @hero ? artists.drop(1) : artists %>
         <% if list.any? %>
           <%= render "artists/artist_row", artists: list, first_rank: (key == "trending" && @hero ? 2 : 1) %>
@@ -73,7 +65,6 @@
     <% end %>
   </div>
 </div>
-
 <%# ---------- FEED ARTIST (coming soon): stretches down to the bottom of New releases ---------- %>
 <% content_for :main_class, "d-flex flex-column" %>
 <div class="box text-center text-muted py-5 flex-grow-1 d-flex flex-column justify-content-center align-items-center">
@@ -81,13 +72,11 @@
   <h2 class="h6 mb-1">Feed artist</h2>
   <p class="small mb-0">Coming soon</p>
 </div>
-
 <%# ---------- RIGHT: Deezer releases of the last 30 days ---------- %>
 <% content_for :sidebar do %>
   <div class="box">
     <h2 class="h6 mb-1">New releases</h2>
     <p class="text-muted small mb-3">Top releases of the last 30 days</p>
-
     <% if @new_releases.any? %>
       <% @new_releases.each do |release| %>
         <%= link_to artist_path(release[:artist]),
