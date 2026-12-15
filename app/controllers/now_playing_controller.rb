@@ -32,12 +32,10 @@ class NowPlayingController < ApplicationController
     )
   end
 
-  # Where the song is heard: the browser's position (rounded) if sent, otherwise the home neighbourhood.
-  # Nothing at all if the user doesn't share.
+  # Where the song is heard: the browser's position (rounded) if the user shares it,
+  # otherwise the home neighbourhood from the profile
   def listening_location(user)
-    return [nil, nil] unless user.location_sharing
-
-    if params[:latitude].present? && params[:longitude].present?
+    if user.location_sharing && params[:latitude].present? && params[:longitude].present?
       [params[:latitude].to_f.round(2), params[:longitude].to_f.round(2)]
     else
       [user.latitude, user.longitude]
