@@ -1,7 +1,7 @@
 <% song = post.song %>
 <% my_like = post.likes.find { |like| like.user_id == current_user.id } %>
 
-<div class="box" id="<%= dom_id(post) %>">
+<div class="box hover-card" id="<%= dom_id(post) %>">
   <%# ---------- Header: author, time, delete ---------- %>
   <div class="d-flex align-items-center gap-2 mb-2">
     <%= link_to user_path(post.user), class: "text-decoration-none" do %>
@@ -14,14 +14,13 @@
       <small class="text-muted d-block"><%= time_ago_in_words(post.created_at) %> ago</small>
     </div>
 
-    <% if post.user == current_user %>
-      <%= button_to post_path(post), method: :delete,
-            class: "btn btn-sm btn-link text-muted text-decoration-none p-0",
-            title: "Delete post",
-            form: { data: { turbo_confirm: "Delete this post?" } } do %>
-        <%= icon("xmark") %>
-      <% end %>
-    <% end %>
+    <%# Song actions (playlists, Post it, BeMusic) + "Delete post" on my own posts %>
+    <div class="hover-menu">
+      <%= render "shared/add_to_playlist", song: song, be_music: true,
+                 delete: (if post.user == current_user
+                            { path: post_path(post), label: "Delete post", confirm: "Delete this post?" }
+                          end) %>
+    </div>
   </div>
 
   <%# ---------- Caption ---------- %>
@@ -30,7 +29,7 @@
   <% end %>
 
   <%# ---------- Song card ---------- %>
-  <div class="d-flex align-items-center gap-3 border rounded p-2 mb-2">
+  <div class="d-flex align-items-center gap-3 border border-primary-subtle rounded p-2 mb-2">
     <% if song.cover_url.present? %>
       <%= image_tag song.cover_url, alt: song.title, width: 56, height: 56,
             class: "rounded flex-shrink-0", style: "object-fit: cover;" %>
@@ -45,7 +44,6 @@
       <small><%= artist_link(song.artist_name) %></small>
     </div>
 
-    <%= render "shared/add_to_playlist", song: song, be_music: true %>
   </div>
 
   <%# ---------- Actions: like + comments (comments open on click) ---------- %>

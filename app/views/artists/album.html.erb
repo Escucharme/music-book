@@ -8,7 +8,7 @@
       </div>
     </div>
 
-    <ol class="list-group list-group-flush">
+    <ol class="list-group list-group-flush rounded-3 overflow-hidden">
       <% @album[:tracks].each_with_index do |track, index| %>
         <%= render "artists/track", track: track, index: index, songs_on_musicbook: @songs_on_musicbook %>
       <% end %>

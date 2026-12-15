@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand navbar-light bg-light sticky-top border-bottom">
+<nav class="navbar navbar-expand navbar-light bg-white sticky-top border-bottom">
   <div class="container container-narrow">
     <% if user_signed_in? %>
       <ul class="navbar-nav me-auto gap-2">
@@ -29,7 +29,7 @@
       </ul>
       <div class="position-relative me-3">
         <%= form_with url: request.path, method: :get, class: "d-flex", data: { turbo_frame: "search_results", controller: "search" } do %>
-          <%= search_field_tag :query, params[:query], id: "navbar-search", class: "form-control rounded-pill px-3", placeholder: "Search friends or songs", autocomplete: "off", data: { action: "input->search#submit" } %>
+          <%= search_field_tag :query, params[:query], id: "navbar-search", class: "form-control rounded-pill px-3 border-primary", placeholder: "Search friends or songs", autocomplete: "off", data: { action: "input->search#submit" } %>
         <% end %>
         <%= turbo_frame_tag "search_results" do %>
           <% if params[:query].present? %>

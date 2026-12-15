@@ -2,17 +2,18 @@
     song:   a Song (optional). Without it, JavaScript fills the song in (step 5b).
     title:  a song title (optional, for songs not in our database yet, e.g. from Last.fm)
     artist: an artist name (optional, goes with title)
-    playlists: false to hide the playlists part (e.g. on your own playlist), default true %>
+    playlists: false to hide the playlists part (e.g. on your own playlist), default true
+    delete: (optional) a red action at the end of the menu, e.g. "Delete post":
+            { path: post_path(post), label: "Delete post", confirm: "Delete this post?" } %>
 <% song = local_assigns[:song] %>
 <% title = local_assigns[:title] %>
 <% artist = local_assigns[:artist] %>
 <div class="dropdown d-inline-block" data-add-to-playlist>
-  <button type="button" title="Add to…"
-          class="btn btn-outline-primary rounded-circle p-0 d-flex align-items-center justify-content-center"
-          style="width: 22px; height: 22px;"
+  <button type="button" title="More" aria-label="Song options"
+          class="btn btn-link text-muted p-1"
           data-bs-toggle="dropdown" aria-expanded="false"
           data-bs-popper-config='{"strategy":"fixed"}'>
-    <%= icon("plus") %>
+    <%= icon("ellipsis", size: "lg") %>
   </button>
 
   <%= form_with url: playlists_path, method: :post, class: "dropdown-menu dropdown-menu-end p-1", data: { turbo_frame: "_top" } do %>
@@ -44,6 +45,17 @@
       <div class="dropdown-divider"></div>
       <button type="submit" class="dropdown-item text-warning" formaction="<%= be_musics_path %>">
         <%= icon("star", "Set as BeMusic") %>
+      </button>
+    <% end %>
+
+    <%# Delete action (my post, a song of my playlist…): sends a DELETE to the given path %>
+    <% if (delete = local_assigns[:delete]) %>
+      <div class="dropdown-divider"></div>
+      <button type="submit" class="dropdown-item text-danger"
+              formaction="<%= delete[:path] %>"
+              name="_method" value="delete"
+              data-turbo-confirm="<%= delete[:confirm] %>">
+        <%= icon("trash", delete[:label]) %>
       </button>
     <% end %>
   <% end %>

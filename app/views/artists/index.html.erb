@@ -42,21 +42,23 @@
 
         <%# Trending: the #1 artist in big %>
         <% if key == "trending" && @hero %>
-          <div class="d-flex align-items-center gap-3 p-3 mb-3 rounded bg-light">
+          <div class="d-flex align-items-center gap-3 p-3 mb-3 rounded bg-light position-relative hover-card">
             <%= link_to artist_path(@hero[:name]), class: "flex-shrink-0" do %>
               <%= image_tag @hero[:picture_url], alt: @hero[:name], width: 120, height: 120,
                     class: "rounded-circle shadow", style: "object-fit: cover;" if @hero[:picture_url] %>
             <% end %>
             <div class="overflow-hidden flex-grow-1">
-              <span class="badge bg-dark mb-1">#1 this week on MusicBook</span>
+              <span class="badge rounded-pill bg-primary-subtle text-primary mb-1">#1 this week on MusicBook</span>
               <h2 class="h4 mb-1 text-truncate">
                 <%= link_to @hero[:name], artist_path(@hero[:name]), class: "text-reset text-decoration-none" %>
               </h2>
               <% if @hero_song %>
-                <div class="d-flex align-items-center gap-2">
-                  <small class="text-muted text-truncate">Most popular: <strong><%= @hero_song[:title] %></strong></small>
+                <small class="text-muted text-truncate d-block">Most popular: <strong><%= @hero_song[:title] %></strong></small>
+
+                <%# Actions on the most popular song ("⋯"), in the top right corner of the card %>
+                <div class="position-absolute top-0 end-0 m-2 hover-menu">
                   <%= render "shared/add_to_playlist", title: @hero_song[:title], artist: @hero_song[:artist],
-                             label: "+", be_music: true %>
+                             be_music: true %>
                 </div>
               <% end %>
             </div>
@@ -98,7 +100,7 @@
             <div class="small fw-bold text-truncate">
               <%= release[:title] %>
               <% if release[:date] > 7.days.ago.to_date %>
-                <span class="badge bg-danger ms-1">NEW</span>
+                <span class="badge rounded-pill bg-primary-subtle text-primary ms-1">NEW</span>
               <% end %>
             </div>
             <div class="small text-truncate"><%= release[:artist] %></div>

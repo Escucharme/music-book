@@ -1,10 +1,12 @@
 // Define variables for your color scheme
 
-// For example:
-$red: #FD1015;
-$blue: #0D6EFD;
+// MusicBook palette ("Minimal")
+$orange:      #C4461F;  // main color: buttons, links, active icons
+$peach:       #F6DDD5;  // light backgrounds (tints, badges)
+$off-white:   #FAF7F5;  // page background
+$graphite:    #2E2A28;  // text
+
+// Status colors (still used by Bootstrap: success, info, danger)
+$red:    #FD1015;
 $yellow: #FFC65A;
-$orange: #E67E22;
-$green: #1EDD88;
-$gray: #0E0000;
-$light-gray: #F4F4F4;
+$green:  #1EDD88;
