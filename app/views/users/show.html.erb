@@ -2,6 +2,7 @@
 <% content_for :page_title do %>
   <div class="d-flex align-items-center gap-3">
     <%= render "shared/avatar", user: @user, size: 56 %>
+
     <%# Left: name + one line "city · bio" %>
     <div class="overflow-hidden">
       <% if @user == current_user %>
@@ -16,6 +17,7 @@
         <% end %>
       <% end %>
     </div>
+
     <%# Right: counters (hidden on a private profile) + friend status %>
     <div class="ms-auto text-end small flex-shrink-0">
       <% if @can_see_details %>
@@ -50,7 +52,7 @@
       </button>
     <% end %>
   </div>
-<% end %>
+<% end %> 
 <% if @user == current_user && @pending_requests.any? %>
   <div class="box">
     <h2 class="h5 mb-3"><%= icon("user-group", "Friend requests") %></h2>
