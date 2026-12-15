@@ -41,12 +41,14 @@
                 <span class="small text-muted">@<%= be_music.user.username %>'s BeMusic</span>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" data-bemusic-target="close"></button>
               </div>
-              <% if song.cover_url.present? %>
-                <%= image_tag song.cover_url, alt: song.title, class: "img-fluid rounded mb-3" %>
+                <%= link_to around_me_path(song_id: song.id), class: "d-block text-reset text-decoration-none" do %>
+                <% if song.cover_url.present? %>
+                  <%= image_tag song.cover_url, alt: song.title, class: "img-fluid rounded mb-3" %>
+                <% end %>
+                <h5 class="mb-1"><%= song.title %></h5>
+                <p class="text-muted mb-0"><%= song.artist_name %></p>
               <% end %>
-              <h5 class="mb-1"><%= song.title %></h5>
-              <p class="text-muted mb-0"><%= song.artist_name %></p>
-            </div>
+                       </div>
           </div>
         </div>
       </div>

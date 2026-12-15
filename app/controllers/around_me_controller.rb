@@ -20,7 +20,8 @@ class AroundMeController < ApplicationController
 
   def song
     song = Song.find(params[:id])
-    listenings = Listening.with_location.shared.since(period_start).where(song: song)
+    listenings = Listening.with_location.since(period_start).where(song: song)
+    nearby = nearby_listenings(listenings)
 
     render json: {
       id: song.id,
@@ -33,24 +34,33 @@ class AroundMeController < ApplicationController
       friends: friends_who_listened(listenings),
       spotify_url: spotify_search_url(song),
       lastfm_url: song.lastfm_link,
-      spots: spots_for(listenings)
+      spots: spots_for(listenings),
+      wide_spots: wide_spots_for(listenings),
+      nearby_plays: nearby.count,
+      nearby_spots: spots_for(nearby).any?,
+      nearby_wide_spots: wide_spots_for(nearby)
     }
   end
 
   private
 
-  # People (sharing their location) who listened to music near me this week (about 10 km around)
+   # The listenings of a song about 10 km around me (none if I have no neighbourhood in my profile)
+  def nearby_listenings(listenings)
+    return listenings.none if current_user.latitude.blank? || current_user.longitude.blank?
+
+    listenings.around(current_user.latitude, current_user.longitude)
+  end
+
+  # People who listened to music near me this week (about 10 km around)
   def listeners_nearby
     lat = current_user.latitude || 50.8503
     lng = current_user.longitude || 4.3517
-    around = { north: lat + 0.09, south: lat - 0.09, east: lng + 0.14, west: lng - 0.14 }
-
-    Listening.with_location.shared.recent.within_bounds(around).distinct.count(:user_id)
+    Listening.with_location.recent.around(lat, lng).distinct.count(:user_id)
   end
 
-  # Listenings shown on the map: shared positions, in the period, in the visible area
+  # Listenings shown on the map: with a position, in the period, in the visible area
   def map_listenings
-    listenings = Listening.with_location.shared.since(period_start)
+    listenings = Listening.with_location.since(period_start)
     bounds ? listenings.within_bounds(bounds) : listenings
   end
 
@@ -124,6 +134,16 @@ class AroundMeController < ApplicationController
       .having("COUNT(DISTINCT listenings.user_id) >= 2")
       .count
       .map { |(lat, lng), plays| { lat: lat.to_f, lng: lng.to_f, plays: plays } }
+  end
+
+   # Bigger spots (about 10 km, so about a city) for "Show where" / "Show area":
+  # same privacy rule (at least 2 listeners), the circle sits where people really listened
+  def wide_spots_for(listenings)
+    listenings
+      .group("ROUND(listenings.latitude::numeric, 1)", "ROUND(listenings.longitude::numeric, 1)")
+      .having("COUNT(DISTINCT listenings.user_id) >= 2")
+      .pluck(Arel.sql("AVG(listenings.latitude)"), Arel.sql("AVG(listenings.longitude)"), Arel.sql("COUNT(*)"))
+      .map { |lat, lng, plays| { lat: lat.to_f, lng: lng.to_f, plays: plays } }
   end
 
   def bounds

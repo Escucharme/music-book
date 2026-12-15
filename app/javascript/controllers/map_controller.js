@@ -23,7 +23,7 @@ export default class extends Controller {
     // 6b: open a song directly if the URL has ?song_id=…
     this.map.on("load", () => {
       if (this.songIdValue) {
-        this.openSong(this.songIdValue, { fit: true })
+        this.openSong(this.songIdValue)
       } else {
         this.loadSongs()
       }
@@ -33,7 +33,7 @@ export default class extends Controller {
     })
     this.map.on("click", (event) => this.closeOnMapClick(event))
 
-    if (!this.songIdValue) this.centerOnUser() // 6b
+    this.centerOnUser() // 6b
     this.updateTitle() // title + "All artists" button when coming from an artist page
   }
 
@@ -44,6 +44,7 @@ export default class extends Controller {
   // Fly to my position right away (last known one, or the one saved in my profile),
   // then ask the browser for my real position and fly there when it answers
   centerOnUser() {
+    if (this.selectedId && this.songSpots) this.showSpots(this.songSpots, false) // back to the precise spots
     const known = this.lastPosition || [this.longitudeValue, this.latitudeValue]
     this.map.flyTo({ center: known, zoom: 13 })
 
@@ -54,7 +55,7 @@ export default class extends Controller {
         this.lastPosition = [position.coords.longitude, position.coords.latitude]
         this.map.flyTo({ center: this.lastPosition, zoom: 13 })
       },
-      () => {}, // location refused or unavailable: we stay on the known position
+      () => { }, // location refused or unavailable: we stay on the known position
       { maximumAge: 10 * 60 * 1000, timeout: 5000 } // a position from the last 10 minutes is good enough
     )
   }
@@ -229,6 +230,28 @@ export default class extends Controller {
     field("listeners").textContent = song.listeners
     field("period").textContent = this.periodTarget.selectedOptions[0].text
 
+
+    // Hint when the song can't be seen on the map near me
+    this.songSpots = song.spots
+    const hint = field("nearby-hint")
+    const showWhere = field("show-where")
+
+    if (song.nearby_spots) {
+      hint.classList.add("d-none")
+    } else if (song.nearby_plays > 0) {
+      field("nearby-text").textContent = "Played near you, but by too few people to show on the map."
+      this.zoomSpots = song.nearby_wide_spots
+      showWhere.textContent = "Show area →"
+      showWhere.classList.toggle("d-none", this.zoomSpots.length === 0)
+      hint.classList.remove("d-none")
+    } else {
+      field("nearby-text").textContent = "Not played near you."
+      this.zoomSpots = song.wide_spots
+      showWhere.textContent = "Show where →"
+      showWhere.classList.toggle("d-none", this.zoomSpots.length === 0)
+      hint.classList.remove("d-none")
+    }
+
     const cover = field("cover")
     if (song.cover_url) {
       cover.src = song.cover_url
@@ -293,6 +316,17 @@ export default class extends Controller {
       this.map.fitBounds(bounds, { padding: 60, maxZoom: 14 })
     }
   }
+
+  // "Show where": zoom out until I and the places where the song was played are on the map
+  showWhere() {
+    this.showSpots(this.zoomSpots, false)
+    const me = this.lastPosition || [this.longitudeValue, this.latitudeValue]
+    const bounds = new mapboxgl.LngLatBounds()
+    bounds.extend(me)
+    this.zoomSpots.forEach((spot) => bounds.extend([spot.lng, spot.lat]))
+    this.map.fitBounds(bounds, { padding: 60, maxZoom: 14 })
+  }
+
 
   backToList() {
     this.selectedId = null
