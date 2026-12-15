@@ -5,7 +5,9 @@
     cover_url: the cover of that song (optional, saved with it)
     playlists: false to hide the playlists part (e.g. on your own playlist), default true
     delete: (optional) a red action at the end of the menu, e.g. "Delete post":
-            { path: post_path(post), label: "Delete post", confirm: "Delete this post?" } %>
+            { path: post_path(post), label: "Delete post", confirm: "Delete this post?" }
+    stream: (optional) add to a playlist WITHOUT reloading the page (Turbo Stream), e.g. from the AI suggestions:
+            { remove: "suggestion_2", shown_playlist: playlist.id } %>
 <% song = local_assigns[:song] %>
 <% title = local_assigns[:title] %>
 <% artist = local_assigns[:artist] %>
@@ -22,6 +24,11 @@
     <%= hidden_field_tag :title,     title,      id: nil, data: { song_field: "title" } %>
     <%= hidden_field_tag :artist,    artist,      id: nil, data: { song_field: "artist" } %>
     <%= hidden_field_tag :cover_url, local_assigns[:cover_url], id: nil, data: { song_field: "cover_url" } %>
+    <% if (stream = local_assigns[:stream]) %>
+      <%= hidden_field_tag :stream, 1, id: nil %>
+      <%= hidden_field_tag :remove, stream[:remove], id: nil %>
+      <%= hidden_field_tag :shown_playlist, stream[:shown_playlist], id: nil %>
+    <% end %>
     <% if local_assigns.fetch(:playlists, true) %>
       <h6 class="dropdown-header">Add to…</h6>
       <% current_user.playlists.each do |playlist| %>

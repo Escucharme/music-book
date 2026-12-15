@@ -2,20 +2,15 @@ class PlaylistSongsController < ApplicationController
   before_action :set_my_playlist
   def create
     song = Song.from_params(params)
-    if song.nil?
-      redirect_back fallback_location: playlist_path(@playlist),
-                    alert: "Song not found.", status: :see_other
-      return
-    end
+    return finish(alert: "Song not found.") if song.nil?
 
-    playlist_song = @playlist.playlist_songs.new(song: song, added_by: current_user)
+    @playlist_song = @playlist.playlist_songs.new(song: song, added_by: current_user)
 
-    if playlist_song.save
-      message = "\"#{song.title}\" added to #{@playlist.name}."
-      redirect_back fallback_location: playlist_path(@playlist), notice: message, status: :see_other
+    if @playlist_song.save
+      finish(notice: "\"#{song.title}\" added to #{@playlist.name}.")
     else
-      message = "\"#{song.title}\" is already in #{@playlist.name}."
-      redirect_back fallback_location: playlist_path(@playlist), alert: message, status: :see_other
+      @playlist_song = nil
+      finish(alert: "\"#{song.title}\" is already in #{@playlist.name}.")
     end
   end
 
@@ -28,6 +23,17 @@ class PlaylistSongsController < ApplicationController
   end
 
   private
+
+  # From the AI suggestions (params[:stream]): update the page with Turbo Streams (create.turbo_stream.erb).
+  # Everywhere else: back to the previous page, like before
+  def finish(message)
+    if params[:stream].present?
+      message.each { |type, text| flash.now[type] = text }
+      render :create, formats: :turbo_stream
+    else
+      redirect_back fallback_location: playlist_path(@playlist), **message, status: :see_other
+    end
+  end
 
   # Only MY playlists can be changed
   def set_my_playlist

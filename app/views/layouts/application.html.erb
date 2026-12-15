@@ -29,7 +29,7 @@
       <%= render "shared/search_modal", mode: "be_music" %>
       <%= render "shared/search_modal", mode: "artist" %>
     <% end %>
-    <%= render "shared/flashes" %>
+    <div id="flashes"><%= render "shared/flashes" %></div>
     <% if user_signed_in? %>
       <div class="container <%= yield :container_class %> my-3">
         <%# Title on the left, player on the top right %>

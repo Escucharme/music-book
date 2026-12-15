@@ -1,0 +1,18 @@
+<%# Answer to "add to playlist" from the AI suggestions: the page is updated, not reloaded %>
+
+<%# The message ("… added to …" or "… is already in …") %>
+<%= turbo_stream.update "flashes", partial: "shared/flashes" %>
+
+<% if @playlist_song %>
+  <%# Added to the playlist on screen: show it at the end of the list %>
+  <% if params[:shown_playlist].to_s == @playlist.id.to_s %>
+    <%= turbo_stream.append "playlist_songs", partial: "playlists/playlist_song",
+          locals: { playlist_song: @playlist_song, playlist: @playlist, number: @playlist.playlist_songs.count } %>
+    <%= turbo_stream.remove "playlist_empty" %>
+  <% end %>
+
+  <%# The suggestion was used: remove it from the AI suggestions %>
+  <% if params[:remove].present? %>
+    <%= turbo_stream.remove params[:remove] %>
+  <% end %>
+<% end %>

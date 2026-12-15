@@ -70,39 +70,14 @@
     <% if @playlist.description.present? %>
       <p><%= @playlist.description %></p>
     <% end %>
-    <% if @playlist_songs.any? %>
-      <ol class="list-group list-group-flush rounded-3 overflow-hidden">
-        <% @playlist_songs.each_with_index do |playlist_song, index| %>
-          <% song = playlist_song.song %>
-          <li class="list-group-item d-flex align-items-center gap-3 px-3 hover-card">
-            <span class="text-muted" style="width: 1.5rem;"><%= index + 1 %></span>
-            <% if song.cover_url.present? %>
-              <%= image_tag song.cover_url, class: "rounded", width: 40, height: 40, alt: "Cover" %>
-            <% end %>
-            <div class="flex-grow-1 overflow-hidden">
-              <%= link_to song.title, around_me_path(song_id: song.id),
-                          class: "fw-bold text-truncate d-block text-reset text-decoration-none" %>
-              <small><%= artist_link(song.artist_name) %></small>
-            </div>
-            <% if playlist_song.added_by && playlist_song.added_by != @playlist.user %>
-              <small class="text-muted text-nowrap">added by @<%= playlist_song.added_by.username %></small>
-            <% end %>
-            <%# My playlist: Post it / BeMusic / Remove. A friend's playlist: also add to my playlists %>
-            <div class="hover-menu">
-              <% if @playlist.owned_by?(current_user) %>
-                <%= render "shared/add_to_playlist", song: song, be_music: true, playlists: false,
-                           delete: { path: playlist_playlist_song_path(@playlist, playlist_song),
-                                     label: "Remove from playlist",
-                                     confirm: "Remove \"#{song.title}\" from this playlist?" } %>
-              <% else %>
-                <%= render "shared/add_to_playlist", song: song, be_music: true %>
-              <% end %>
-            </div>
-          </li>
-        <% end %>
-      </ol>
-    <% else %>
-      <p class="text-muted mb-0">
+    <%# The list always exists (empty or not), so Turbo can add songs to it %>
+    <ol class="list-group list-group-flush rounded-3 overflow-hidden" id="playlist_songs">
+      <% @playlist_songs.each_with_index do |playlist_song, index| %>
+        <%= render "playlists/playlist_song", playlist_song: playlist_song, playlist: @playlist, number: index + 1 %>
+      <% end %>
+    </ol>
+    <% if @playlist_songs.empty? %>
+      <p class="text-muted mb-0" id="playlist_empty">
         This playlist is empty. Add songs from Around Me or from the search bar.
       </p>
     <% end %>
