@@ -37,15 +37,20 @@
           <span class="badge rounded-pill bg-success-subtle text-success-emphasis"><%= icon("user-check", "Friend") %></span>
           <%= link_to icon("user-xmark"), friendship_path(current_user.friendship_with(@user)),
                 data: { turbo_method: :delete, turbo_confirm: "Remove @#{@user.username} from your friends?" },
-                class: "text-muted", title: "Remove friend" %>
+                class: "text-muted small", title: "remove friend" %>
         </div>
       <% elsif current_user.sent_friendships.find_by(receiver: @user, status: "pending") %>
         <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis"><%= icon("clock", "Request sent") %></span>
       <% elsif @user != current_user %>
-        <%= link_to icon("user-plus", "Add friend"), user_friendships_path(@user),
-              data: { turbo_method: :post }, class: "btn btn-primary btn-sm rounded-pill" %>
+        <%= link_to icon("user-plus", "add friend"), user_friendships_path(@user),
+              data: { turbo_method: :post }, class: "btn btn-primary btn-sm rounded-pill mt-1" %>
       <% end %>
-    </div>
+     </div>
+    <% if @user == current_user %>
+      <button type="button" class="btn btn-outline-primary btn-sm rounded-pill ms-auto" data-bs-toggle="modal" data-bs-target="#qrModal">
+        <%= icon("qrcode", "my QR code") %>
+      </button>
+    <% end %>
   </div>
 <% end %> 
 <% if @user == current_user && @pending_requests.any? %>
@@ -78,11 +83,9 @@
       <p class="text-muted small mb-0">No friends yet.</p>
     <% end %>
   </div>
-
   <% @posts.each do |post| %>
     <%= render "posts/post", post: post %>
   <% end %>
-
   <% content_for :sidebar do %>
     <div class="box">
       <h2 class="h5 mb-3"><%= icon("list", "Playlists") %></h2>
@@ -100,5 +103,37 @@
 <% else %>
   <div class="box">
     <p class="text-muted mb-0"><%= icon("lock", "This profile is private. Only friends can see their friends, posts and playlists.") %></p>
+  </div>
+<% end %>
+<% if params[:from] == "qr" && !@can_see_details %>
+  <div class="modal fade" id="connectModal" tabindex="-1" data-controller="connect-modal">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Connect to <%= @user.username %>?</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <%= link_to icon("user-plus", "add friend"), user_friendships_path(@user),
+              data: { turbo_method: :post }, class: "btn btn-primary btn-sm rounded-pill mt-1" %>
+          </div>
+        </div>
+      </div>
+    </div>
+<% end %>
+
+<% if @user == current_user %>
+  <div class="modal fade" id="qrModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Scan to connect</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body d-flex justify-content-center">
+          <%= RQRCode::QRCode.new(user_url(@user, from: "qr")).as_svg(module_size: 8).html_safe %>
+        </div>
+      </div>
+    </div>
   </div>
 <% end %>
