@@ -28,6 +28,8 @@ Rails.application.routes.draw do
   get "around_me", to: "around_me#index"
   get "around_me/songs/:id", to: "around_me#song", as: :around_me_song, defaults: { format: :json }
   get "now_playing", to: "now_playing#show"
+  get "search", to: "searches#index", as: :search
+    get "search/lastfm", to: "searches#lastfm", as: :search_lastfm
 
   resources :playlists, only: [:index, :show, :new, :create, :edit, :update, :destroy] do
     resources :playlist_songs, only: [:create, :destroy]

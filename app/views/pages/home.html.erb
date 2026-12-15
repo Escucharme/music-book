@@ -1,11 +1,10 @@
-<div class="landing">
+<div class="landing min-vh-100 d-flex align-items-center justify-content-center">
   <div class="landing-content text-center">
     <h1 class="landing-title">Welcome to MusicBook</h1>
     <p class="landing-subtitle">
       Share what you're listening to, discover music around you
       and see what your friends are playing.
     </p>
-
     <div class="d-flex justify-content-center gap-3 mt-4">
       <%= link_to icon("user-plus", "Sign up"), new_user_registration_path, class: "btn btn-primary btn-lg rounded-pill px-4" %>
       <%= link_to icon("right-to-bracket", "Log in"), new_user_session_path, class: "btn btn-outline-primary btn-lg rounded-pill px-4" %>
