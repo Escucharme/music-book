@@ -19,7 +19,8 @@
           hint: "Neighbourhood and city. We only save the city (now: #{@user.city.presence || "none"}).",
           input_html: { data: { address_autocomplete_target: "address" }, class: "d-none" },
           wrapper_html: { data: { controller: "address-autocomplete", address_autocomplete_api_key_value: ENV["MAPBOX_API_KEY"] } } %>
-        <%= f.input :location_sharing, label: "Share my location (for Around Me)" %>
+        <%= f.input :location_sharing, label: "Use my live location for Around Me",
+              hint: "Otherwise your neighbourhood is used. Others only see places where at least 2 people listened. Your exact location will never be shown." %>
         <%= f.input :public_profile, label: "Public profile (everyone can see my friends, posts and playlists)" %>
         <%= button_tag type: "submit", class: "btn btn-primary rounded-pill px-4" do %>
           <%= icon("floppy-disk", "Save") %>
