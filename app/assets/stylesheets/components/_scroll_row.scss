@@ -33,3 +33,9 @@
     pointer-events: none;
   }
 }
+
+// Thin, peach scrollbar (lists that scroll vertically, e.g. the Top 10 of Around Me)
+.soft-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: $peach transparent;
+}
