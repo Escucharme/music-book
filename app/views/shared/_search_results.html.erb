@@ -1,0 +1,24 @@
+<% if params[:query].present? %>
+  <div class="list-group position-absolute w-100 shadow">
+    <% if @search_users.any? %>
+      <div class="list-group-item bg-light text-muted small fw-bold">Friends</div>
+      <% @search_users.each do |user| %>
+        <%= link_to user.username, user_path(user), class: "list-group-item list-group-item-action", data: { turbo_frame: "_top" } %>
+      <% end %>
+    <% end %>
+
+    <% if @search_songs.any? %>
+      <div class="list-group-item bg-light text-muted small fw-bold">Songs</div>
+      <% @search_songs.each do |song| %>
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <%= render "shared/song_pick_link", mode: local_assigns[:mode], label: "#{song.title} - #{song.artist_name}", song_params: { song_id: song.id } %>
+          <%= render "shared/add_to_playlist", song: song, label: "+", be_music: true %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <%= turbo_frame_tag "#{params[:frame_id]}_lastfm", src: search_lastfm_path(query: params[:query], mode: local_assigns[:mode], frame_id: params[:frame_id]) do %>
+      <span class="list-group-item text-muted small">Searching Last.fm…</span>
+    <% end %>
+  </div>
+<% end %>

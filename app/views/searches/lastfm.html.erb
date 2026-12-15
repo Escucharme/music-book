@@ -1,0 +1,23 @@
+<%= turbo_frame_tag "#{params[:frame_id]}_lastfm" do %>
+  <% if @search_artists.any? %>
+    <div class="list-group-item bg-light text-muted small fw-bold">Artists</div>
+    <% @search_artists.each do |artist| %>
+      <%= link_to artist_path(artist), class: "list-group-item list-group-item-action", data: { turbo_frame: "_top" } do %>
+        <i class="fa-solid fa-microphone-lines text-muted me-1"></i> <%= artist %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if @search_lastfm.any? %>
+    <div class="list-group-item bg-light text-muted small fw-bold">More songs from Last.fm</div>
+    <% @search_lastfm.each do |track| %>
+      <div class="list-group-item d-flex justify-content-between align-items-center">
+        <% if params[:mode] == "post" || params[:mode] == "be_music" %>
+          <%= render "shared/song_pick_link", mode: params[:mode], label: "#{track[:title]} - #{track[:artist]}", song_params: { title: track[:title], artist: track[:artist] } %>
+        <% else %>
+          <span><%= track[:title] %> - <%= track[:artist] %></span>
+        <% end %>
+        <%= render "shared/add_to_playlist", title: track[:title], artist: track[:artist], label: "+", be_music: true %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
