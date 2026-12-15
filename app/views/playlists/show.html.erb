@@ -121,8 +121,11 @@
       <p class="text-muted small mb-0">No playlist yet.</p>
     <% end %>
   </div>
-  <div class="box mt-3">
-    <h2 class="h6">AI suggestions</h2>
-    <p class="text-muted small mb-0">Coming soon.</p>
-  </div>
+  <%# AI suggestions: only on my own playlist %>
+  <% if @playlist&.owned_by?(current_user) %>
+    <div class="box mt-3">
+      <h2 class="h6"><%= icon("wand-magic-sparkles", "AI suggestions") %></h2>
+      <%= render "playlists/suggestions", playlist: @playlist, suggestions: nil %>
+    </div>
+  <% end %>
 <% end %>

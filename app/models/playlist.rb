@@ -7,6 +7,7 @@ class Playlist < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: 50 }
   validates :mood, inclusion: { in: MOODS }, allow_blank: true
+  validates :description, length: { maximum: 300 }, allow_blank: true
 
   scope :visible, -> { where(is_public: true) }
 

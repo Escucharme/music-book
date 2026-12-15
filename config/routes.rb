@@ -31,6 +31,7 @@ Rails.application.routes.draw do
 
   resources :playlists, only: [:index, :show, :new, :create, :edit, :update, :destroy] do
     resources :playlist_songs, only: [:create, :destroy]
+    post :suggestions, on: :member
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

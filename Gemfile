@@ -48,6 +48,7 @@ gem "simple_form", github: "heartcombo/simple_form"
 gem "geocoder"
 gem "cloudinary"
 gem "sassc-rails"
+gem "ruby_llm"
 
 group :development, :test do
   gem "dotenv-rails"
