@@ -3,8 +3,18 @@
 <% content_for :title, "Around Me" %>
 <% content_for :player_on_top, "true" %>
 <% content_for :page_title do %>
-  <h1 class="h3 mb-1">Around Me</h1>
-  <p class="text-muted mb-0">Discover what people are listening to near you.</p>
+  <div class="d-flex align-items-center gap-3">
+    <div class="overflow-hidden">
+      <h1 class="h3 mb-0">Around Me</h1>
+      <div class="text-muted small text-truncate">Discover what people are listening to near you.</div>
+    </div>
+    <%# People who listened to music near me this week %>
+    <% label = "#{pluralize(@listeners_nearby, 'listener')} near you this week" %>
+    <span class="badge rounded-pill bg-primary-subtle text-primary fw-normal fs-6 px-3 py-2 ms-auto flex-shrink-0"
+          title="<%= label %>" aria-label="<%= label %>">
+      <%= icon("headphones") %> <strong><%= @listeners_nearby %></strong>
+    </span>
+  </div>
 <% end %>
 <div
      data-controller="map"
@@ -18,6 +28,12 @@
     <div class="col-lg-6">
       <div class="box p-0 position-relative overflow-hidden" style="height: 450px;">
         <div class="w-100 h-100" data-map-target="container"></div>
+        <%# Center the map on my position again %>
+        <button type="button" title="Center on me" aria-label="Center on me"
+                class="btn btn-primary rounded-circle shadow position-absolute bottom-0 end-0 me-2 mb-5 p-0 d-flex align-items-center justify-content-center"
+                style="width: 38px; height: 38px; z-index: 1;" data-action="map#centerOnUser">
+          <%= icon("location-crosshairs") %>
+        </button>
         <div class="position-absolute top-0 start-0 m-2 p-2 bg-white rounded shadow-sm"
              style="width: 200px; z-index: 1;">
           <%# Show the top songs or the top artists %>
@@ -55,59 +71,69 @@
               <button type="button" class="btn btn-sm btn-light rounded-pill py-0 ms-auto flex-shrink-0 d-none"
                       data-map-target="clearArtist" data-action="map#clearArtist"><%= icon("xmark", "All artists") %></button>
             </div>
-            <ul class="list-group list-group-flush overflow-auto" data-map-target="list">
-              <li class="list-group-item text-muted">Loading…</li>
-            </ul>
+            <%# Rounded frame around the list AND its scrollbar (the list scrolls inside) %>
+            <div class="rounded-3 overflow-hidden d-flex flex-column" style="min-height: 0;">
+              <ul class="list-group list-group-flush overflow-auto soft-scrollbar" data-map-target="list">
+                <li class="list-group-item text-muted">Loading…</li>
+              </ul>
+            </div>
           </div>
           <%# Panel 2 : selected song %>
           <div class="d-none" data-map-target="detail">
             <%# Back on the left, song actions ("⋯") on the top right %>
             <div class="d-flex justify-content-between align-items-center mb-2">
               <button type="button" class="btn btn-link btn-sm px-0 text-decoration-none"
-                    data-action="map#backToList"><%= icon("backward-fast", "Back to top 10") %></button>
+                    title="Back to top 10" aria-label="Back to top 10"
+                    data-action="map#backToList"><%= icon("backward-fast", size: "lg") %></button>
               <%= render "shared/add_to_playlist", be_music: true %>
             </div>
+            <%# Song: cover on the left; rank, genre, title, artist and where to listen on the right %>
             <div class="d-flex align-items-center gap-3 mb-3">
-              <img class="rounded d-none" width="72" height="72" alt="Cover" data-field="cover">
+              <img class="rounded-3 shadow-sm d-none flex-shrink-0" width="88" height="88" alt="Cover"
+                   style="object-fit: cover;" data-field="cover">
               <div class="overflow-hidden">
-                <div class="d-flex align-items-center gap-2 mb-1">
+                <div class="d-flex align-items-center gap-1 mb-1">
                   <span class="badge rounded-pill bg-primary-subtle text-primary d-none" data-field="rank"></span>
-                  <span class="badge bg-light text-dark" data-field="genre"></span>
+                  <span class="badge rounded-pill bg-light text-dark" data-field="genre"></span>
                 </div>
                 <h5 class="mb-0 text-truncate" data-field="title"></h5>
-                <a class="d-block small text-truncate <%= ApplicationHelper::ARTIST_LINK_CLASS %>" data-turbo-frame="_top" data-field="artist"></a>
+                <a class="d-block small text-truncate mb-2 <%= ApplicationHelper::ARTIST_LINK_CLASS %>" data-turbo-frame="_top" data-field="artist"></a>
+                <%# Listen on Spotify / Last.fm %>
+                <div class="d-flex align-items-center gap-2">
+                  <a class="btn btn-success rounded-circle p-0 d-flex align-items-center justify-content-center"
+                     style="width: 22px; height: 22px; font-size: .75rem;" target="_blank" rel="noopener"
+                     title="Open in Spotify" data-field="spotify">
+                    <%= icon("spotify", style: "brands") %>
+                  </a>
+                  <a class="btn btn-danger rounded-circle p-0 d-flex align-items-center justify-content-center"
+                     style="width: 22px; height: 22px; font-size: .75rem;" target="_blank" rel="noopener"
+                     title="Open in Last.fm" data-field="lastfm">
+                    <%= icon("lastfm", style: "brands") %>
+                  </a>
+                </div>
               </div>
             </div>
-            <div class="row g-2 text-center mb-1">
+
+            <%# Stats around me: plays and listeners, with the period under them %>
+            <div class="row g-2 text-center">
               <div class="col">
-                <div class="border rounded py-2">
+                <div class="bg-light rounded-3 py-2">
                   <div class="fs-5 fw-bold lh-1" data-field="plays"></div>
                   <small class="text-muted">plays</small>
                 </div>
               </div>
               <div class="col">
-                <div class="border rounded py-2">
+                <div class="bg-light rounded-3 py-2">
                   <div class="fs-5 fw-bold lh-1" data-field="listeners"></div>
                   <small class="text-muted">listeners</small>
                 </div>
               </div>
             </div>
-            <p class="text-muted small text-center mb-3" data-field="period"></p>
-            <h6 class="small fw-bold mb-1">Friends who played it</h6>
-            <div class="d-flex flex-wrap gap-1 mb-3" data-field="friends"></div>
-            <%# Listen on Spotify / Last.fm %>
-            <div class="d-flex align-items-center gap-2">
-              <a class="btn btn-success rounded-circle p-0 d-flex align-items-center justify-content-center"
-                 style="width: 22px; height: 22px; font-size: .75rem;" target="_blank" rel="noopener"
-                 title="Open in Spotify" data-field="spotify">
-                <%= icon("spotify", style: "brands") %>
-              </a>
-              <a class="btn btn-danger rounded-circle p-0 d-flex align-items-center justify-content-center"
-                 style="width: 22px; height: 22px; font-size: .75rem;" target="_blank" rel="noopener"
-                 title="Open in Last.fm" data-field="lastfm">
-                <%= icon("lastfm", style: "brands") %>
-              </a>
-            </div>
+            <p class="text-muted small text-center mt-1 mb-3" data-field="period"></p>
+
+            <%# Friends who played it %>
+            <h6 class="small fw-bold mb-2"><%= icon("user-group", "Friends who played it") %></h6>
+            <div class="d-flex flex-wrap gap-1" data-field="friends"></div>
           </div>
         </div>
       </div>

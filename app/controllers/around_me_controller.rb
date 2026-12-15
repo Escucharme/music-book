@@ -12,6 +12,7 @@ class AroundMeController < ApplicationController
         @genres = available_genres
         @artist = params[:artist].presence # coming from "See on the map" on an artist page
         @song_id = Song.where(id: params[:song_id]).pick(:id)
+        @listeners_nearby = listeners_nearby
       end
       format.json { render json: params[:mode] == "artists" ? top_artists : top_songs }
     end
@@ -37,6 +38,15 @@ class AroundMeController < ApplicationController
   end
 
   private
+
+  # People (sharing their location) who listened to music near me this week (about 10 km around)
+  def listeners_nearby
+    lat = current_user.latitude || 50.8503
+    lng = current_user.longitude || 4.3517
+    around = { north: lat + 0.09, south: lat - 0.09, east: lng + 0.14, west: lng - 0.14 }
+
+    Listening.with_location.shared.recent.within_bounds(around).distinct.count(:user_id)
+  end
 
   # Listenings shown on the map: shared positions, in the period, in the visible area
   def map_listenings
