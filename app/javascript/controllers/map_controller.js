@@ -3,7 +3,7 @@ import mapboxgl from "mapbox-gl"
 
 export default class extends Controller {
   static targets = ["container", "list", "template", "listPanel", "detail", "genre", "artist", "period", "title", "mode", "clearArtist"]
-  static values = { token: String, url: String, latitude: Number, longitude: Number, songId: Number } // 6b: songId
+  static values = { token: String, url: String, latitude: Number, longitude: Number, songId: Number, sharing: Boolean } // 6b: songId
 
   connect() {
     mapboxgl.accessToken = this.tokenValue
@@ -28,8 +28,13 @@ export default class extends Controller {
         this.loadSongs()
       }
     })
+    // The map moved: new top 10, or (a song is open) new "In this area" numbers
     this.map.on("moveend", () => {
-      if (!this.selectedId) this.loadSongs()
+      if (this.selectedId) {
+        this.refreshAreaCounts()
+      } else {
+        this.loadSongs()
+      }
     })
     this.map.on("click", (event) => this.closeOnMapClick(event))
 
@@ -41,23 +46,39 @@ export default class extends Controller {
     this.map.remove()
   }
 
-  // Fly to my position right away (last known one, or the one saved in my profile),
-  // then ask the browser for my real position and fly there when it answers
+  // Fly to my position: my live position if I share it (Profile > "Use my live location"),
+  // otherwise the neighbourhood saved in my profile
   centerOnUser() {
-    if (this.selectedId && this.songSpots) this.showSpots(this.songSpots, false) // back to the precise spots
-    const known = this.lastPosition || [this.longitudeValue, this.latitudeValue]
-    this.map.flyTo({ center: known, zoom: 13 })
+    if (this.selectedId && this.songSpots) { // back to the spots and areas of the open song
+      this.showSpots([...this.songSpots, ...this.songAreas], false)
+    }
+    this.map.flyTo({ center: this.myPosition(), zoom: 13 })
 
-    if (!navigator.geolocation) return
+    if (!this.sharingValue || !navigator.geolocation) return // I don't share: we stay on my neighbourhood
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
         this.lastPosition = [position.coords.longitude, position.coords.latitude]
         this.map.flyTo({ center: this.lastPosition, zoom: 13 })
+        // "near me" changed: reload the open song (its hint) or the top 10 (and the header count)
+        if (this.selectedId) this.openSong(this.selectedId)
       },
       () => { }, // location refused or unavailable: we stay on the known position
       { maximumAge: 10 * 60 * 1000, timeout: 5000 } // a position from the last 10 minutes is good enough
     )
+  }
+
+  // Where I am, as [lng, lat]: my live position if I share it and the browser gave it, otherwise my profile
+  myPosition() {
+    if (this.sharingValue && this.lastPosition) return this.lastPosition
+    return [this.longitudeValue, this.latitudeValue]
+  }
+
+  // My live position for Rails (only if I share it): Rails then uses it instead of my profile
+  addMyPosition(params) {
+    if (!this.sharingValue || !this.lastPosition) return
+    params.set("lng", this.lastPosition[0])
+    params.set("lat", this.lastPosition[1])
   }
 
   // ---------- TOP 10 ----------
@@ -74,15 +95,30 @@ export default class extends Controller {
       period: this.periodTarget.value,
       mode: this.mode
     })
+    this.addMyPosition(params)
 
     const response = await fetch(`${this.urlValue}?${params}`, {
       headers: { Accept: "application/json" }
     })
     if (!response.ok) return
 
-    this.songs = await response.json()
+    const data = await response.json()
+    this.songs = data.items
+    this.updateListenersNearby(data.listeners_nearby)
     this.showMarkers()
     this.showList()
+  }
+
+
+  // Badge in the header: people who listened to music near me this week (number + hover text)
+  updateListenersNearby(count) {
+    const badge = document.getElementById("listeners-nearby")
+    if (!badge) return
+
+    badge.textContent = count
+    const text = `${count} ${count === 1 ? "person" : "people"} listened to music near you this week`
+    badge.parentElement.title = text
+    badge.parentElement.setAttribute("data-bs-original-title", text) // Bootstrap tooltip reads it from here
   }
 
   showMarkers() {
@@ -198,8 +234,7 @@ export default class extends Controller {
   async openSong(id, { rank = null, fit = false } = {}) {
     this.selectedId = id
 
-    const params = new URLSearchParams({ period: this.periodTarget.value })
-    const response = await fetch(`/around_me/songs/${id}?${params}`, {
+    const response = await fetch(`/around_me/songs/${id}?${this.songParams()}`, {
       headers: { Accept: "application/json" }
     })
     if (!response.ok) return this.backToList()
@@ -210,9 +245,44 @@ export default class extends Controller {
     this.fillDetail(song, rank)
     this.listPanelTarget.classList.add("d-none")
     this.detailTarget.classList.remove("d-none")
-    this.showSpots(song.spots, fit)
+    // all the circles of the song, and the map moves so that the ones near me are in view
+    this.showSpots([...song.spots, ...this.songAreas], fit)
+    const nearMe = song.nearby_spots.length > 0 ? song.nearby_spots : this.songAreas
+    if (nearMe.length > 0) this.fitToSpots(nearMe)
 
     history.replaceState(null, "", `/around_me?song_id=${id}`)
+  }
+
+  // Sent with a song request: the period, the visible map (for "In this area") and my live position
+  songParams() {
+    const bounds = this.map.getBounds()
+    const params = new URLSearchParams({
+      period: this.periodTarget.value,
+      north: bounds.getNorth(),
+      south: bounds.getSouth(),
+      east: bounds.getEast(),
+      west: bounds.getWest()
+    })
+    this.addMyPosition(params)
+    return params
+  }
+
+  // The map moved while a song is open: only the "In this area" numbers change
+  async refreshAreaCounts() {
+    const id = this.selectedId
+    const response = await fetch(`/around_me/songs/${id}?${this.songParams()}`, {
+      headers: { Accept: "application/json" }
+    })
+    if (!response.ok || this.selectedId !== id) return // another song was opened meanwhile
+
+    const song = await response.json()
+    this.showAreaCounts(song.area)
+  }
+
+  showAreaCounts(area) {
+    const field = (name) => this.detailTarget.querySelector(`[data-field="${name}"]`)
+    field("area-plays").textContent = area.plays
+    field("area-listeners").textContent = area.listeners
   }
 
   fillDetail(song, rank) {
@@ -231,24 +301,38 @@ export default class extends Controller {
     field("period").textContent = this.periodTarget.selectedOptions[0].text
 
 
-    // Hint when the song can't be seen on the map near me
+    this.showAreaCounts(song.area)
+    const shown = song.nearby_shown
+
+    // Near me: circles of people close to each other, or approximate circles, or a hint
     this.songSpots = song.spots
+    this.songAreas = []
     const hint = field("nearby-hint")
     const showWhere = field("show-where")
+    showWhere.classList.add("d-none")
+    hint.classList.remove("d-none")
 
-    if (song.nearby_spots) {
+    if (song.nearby_spots.length > 0) {
+      // at least 2 people close to each other: the circles say it all
       hint.classList.add("d-none")
+    } else if (song.nearby_listeners >= 2) {
+      // several people near me, but not close to each other: small circles at approximate places (~2 km)
+      this.songAreas = song.nearby_approx_spots
+      field("nearby-text").textContent = "Places are approximate."
     } else if (song.nearby_plays > 0) {
-      field("nearby-text").textContent = "Played near you, but by too few people to show on the map."
-      this.zoomSpots = song.nearby_wide_spots
-      showWhere.textContent = "Show area →"
-      showWhere.classList.toggle("d-none", this.zoomSpots.length === 0)
-      hint.classList.remove("d-none")
+      // only 1 person: showing it would show where they are
+      field("nearby-text").textContent = "Played by 1 person near you, not shown on the map for privacy."
     } else {
       field("nearby-text").textContent = "Not played near you."
       this.zoomSpots = song.wide_spots
       showWhere.textContent = "Show where →"
       showWhere.classList.toggle("d-none", this.zoomSpots.length === 0)
+    }
+
+    // People near me who are not in any circle (alone: hidden for privacy)
+    const hidden = song.nearby_listeners - shown.people
+    if (shown.people > 0 && hidden > 0) {
+      field("nearby-text").textContent = `+${hidden} more near you, hidden for privacy.`
       hint.classList.remove("d-none")
     }
 
@@ -287,46 +371,33 @@ export default class extends Controller {
     }
   }
 
-  //red circles where the song is played (bigger = more plays)
+  // Circles where the song is played: translucent, with a real size on the map ("about here")
   showSpots(spots, fit) {
     this.removeMarkers()
-
-    const maxPlays = Math.max(...spots.map((spot) => spot.plays), 1)
-
-    this.markers = spots.map((spot) => {
-      const size = 14 + Math.round((spot.plays / maxPlays) * 26) // from 14px to 40px
-
-      const element = document.createElement("div")
-      element.className = "rounded-circle bg-danger opacity-75 border border-2 border-white shadow"
-      element.style.width = `${size}px`
-      element.style.height = `${size}px`
-      element.style.cursor = "pointer"
-
-      const popup = new mapboxgl.Popup({ offset: 10 }).setText(`${spot.plays} plays here`)
-
-      return new mapboxgl.Marker(element)
-        .setLngLat([spot.lng, spot.lat])
-        .setPopup(popup)
-        .addTo(this.map)
-    })
-
-    if (fit && spots.length > 0) {
-      const bounds = new mapboxgl.LngLatBounds()
-      spots.forEach((spot) => bounds.extend([spot.lng, spot.lat]))
-      this.map.fitBounds(bounds, { padding: 60, maxZoom: 14 })
-    }
+    this.showAreas(spots, fit)
   }
 
-  // "Show where": zoom out until I and the places where the song was played are on the map
-  showWhere() {
-    this.showSpots(this.zoomSpots, false)
-    const me = this.lastPosition || [this.longitudeValue, this.latitudeValue]
+  // Move the map so that these spots are all visible (not too close: maxZoom 14)
+  fitToSpots(spots) {
     const bounds = new mapboxgl.LngLatBounds()
-    bounds.extend(me)
-    this.zoomSpots.forEach((spot) => bounds.extend([spot.lng, spot.lat]))
+    spots.forEach((spot) => bounds.extend([spot.lng, spot.lat]))
     this.map.fitBounds(bounds, { padding: 60, maxZoom: 14 })
   }
 
+
+  // "Show where": fly to the closest place where the song was played, close enough to see the circles
+  showWhere() {
+    this.showSpots([...this.songSpots, ...this.zoomSpots], false)
+    const nearest = this.nearestSpot(this.myPosition())
+    this.map.flyTo({ center: [nearest.lng, nearest.lat], zoom: 12 })
+  }
+
+  // The spot closest to a position ([lng, lat])
+  nearestSpot([lng, lat]) {
+    const distance = (spot) =>
+      (spot.lat - lat) ** 2 + ((spot.lng - lng) * Math.cos(lat * Math.PI / 180)) ** 2
+    return this.zoomSpots.reduce((best, spot) => (distance(spot) < distance(best) ? spot : best))
+  }
 
   backToList() {
     this.selectedId = null
@@ -338,6 +409,17 @@ export default class extends Controller {
 
   closeOnMapClick(event) {
     if (event.originalEvent.target.closest(".mapboxgl-marker")) return
+
+    // Click on a circle: how many plays there (and the song stays open)
+    const circle = this.map.getLayer("areas") && this.map.queryRenderedFeatures(event.point, { layers: ["areas"] })[0]
+    if (circle) {
+      const plays = circle.properties.plays
+      new mapboxgl.Popup()
+        .setLngLat(event.lngLat)
+        .setText(`${plays} ${plays === 1 ? "play" : "plays"} near you`)
+        .addTo(this.map)
+      return
+    }
     this.closeDetail()
   }
 
@@ -363,9 +445,55 @@ export default class extends Controller {
 
   // ---------- HELPERS ----------
 
-  // remove every marker (top 10 badges or song spots)
+  // remove every marker (top 10 badges or song spots) and the areas
   removeMarkers() {
     this.markers.forEach((marker) => marker.remove())
     this.markers = []
+    this.showAreas([], false)
+  }
+
+  // ---------- AREAS ----------
+
+  // Translucent circles with a real size on the map (they grow when you zoom in), covering the people
+  showAreas(areas, fit) {
+    const data = {
+      type: "FeatureCollection",
+      features: areas.map((area) => ({
+        type: "Feature",
+        properties: { plays: area.plays },
+        geometry: { type: "Polygon", coordinates: [this.circlePoints(area)] }
+      }))
+    }
+
+    const source = this.map.getSource("areas")
+    if (source) {
+      source.setData(data)
+    } else if (areas.length > 0) {
+      this.map.addSource("areas", { type: "geojson", data: data })
+      this.map.addLayer({
+        id: "areas",
+        type: "fill",
+        source: "areas",
+        paint: { "fill-color": "#C4461F", "fill-opacity": 0.35 }
+      })
+    }
+
+    if (fit && areas.length > 0) {
+      const bounds = new mapboxgl.LngLatBounds()
+      areas.forEach((area) => this.circlePoints(area).forEach((point) => bounds.extend(point)))
+      this.map.fitBounds(bounds, { padding: 40 })
+    }
+  }
+
+  // A circle = 64 points around the middle (1° of latitude ≈ 111 km)
+  circlePoints(area) {
+    const points = []
+    for (let i = 0; i <= 64; i++) {
+      const angle = (i / 64) * 2 * Math.PI
+      const dLat = (area.radius_km / 111) * Math.sin(angle)
+      const dLng = (area.radius_km / (111 * Math.cos(area.lat * Math.PI / 180))) * Math.cos(angle)
+      points.push([area.lng + dLng, area.lat + dLat])
+    }
+    return points
   }
 }
