@@ -1,15 +1,3 @@
 .container-narrow {
 max-width: 1000px;
 }
-// Right column (sidebar): follows the scroll, just under the navbar
-@include media-breakpoint-up(lg) {
-  .sidebar-sticky {
-    position: sticky;
-    top: 5rem;                        // navbar height + a small gap
-    max-height: calc(100vh - 6rem);   // if the sidebar is taller than the screen…
-    overflow-y: auto;                 // …it scrolls on its own
-    scrollbar-width: thin;
-    scrollbar-color: $peach transparent;
-  }
-}
-
