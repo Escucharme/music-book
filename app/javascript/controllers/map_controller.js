@@ -128,7 +128,7 @@ export default class extends Controller {
     if (!badge) return
 
     badge.textContent = count
-    const text = `${count} ${count === 1 ? "person" : "people"} listened to music near you this week`
+    const text = `${count} ${count === 1 ? "music listener" : "music listeners"} near you this week`
     badge.parentElement.title = text
     badge.parentElement.setAttribute("data-bs-original-title", text) // Bootstrap tooltip reads it from here
   }
@@ -264,7 +264,7 @@ export default class extends Controller {
     if (nearMe.length > 0) this.fitToSpots(nearMe)
 
     history.replaceState(history.state, "", `/around_me?song_id=${id}`) // keep Turbo's state: the back button still works
-    }
+  }
 
   // Sent with a song request: the period, the visible map (for "In this area") and my live position
   songParams() {
@@ -346,7 +346,7 @@ export default class extends Controller {
     // People near me who are not in any circle (alone: hidden for privacy)
     const hidden = song.nearby_listeners - shown.people
     if (shown.people > 0 && hidden > 0) {
-      field("nearby-text").textContent = `+${hidden} more near you, hidden for privacy.`
+      field("nearby-text").textContent = `+${hidden} more ${hidden === 1 ? "listener" : "listeners"} within 10 km, not shown for privacy.`
       hint.classList.remove("d-none")
     }
 
@@ -374,7 +374,10 @@ export default class extends Controller {
     }
 
     // Links
-    field("spotify").href = song.spotify_url
+    Object.entries(song.listen_links).forEach(([service, url]) => {
+      const button = field(service)
+      if (button) button.href = url
+    })
     const lastfm = field("lastfm")
     lastfm.classList.toggle("d-none", !song.lastfm_url)
     if (song.lastfm_url) lastfm.href = song.lastfm_url

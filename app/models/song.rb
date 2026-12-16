@@ -51,6 +51,19 @@ class Song < ApplicationRecord
     "https://www.last.fm/music/#{CGI.escape(artist_name)}/_/#{CGI.escape(title)}"
   end
 
+  # Search links to open the song in other music apps
+  def listen_links
+    query = ERB::Util.url_encode("#{title} #{artist_name}")
+    {
+      spotify: "https://open.spotify.com/search/#{query}",
+      deezer: "https://www.deezer.com/search/#{query}",
+      tidal: "https://listen.tidal.com/search?q=#{query}",
+      soundcloud: "https://soundcloud.com/search/sounds?q=#{query}",
+      youtube: "https://music.youtube.com/search?q=#{query}",
+      apple: "https://music.apple.com/search?term=#{query}"
+    }
+  end
+
   private
 
   def fetch_cover_later
