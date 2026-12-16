@@ -30,3 +30,48 @@ button.badge:focus:not(:focus-visible) {
   outline: none;
   box-shadow: none;
 }
+
+// Navbar search (search pop-up): while typing, only the chosen filter stays in the bar
+.search-bar .filter-caret {
+  display: none;
+}
+
+.search-bar.is-typing:not(.show-filters) {
+  .btn-check:not(:checked) + label {
+    display: none;
+  }
+
+  .filter-caret {
+    display: inline;
+  }
+}
+
+// Search results (search pop-ups): one white block per kind (Friends, Artists, Songs)
+.search-section-title {
+  color: $orange;
+  font-weight: 600;
+  font-size: .8rem;
+  margin: 0 0 .35rem .25rem;
+}
+
+.search-section {
+  background: white;
+  border-radius: .75rem;
+  padding: .25rem;
+  margin-bottom: 1rem;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  padding: .375rem .5rem;
+  border-radius: .5rem;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    background: $peach;
+    color: inherit;
+  }
+}

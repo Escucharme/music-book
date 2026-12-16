@@ -10,3 +10,12 @@
 .navbar-lewagon .navbar-brand img {
   width: 40px;
 }
+
+// Search magnifier (outside the .navbar-nav list): graphite, orange on hover like the other icons
+.nav-search {
+  color: $graphite;
+  &:hover,
+  &:focus-visible {
+    color: $orange;
+  }
+}

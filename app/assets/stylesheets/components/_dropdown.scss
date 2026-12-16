@@ -1,12 +1,69 @@
-// Rounded highlight when hovering an item of a dropdown menu
-.dropdown-item {
-  border-radius: .5rem;
+// All the pop-up menus ("⋯", profile…): same width, site colours
+.dropdown-menu {
+  width: 15rem;                       // always the same size (long playlist names are cut with "…")
+  max-width: calc(100vw - 1rem);
+  padding: .375rem;
+  border: 1px solid $peach;
+  box-shadow: 0 .5rem 1.5rem rgba($graphite, .12);
 }
 
-// Same width for every icon in a menu, so the texts line up
+// Items: rounded peach highlight, text cut if too long
+.dropdown-item {
+  border-radius: .5rem;
+  padding: .45rem .625rem;
+  font-size: .95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus {
+    background-color: $peach;
+    color: $graphite;
+  }
+}
+
+// Icons: same width so the texts line up, in orange (red for delete)
 .dropdown-item i,
 .dropdown-item-text i {
   width: 1.25em;
   text-align: center;
-  margin-right: .25rem;
+  margin-right: .375rem;
+  color: $orange;
+}
+// Delete / Log out: a soft brick red, not the bright one
+$soft-red: #B5524A;
+.dropdown-item.text-danger {
+  color: $soft-red !important;
+
+  i { color: $soft-red; }
+
+  &:hover,
+  &:focus {
+    background-color: #F6E1DE;
+  }
+}
+
+// Small orange titles in a menu ("ADD TO…")
+.dropdown-header {
+  color: $orange;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  padding: .375rem .625rem .25rem;
+}
+
+.dropdown-divider {
+  border-color: $peach;
+  margin: .375rem 0;
+  opacity: 1;
+}
+
+// List of playlists in the "⋯" menu: scrolls if there are many
+.dropdown-scroll {
+  max-height: 12rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: $peach transparent;
 }

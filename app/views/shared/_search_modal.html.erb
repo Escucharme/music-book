@@ -1,22 +1,17 @@
-<%# Search pop-up in the middle of the screen. mode: "post" or "be_music" %>
+<%# Search pop-up in the middle of the screen. mode: "all" (navbar), "post", "be_music" or "artist" %>
 <% if mode == "be_music" %>
-  <% title = "Post my BeMusic" %>
-  <% placeholder = "search for songs" %>
+  <% placeholder = "Search a song" %>
 <% elsif mode == "artist" %>
-  <% title = "Search an artist" %>
-  <% placeholder = "search for an artist" %>
+  <% placeholder = "Search an artist" %>
+<% elsif mode == "all" %>
+  <% placeholder = "Search friends, artists or songs" %>
 <% else %>
-  <% title = "Choose a song" %>
-  <% placeholder = "search for songs" %>
+  <% placeholder = "Search a song" %>
 <% end %>
 <div class="modal fade" id="<%= mode %>-search-modal" tabindex="-1" aria-hidden="true" data-controller="search-modal">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-body">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <span class="fw-bold"><%= title %></span>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
         <%= render "shared/search", input_id: "#{mode}-search", frame_id: "#{mode}_search_results", placeholder: placeholder, mode: mode %>
       </div>
     </div>
