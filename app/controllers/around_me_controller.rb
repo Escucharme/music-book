@@ -40,7 +40,7 @@ class AroundMeController < ApplicationController
       area: area_counts(listenings),
       area_circles: area_circles(listenings),
       friends: friends_who_listened(listenings),
-      spotify_url: spotify_search_url(song),
+      listen_links: song.listen_links,
       lastfm_url: song.lastfm_link,
       spots: spots_for(listenings),
       wide_spots: wide_spots_for(listenings),
@@ -145,11 +145,6 @@ class AroundMeController < ApplicationController
         .map { |id, username| { id: id, username: username } }
   end
 
-  def spotify_search_url(song)
-    query = ERB::Util.url_encode("#{song.title} #{song.artist_name}")
-    "https://open.spotify.com/search/#{query}"
-  end
-
   # Exact spots: places where at least 2 different people played the song close to each other (privacy).
   # We look from the people, not with a fixed grid: people less than radius_km apart form a group.
   # The spot is the middle of the group, never where one person is.
@@ -186,12 +181,19 @@ class AroundMeController < ApplicationController
   # Circles on the visible map, same privacy rules as near me: groups of at least 2 people
   # less than 1 km apart, or (if there is none) approximate places when at least 2 people are on the map.
   # One person alone on the map is never shown
+
   def area_circles(listenings)
     return [] unless bounds
 
     visible = listenings.within_bounds(bounds)
-    groups = spots_for(visible)
+    groups = spots_for(listenings).select { |spot| in_bounds?(spot) }
     groups.any? ? groups : approx_spots_for(visible)
+  end
+
+  # Is the middle of a circle on the visible map?
+  def in_bounds?(spot)
+    spot[:lat].between?(bounds[:south], bounds[:north]) &&
+      spot[:lng].between?(bounds[:west], bounds[:east])
   end
 
   # Plays and listeners on the visible map (sent by the map as north/south/east/west)
