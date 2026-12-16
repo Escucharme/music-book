@@ -17,8 +17,13 @@
       <% end %>
     <% end %>
 
-    <%= turbo_frame_tag "#{params[:frame_id]}_lastfm", src: search_lastfm_path(query: params[:query], mode: local_assigns[:mode], frame_id: params[:frame_id]) do %>
-      <span class="list-group-item text-muted small">Searching Last.fm…</span>
+    <%# Last.fm (artists + more songs): not needed when searching friends only %>
+    <% unless params[:type] == "friends" %>
+      <%= turbo_frame_tag "#{params[:frame_id]}_lastfm",
+            src: search_lastfm_path(query: params[:query], mode: local_assigns[:mode],
+                                    frame_id: params[:frame_id], type: params[:type]) do %>
+        <span class="list-group-item text-muted small">Searching Last.fm…</span>
+      <% end %>
     <% end %>
   </div>
 <% end %>

@@ -1,5 +1,30 @@
-<%= form_with url: search_path, method: :get, class: "d-flex", data: { turbo_frame: frame_id, controller: "search" } do %>
-  <%= search_field_tag :query, params[:query], id: input_id, class: "form-control rounded-pill px-3", placeholder: placeholder, autocomplete: "off", data: { action: "input->search#submit" } %>
+<% all = local_assigns[:mode] == "all" %>
+<%= form_with url: search_path, method: :get, class: all ? "" : "d-flex", data: { turbo_frame: frame_id, controller: "search" } do %>
+  <% if all %>
+    <%# Navbar search: one pill with the field and the filters inside.
+        While typing, only the chosen filter stays (click it to see all the filters again) %>
+    <div class="search-bar d-flex align-items-center gap-1 rounded-pill border border-primary-subtle bg-white ps-3 pe-1 py-1"
+         data-controller="search-filters">
+      <span class="text-primary"><%= icon("magnifying-glass") %></span>
+      <%= search_field_tag :query, params[:query], id: input_id, placeholder: placeholder, autocomplete: "off",
+            class: "form-control border-0 shadow-none bg-transparent px-2 flex-grow-1", style: "min-width: 0;",
+            data: { action: "input->search#submit input->search-filters#toggle", search_filters_target: "input" } %>
+      <div class="search-filters d-flex gap-1 flex-shrink-0" role="group" aria-label="Search filters">
+        <% [["all", "All"], ["friends", "Friends"], ["artists", "Artists"], ["songs", "Songs"]].each do |value, label| %>
+          <%= radio_button_tag :type, value, (params[:type].presence || "all") == value,
+                id: "search-type-#{value}", class: "btn-check",
+                data: { action: "change->search#submit change->search-filters#close" } %>
+          <label class="btn btn-sm btn-outline-primary border-0 rounded-pill py-0 px-2"
+                 style="--bs-btn-bg: var(--bs-primary-bg-subtle);" for="search-type-<%= value %>"
+                 data-action="click->search-filters#open">
+            <%= label %><span class="filter-caret ms-1"><%= icon("chevron-down") %></span>
+          </label>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <%= search_field_tag :query, params[:query], id: input_id, class: "form-control rounded-pill px-3 border-primary-subtle", placeholder: placeholder, autocomplete: "off", data: { action: "input->search#submit" } %>
+  <% end %>
   <%= hidden_field_tag :mode, local_assigns[:mode], id: nil %>
   <%= hidden_field_tag :frame_id, frame_id, id: nil %>
 <% end %>

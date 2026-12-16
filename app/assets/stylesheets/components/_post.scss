@@ -30,3 +30,18 @@ button.badge:focus:not(:focus-visible) {
   outline: none;
   box-shadow: none;
 }
+
+// Navbar search (search pop-up): while typing, only the chosen filter stays in the bar
+.search-bar .filter-caret {
+  display: none;
+}
+
+.search-bar.is-typing:not(.show-filters) {
+  .btn-check:not(:checked) + label {
+    display: none;
+  }
+
+  .filter-caret {
+    display: inline;
+  }
+}
