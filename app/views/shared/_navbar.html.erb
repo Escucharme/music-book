@@ -39,17 +39,25 @@
           <%= render "shared/request_badge", user: current_user %>
         </a>
         <div class="dropdown-menu dropdown-menu-end">
-          <%= link_to "#{current_user.username}", user_path(current_user), class: "dropdown-item" %>
-          <%= link_to "Edit profile", edit_user_path(current_user), class: "dropdown-item" %>
-          <div class="dropdown-divider"></div>
-          <span class="dropdown-item-text text-muted small">
-            Signed in as <strong><%= current_user.username %></strong>
-          </span>
-          <div class="dropdown-divider"></div>
-          <% if current_user.pending_requests_count > 0 %>
-            <%= link_to "friend requests (#{current_user.pending_requests_count})", user_path(current_user), class: "dropdown-item fw-bold" %>
+          <%# Who is signed in: avatar + username, a click opens the profile %>
+          <%= link_to user_path(current_user), class: "dropdown-item d-flex align-items-center gap-2 py-2" do %>
+            <%= render "shared/avatar", user: current_user, size: 36 %>
+            <span class="lh-sm overflow-hidden">
+              <span class="d-block fw-bold text-truncate">@<%= current_user.username %></span>
+              <small class="text-muted">View profile</small>
+            </span>
           <% end %>
-          <%= link_to "Log out", destroy_user_session_path, data: { turbo_method: :delete }, class: "dropdown-item" %>
+          <div class="dropdown-divider"></div>
+          <%= link_to icon("user-pen", "Edit profile"), edit_user_path(current_user), class: "dropdown-item" %>
+          <% if current_user.pending_requests_count > 0 %>
+            <%= link_to user_path(current_user), class: "dropdown-item d-flex align-items-center" do %>
+              <%= icon("user-plus", "Friend requests") %>
+              <span class="badge rounded-pill bg-primary ms-auto"><%= current_user.pending_requests_count %></span>
+            <% end %>
+          <% end %>
+          <div class="dropdown-divider"></div>
+          <%= link_to icon("right-from-bracket", "Log out"), destroy_user_session_path,
+                data: { turbo_method: :delete }, class: "dropdown-item text-danger" %>
         </div>
       </div>
     <% else %>

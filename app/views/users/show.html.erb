@@ -47,8 +47,9 @@
       <% end %>
     </div>
     <% if @user == current_user %>
-      <button type="button" class="btn btn-sm rounded-pill ms-auto text-nowrap bg-primary-subtle text-primary fw-bold border-0" data-bs-toggle="modal" data-bs-target="#qrModal">
-        <%= icon("qrcode", "my QR code") %>
+      <button type="button" class="badge rounded-pill bg-primary text-white border-0 fw-normal fs-6 px-3 py-2 ms-auto text-nowrap"
+              title="My QR code" aria-label="My QR code" data-bs-toggle="modal" data-bs-target="#qrModal">
+        <%= icon("qrcode", "QR") %>
       </button>
     <% end %>
   </div>
