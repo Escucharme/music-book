@@ -53,7 +53,7 @@ class SearchesController < ApplicationController
     end
   end
 
-  # Filter chosen in the navbar search: "all" (default), "friends", "artists" or "songs"
+  # Filter chosen in the search pop-up: "all" (default), "friends", "artists" or "songs"
   def wants?(type)
     filter = params[:type].presence || "all"
     filter == "all" || filter == type
