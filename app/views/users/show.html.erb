@@ -5,11 +5,38 @@
 
     <%# Left: name + one line "city · bio" %>
     <div class="overflow-hidden">
-      <% if @user == current_user %>
-        <h1 class="h3 mb-0">Hello <%= @user.first_name.presence || @user.username %></h1>
-      <% else %>
-        <h1 class="h3 mb-0"><%= @user.first_name.presence || @user.username %>'s profile</h1>
-      <% end %>
+      <%# Name, with the friend status right next to it %>
+      <div class="d-flex align-items-center gap-2">
+        <% if @user == current_user %>
+          <h1 class="h3 mb-0 text-truncate">Hello <%= @user.first_name.presence || @user.username %></h1>
+        <% else %>
+          <h1 class="h3 mb-0 text-truncate"><%= @user.first_name.presence || @user.username %>'s profile</h1>
+        <% end %>
+        <% if current_user.friends.include?(@user) %>
+          <%# "Friend" badge: a click opens a small menu to remove the friend %>
+          <div class="dropdown">
+            <button type="button" class="badge rounded-pill bg-primary text-white border-0 fw-normal shadow-none px-2 py-1 position-relative"
+                    style="outline: none; top: 2px;" title="Friend" aria-label="Friend options" data-bs-toggle="dropdown" aria-expanded="false"
+                    data-bs-popper-config='{"strategy":"fixed"}'>
+              <%= icon("user-check") %>
+            </button>
+            <div class="dropdown-menu">
+              <%= button_to friendship_path(current_user.friendship_with(@user)), method: :delete,
+                    class: "dropdown-item text-danger",
+                    form: { data: { turbo_confirm: "Remove @#{@user.username} from your friends?" } } do %>
+                <%= icon("user-xmark", "Remove friend") %>
+              <% end %>
+            </div>
+          </div>
+        <% elsif current_user.sent_friendships.find_by(receiver: @user, status: "pending") %>
+          <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis fw-normal"><%= icon("clock", "Request sent") %></span>
+        <% elsif @user != current_user %>
+          <%= link_to icon("user-plus"), user_friendships_path(@user),
+                title: "Add friend", aria: { label: "Add friend" },
+                data: { turbo_method: :post, controller: "tooltip" },
+                class: "badge rounded-pill bg-primary text-white text-decoration-none fw-normal px-2 py-1 position-relative", style: "top: 2px;" %>
+        <% end %>
+      </div>
       <% if @can_see_details %>
         <% details = [(safe_join([tag.span(icon("location-dot"), class: "text-primary"), " ", @user.city]) if @user.city.present?), @user.bio.presence].compact %>
         <% if details.any? %>
@@ -18,7 +45,7 @@
       <% end %>
     </div>
 
-    <%# Right: counters (hidden on a private profile) + friend status %>
+    <%# Right: counters (hidden on a private profile) %>
     <div class="ms-auto text-end small flex-shrink-0">
       <% if @can_see_details %>
         <%# Counters: 3 peach pills, icon + number in orange %>
@@ -32,18 +59,6 @@
             </span>
           <% end %>
         </div>
-      <% end %>
-      <% if current_user.friends.include?(@user) %>
-        <div class="d-flex align-items-center justify-content-end gap-2 mt-2">
-          <span class="badge rounded-pill bg-success-subtle text-success-emphasis"><%= icon("user-check", "Friend") %></span>
-          <%= link_to icon("user-xmark"), friendship_path(current_user.friendship_with(@user)),
-                class: "text-muted small", title: "Remove friend", data: { controller: "tooltip", turbo_method: :delete, turbo_confirm: "Remove @#{@user.username} from your friends?" } %>
-        </div>
-      <% elsif current_user.sent_friendships.find_by(receiver: @user, status: "pending") %>
-        <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis"><%= icon("clock", "Request sent") %></span>
-      <% elsif @user != current_user %>
-        <%= link_to icon("user-plus", "add friend"), user_friendships_path(@user),
-              data: { turbo_method: :post }, class: "btn btn-primary btn-sm rounded-pill mt-1" %>
       <% end %>
     </div>
     <% if @user == current_user %>
