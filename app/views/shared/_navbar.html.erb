@@ -27,9 +27,11 @@
           <% end %>
         </li>
       </ul>
-      <div class="position-relative me-3">
-        <%= render "shared/search", input_id: "navbar-search", frame_id: "search_results", placeholder: "Search friends or songs" %>
-      </div>
+      <%# Search: opens the search pop-up %>
+      <button type="button" class="nav-link px-3 me-2" title="Search" aria-label="Search"
+              data-bs-toggle="modal" data-bs-target="#all-search-modal">
+        <%= icon("magnifying-glass", size: "xl") %>
+      </button>
       <%= turbo_stream_from current_user, "friend_requests" %>
       <div class="dropdown mt-1 me-2">
         <a href="#" class="position-relative d-inline-block text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false">

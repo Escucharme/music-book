@@ -1,10 +1,13 @@
-<%# Search pop-up in the middle of the screen. mode: "post" or "be_music" %>
+<%# Search pop-up in the middle of the screen. mode: "all" (navbar), "post", "be_music" or "artist" %>
 <% if mode == "be_music" %>
   <% title = "Post my BeMusic" %>
   <% placeholder = "search for songs" %>
 <% elsif mode == "artist" %>
   <% title = "Search an artist" %>
   <% placeholder = "search for an artist" %>
+<% elsif mode == "all" %>
+  <% title = "Search" %>
+  <% placeholder = "Search friends, artists or songs" %>
 <% else %>
   <% title = "Choose a song" %>
   <% placeholder = "search for songs" %>
