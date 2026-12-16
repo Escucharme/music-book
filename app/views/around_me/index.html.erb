@@ -66,7 +66,10 @@
           <%# Panel 1 : top 10 %>
           <div class="d-flex flex-column h-100" data-map-target="listPanel">
             <div class="d-flex align-items-center gap-2 mb-2">
-              <h5 class="card-title mb-0 text-truncate" data-map-target="title">Top 10 in this area</h5>
+              <h5 class="card-title mb-0 text-truncate" data-map-target="title">Top 10</h5>
+              <%= select_tag :limit, options_for_select([["Top 10", 10], ["Top 20", 20], ["Top 50", 50]]),
+                    class: "form-select form-select-sm rounded-pill border-primary-subtle w-auto flex-shrink-0",
+                    data: { map_target: "limit", action: "change->map#reloadArea" } %>
               <%# Remove the artist filter %>
               <button type="button" class="btn btn-sm btn-light rounded-pill py-0 ms-auto flex-shrink-0 d-none"
                       data-map-target="clearArtist" data-action="map#clearArtist"><%= icon("xmark", "All artists") %></button>
