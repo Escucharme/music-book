@@ -28,8 +28,8 @@
         </li>
       </ul>
       <%# Search: opens the search pop-up %>
-      <button type="button" class="nav-link px-3 me-2" title="Search" aria-label="Search"
-              data-bs-toggle="modal" data-bs-target="#all-search-modal">
+      <button type="button" class="nav-link nav-search px-3 me-2" title="Search" aria-label="Search"
+              data-controller="tooltip" data-bs-toggle="modal" data-bs-target="#all-search-modal">
         <%= icon("magnifying-glass", size: "xl") %>
       </button>
       <%= turbo_stream_from current_user, "friend_requests" %>
