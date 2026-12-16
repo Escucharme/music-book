@@ -136,10 +136,12 @@ class AroundMeController < ApplicationController
               end
   end
 
+  # My friends who played the song: id (for the link to their profile) + username
   def friends_who_listened(listenings)
     friend_ids = current_user.friends.ids
     User.where(id: listenings.where(user_id: friend_ids).select("listenings.user_id"))
-        .pluck(:username)
+        .pluck(:id, :username)
+        .map { |id, username| { id: id, username: username } }
   end
 
   def spotify_search_url(song)
