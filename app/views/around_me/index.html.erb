@@ -8,10 +8,10 @@
       <div class="text-muted small text-truncate">Discover what people are listening to near you.</div>
     </div>
     <%# People who listened to music near me this week %>
-    <% label = "#{pluralize(@listeners_nearby, 'listener')} near you this week" %>
+    <% label = "#{pluralize(@listeners_nearby, 'person', plural: 'people')} listened to music near you this week" %>
     <span class="badge rounded-pill bg-primary-subtle text-primary fw-normal fs-6 px-3 py-2 ms-auto flex-shrink-0"
           title="<%= label %>" aria-label="<%= label %>">
-      <%= icon("headphones") %> <strong><%= @listeners_nearby %></strong>
+      <%= icon("headphones") %> <strong id="listeners-nearby"><%= @listeners_nearby %></strong>
     </span>
   </div>
 <% end %>
@@ -22,10 +22,11 @@
   data-map-url-value="<%= around_me_path(format: :json) %>"
   data-map-latitude-value="<%= current_user.latitude || 50.8503 %>"
   data-map-longitude-value="<%= current_user.longitude || 4.3517 %>"
+  data-map-sharing-value="<%= current_user.location_sharing %>"
   data-map-song-id-value="<%= @song_id %>">
   <div class="row g-3">
     <div class="col-lg-6">
-      <div class="box p-0 position-relative overflow-hidden" style="height: 450px;">
+      <div class="box p-0 position-relative overflow-hidden" style="height: 540px;">
         <div class="w-100 h-100" data-map-target="container"></div>
         <%# Center the map on my position again %>
         <button type="button" title="Center on me" aria-label="Center on me"
@@ -60,7 +61,7 @@
       </div>
     </div>
     <div class="col-lg-6">
-      <div class="box" style="height: 450px;">
+      <div class="box" style="height: 540px;">
         <div class="d-flex flex-column overflow-y-auto overflow-x-hidden h-100">
           <%# Panel 1 : top 10 %>
           <div class="d-flex flex-column h-100" data-map-target="listPanel">
@@ -112,7 +113,8 @@
                 </div>
               </div>
             </div>
-            <%# Stats around me: plays and listeners, with the period under them %>
+            <%# Stats worldwide (in the period) %>
+            <p class="text-muted small text-center mb-1"><strong>Worldwide</strong> · <span data-field="period"></span></p>
             <div class="row g-2 text-center">
               <div class="col">
                 <div class="bg-light rounded-3 py-2">
@@ -127,7 +129,22 @@
                 </div>
               </div>
             </div>
-            <p class="text-muted small text-center mt-1 mb-3" data-field="period"></p>
+            <%# Stats on the visible map: they change when the map moves (filled by the map controller) %>
+            <p class="text-muted small text-center mt-3 mb-1"><strong>In this area</strong></p>
+            <div class="row g-2 text-center mb-3">
+              <div class="col">
+                <div class="bg-light rounded-3 py-2">
+                  <div class="fs-5 fw-bold lh-1" data-field="area-plays"></div>
+                  <small class="text-muted">plays</small>
+                </div>
+              </div>
+              <div class="col">
+                <div class="bg-light rounded-3 py-2">
+                  <div class="fs-5 fw-bold lh-1" data-field="area-listeners"></div>
+                  <small class="text-muted">listeners</small>
+                </div>
+              </div>
+            </div>
             <%# Hint when the song can't be seen on the map near me (filled by the map controller) %>
             <div class="text-center small mb-3 d-none" data-field="nearby-hint">
               <p class="text-muted mb-1" data-field="nearby-text"></p>
