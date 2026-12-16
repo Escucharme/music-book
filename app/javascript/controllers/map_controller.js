@@ -59,6 +59,7 @@ export default class extends Controller {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         this.lastPosition = [position.coords.longitude, position.coords.latitude]
+        this.showMe()
         this.map.flyTo({ center: this.lastPosition, zoom: 13 })
         // "near me" changed: reload the open song (its hint) or the top 10 (and the header count)
         if (this.selectedId) this.openSong(this.selectedId)
@@ -67,11 +68,25 @@ export default class extends Controller {
       { maximumAge: 10 * 60 * 1000, timeout: 5000 } // a position from the last 10 minutes is good enough
     )
   }
-
   // Where I am, as [lng, lat]: my live position if I share it and the browser gave it, otherwise my profile
   myPosition() {
     if (this.sharingValue && this.lastPosition) return this.lastPosition
     return [this.longitudeValue, this.latitudeValue]
+  }
+
+  // My position as a blue dot (only when I share my live location). Only I see it, nothing is saved
+  showMe() {
+    if (!this.sharingValue || !this.lastPosition) return
+    if (this.meMarker) return this.meMarker.setLngLat(this.lastPosition) // already there: just move it
+
+    const element = document.createElement("div")
+    element.className = "rounded-circle border border-3 border-white shadow"
+    element.style.width = "18px"
+    element.style.height = "18px"
+    element.style.backgroundColor = "#1a73e8"
+    element.title = "You are here"
+
+    this.meMarker = new mapboxgl.Marker(element).setLngLat(this.lastPosition).addTo(this.map)
   }
 
   // My live position for Rails (only if I share it): Rails then uses it instead of my profile
@@ -250,8 +265,8 @@ export default class extends Controller {
     const nearMe = song.nearby_spots.length > 0 ? song.nearby_spots : this.songAreas
     if (nearMe.length > 0) this.fitToSpots(nearMe)
 
-    history.replaceState(null, "", `/around_me?song_id=${id}`)
-  }
+    history.replaceState(history.state, "", `/around_me?song_id=${id}`) // keep Turbo's state: the back button still works
+    }
 
   // Sent with a song request: the period, the visible map (for "In this area") and my live position
   songParams() {
@@ -350,11 +365,12 @@ export default class extends Controller {
     if (song.friends.length === 0) {
       friends.innerHTML = '<small class="text-muted">None of your friends played it yet.</small>'
     } else {
-      song.friends.forEach((username) => {
-        const badge = document.createElement("span")
-        badge.className = "badge rounded-pill bg-primary-subtle text-primary-emphasis"
-        badge.textContent = `@${username}`
-        friends.appendChild(badge)
+      song.friends.forEach((friend) => {
+        const link = document.createElement("a")
+        link.href = `/users/${friend.id}`
+        link.className = "badge rounded-pill bg-primary-subtle text-primary-emphasis text-decoration-none"
+        link.textContent = `@${friend.username}`
+        friends.appendChild(link)
       })
     }
 
@@ -403,7 +419,7 @@ export default class extends Controller {
     this.selectedId = null
     this.detailTarget.classList.add("d-none")
     this.listPanelTarget.classList.remove("d-none")
-    history.replaceState(null, "", "/around_me") // 6b
+    history.replaceState(history.state, "", "/around_me") // keep Turbo's state: the back button still works
     this.loadSongs()
   }
 
