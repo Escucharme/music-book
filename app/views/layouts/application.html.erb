@@ -29,6 +29,7 @@
     <% if user_signed_in? %>
       <%= render "shared/navbar" %>
       <%= render "shared/search_modal", mode: "post" %>
+      <%= render "shared/search_modal", mode: "all" %>
       <%= render "shared/search_modal", mode: "be_music" %>
       <%= render "shared/search_modal", mode: "artist" %>
     <% end %>

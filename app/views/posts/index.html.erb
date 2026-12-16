@@ -37,10 +37,7 @@
         <div class="modal-dialog modal-dialog-centered modal-sm">
           <div class="modal-content text-center">
             <div class="modal-body">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="small text-muted">@<%= be_music.user.username %>'s BeMusic</span>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" data-bemusic-target="close"></button>
-              </div>
+              <p class="small text-muted text-start mb-2">@<%= be_music.user.username %>'s BeMusic</p>
                 <%= link_to around_me_path(song_id: song.id), class: "d-block text-reset text-decoration-none" do %>
                 <% if song.cover_url.present? %>
                   <%= image_tag song.cover_url, alt: song.title, class: "img-fluid rounded mb-3" %>

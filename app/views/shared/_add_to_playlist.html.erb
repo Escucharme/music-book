@@ -31,13 +31,15 @@
     <% end %>
     <% if local_assigns.fetch(:playlists, true) %>
       <h6 class="dropdown-header">Add to…</h6>
-      <% current_user.playlists.each do |playlist| %>
-        <button type="submit" class="dropdown-item text-truncate"
-                formaction="<%= playlist_playlist_songs_path(playlist) %>">
-          <%= icon("list", playlist.name) %>
-        </button>
-      <% end %>
-      <button type="submit" class="dropdown-item text-primary"
+      <div class="dropdown-scroll">
+        <% current_user.playlists.each do |playlist| %>
+          <button type="submit" class="dropdown-item" title="<%= playlist.name %>"
+                  formaction="<%= playlist_playlist_songs_path(playlist) %>">
+            <%= icon("list", playlist.name) %>
+          </button>
+        <% end %>
+      </div>
+      <button type="submit" class="dropdown-item"
               formaction="<%= new_playlist_path %>" formmethod="get">
         <%= icon("plus", "New playlist") %>
       </button>
@@ -51,7 +53,7 @@
     <%# BeMusic: only if I haven't posted one today %>
     <% if local_assigns[:be_music] && !BeMusic.today.exists?(user: current_user) %>
       <div class="dropdown-divider"></div>
-      <button type="submit" class="dropdown-item text-warning" formaction="<%= be_musics_path %>">
+      <button type="submit" class="dropdown-item" formaction="<%= be_musics_path %>">
         <%= icon("star", "Set as BeMusic") %>
       </button>
     <% end %>

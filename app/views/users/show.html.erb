@@ -26,7 +26,8 @@
           <% [[@posts.size, "paper-plane", "post"], [@friends.size, "user-group", "friend"],
               [@playlists.size, "list", "playlist"]].each do |count, logo, word| %>
             <span class="badge rounded-pill bg-primary-subtle text-primary fw-normal fs-6 px-3 py-2"
-                  title="<%= pluralize(count, word) %>" aria-label="<%= pluralize(count, word) %>">
+                  title="<%= pluralize(count, word) %>" aria-label="<%= pluralize(count, word) %>"
+                  data-controller="tooltip">
               <%= icon(logo) %> <strong><%= count %></strong>
             </span>
           <% end %>
@@ -36,8 +37,7 @@
         <div class="d-flex align-items-center justify-content-end gap-2 mt-2">
           <span class="badge rounded-pill bg-success-subtle text-success-emphasis"><%= icon("user-check", "Friend") %></span>
           <%= link_to icon("user-xmark"), friendship_path(current_user.friendship_with(@user)),
-                data: { turbo_method: :delete, turbo_confirm: "Remove @#{@user.username} from your friends?" },
-                class: "text-muted small", title: "remove friend" %>
+                class: "text-muted small", title: "Remove friend", data: { controller: "tooltip", turbo_method: :delete, turbo_confirm: "Remove @#{@user.username} from your friends?" } %>
         </div>
       <% elsif current_user.sent_friendships.find_by(receiver: @user, status: "pending") %>
         <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis"><%= icon("clock", "Request sent") %></span>
@@ -47,8 +47,9 @@
       <% end %>
     </div>
     <% if @user == current_user %>
-      <button type="button" class="btn btn-sm rounded-pill ms-auto text-nowrap bg-primary-subtle text-primary fw-bold border-0" data-bs-toggle="modal" data-bs-target="#qrModal">
-        <%= icon("qrcode", "my QR code") %>
+      <button type="button" class="badge rounded-pill bg-primary text-white border-0 fw-normal fs-6 px-3 py-2 ms-auto text-nowrap"
+              title="My QR code" aria-label="My QR code" data-controller="tooltip" data-bs-toggle="modal" data-bs-target="#qrModal">
+        <%= icon("qrcode", "QR") %>
       </button>
     <% end %>
   </div>
@@ -105,32 +106,51 @@
     <p class="text-muted mb-0"><%= icon("lock", "This profile is private. Only friends can see their friends, posts and playlists.") %></p>
   </div>
 <% end %>
+<%# Arrived by scanning a QR code: propose to add this person as a friend %>
 <% if params[:from] == "qr" && !@can_see_details %>
   <div class="modal fade" id="connectModal" tabindex="-1" data-controller="connect-modal">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
       <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Connect to <%= @user.username %>?</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <%= link_to icon("user-plus", "add friend"), user_friendships_path(@user),
-              data: { turbo_method: :post }, class: "btn btn-primary btn-sm rounded-pill mt-1" %>
+        <div class="modal-body text-center p-4">
+          <div class="d-flex justify-content-center mb-3">
+            <%= render "shared/avatar", user: @user, size: 72 %>
+          </div>
+          <h5 class="mb-1">Connect with @<%= @user.username %>?</h5>
+          <p class="text-muted small mb-4">Become friends to see their posts and playlists.</p>
+          <div class="d-flex justify-content-center gap-2">
+            <button type="button" class="badge rounded-pill bg-primary-subtle text-primary border-0 fw-normal fs-6 px-3 py-2"
+                    data-bs-dismiss="modal">Not now</button>
+            <%= link_to icon("user-plus", "Add friend"), user_friendships_path(@user),
+                  data: { turbo_method: :post },
+                  class: "badge rounded-pill bg-primary text-white text-decoration-none fw-normal fs-6 px-3 py-2" %>
+          </div>
         </div>
       </div>
     </div>
   </div>
 <% end %>
+
+<%# My QR code: a friend scans it to open my profile and add me %>
 <% if @user == current_user %>
   <div class="modal fade" id="qrModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
       <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Scan to connect</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body d-flex justify-content-center">
-          <%= RQRCode::QRCode.new(user_url(@user, from: "qr")).as_svg(module_size: 8).html_safe %>
+        <div class="modal-body text-center p-4">
+          <h5 class="mb-1"><%= icon("qrcode", "Scan to add me") %></h5>
+          <p class="text-muted small mb-3">Show this code to a friend: they scan it and add you.</p>
+          <div class="bg-white border border-primary-subtle rounded-4 p-3 mx-auto" style="width: 220px;">
+            <%= RQRCode::QRCode.new(user_url(@user, from: "qr"))
+                  .as_svg(module_size: 8, color: "2E2A28", viewbox: true, svg_attributes: { class: "w-100 h-auto d-block" })
+                  .html_safe %>
+          </div>
+          <p class="fw-bold mt-3 mb-3">@<%= current_user.username %></p>
+          <%# Copy the link of the QR code, to send it by message %>
+          <div data-controller="clipboard" data-clipboard-text-value="<%= user_url(@user, from: "qr") %>">
+            <button type="button" class="badge rounded-pill bg-primary text-white border-0 fw-normal fs-6 px-3 py-2"
+                    data-action="clipboard#copy" data-clipboard-target="button">
+              <%= icon("link", "Copy link") %>
+            </button>
+          </div>
         </div>
       </div>
     </div>

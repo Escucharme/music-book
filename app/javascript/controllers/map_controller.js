@@ -118,7 +118,7 @@ export default class extends Controller {
     badge.textContent = count
     const text = `${count} ${count === 1 ? "person" : "people"} listened to music near you this week`
     badge.parentElement.title = text
-    badge.parentElement.setAttribute("aria-label", text)
+    badge.parentElement.setAttribute("data-bs-original-title", text) // Bootstrap tooltip reads it from here
   }
 
   showMarkers() {

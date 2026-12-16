@@ -218,7 +218,7 @@ class AroundMeController < ApplicationController
   def distance_km(point, other)
     d_lat = (other[1] - point[1]) * 111
     d_lng = (other[2] - point[2]) * 111 * Math.cos(point[1] * Math::PI / 180)
-    Math.sqrt(d_lat**2 + d_lng**2)
+    Math.sqrt((d_lat**2) + (d_lng**2))
   end
 
   # Average latitude (index 1) or longitude (index 2) of a group of points

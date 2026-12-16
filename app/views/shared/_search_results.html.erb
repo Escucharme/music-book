@@ -1,24 +1,34 @@
+<%# Search results in the pop-up: Friends here, then Artists and Songs (loaded from #lastfm) %>
 <% if params[:query].present? %>
-  <div class="list-group position-absolute w-100 shadow">
-    <% if @search_users.any? %>
-      <div class="list-group-item bg-light text-muted small fw-bold">Friends</div>
-      <% @search_users.each do |user| %>
-        <%= link_to user.username, user_path(user), class: "list-group-item list-group-item-action", data: { turbo_frame: "_top" } %>
-      <% end %>
+  <div class="overflow-auto soft-scrollbar mt-3" style="max-height: 60vh;">
+    <% if @search_users.present? %>
+      <% friend_ids = current_user.friends.ids %>
+      <div class="search-section-title"><%= icon("user-group", "Friends") %></div>
+      <div class="search-section">
+        <% @search_users.each do |user| %>
+          <%= link_to user_path(user), class: "search-row", data: { turbo_frame: "_top" } do %>
+            <%= render "shared/avatar", user: user, size: 32 %>
+            <div class="flex-grow-1 overflow-hidden lh-sm">
+              <div class="fw-bold text-truncate">@<%= user.username %></div>
+              <% if user.city.present? %>
+                <small class="text-muted"><%= user.city %></small>
+              <% end %>
+            </div>
+            <% if friend_ids.include?(user.id) %>
+              <span class="badge rounded-pill bg-success-subtle text-success-emphasis">Friend</span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
     <% end %>
 
-    <% if @search_songs.any? %>
-      <div class="list-group-item bg-light text-muted small fw-bold">Songs</div>
-      <% @search_songs.each do |song| %>
-        <div class="list-group-item d-flex justify-content-between align-items-center">
-          <%= render "shared/song_pick_link", mode: local_assigns[:mode], label: "#{song.title} - #{song.artist_name}", song_params: { song_id: song.id } %>
-          <%= render "shared/add_to_playlist", song: song, label: "+", be_music: true %>
-        </div>
+    <%# Artists + songs: not needed when searching friends only %>
+    <% unless params[:type] == "friends" %>
+      <%= turbo_frame_tag "#{params[:frame_id]}_lastfm",
+            src: search_lastfm_path(query: params[:query], mode: local_assigns[:mode],
+                                    frame_id: params[:frame_id], type: params[:type]) do %>
+        <p class="text-muted small ms-1 mb-0"><%= icon("spinner fa-spin", "Searching…") %></p>
       <% end %>
-    <% end %>
-
-    <%= turbo_frame_tag "#{params[:frame_id]}_lastfm", src: search_lastfm_path(query: params[:query], mode: local_assigns[:mode], frame_id: params[:frame_id]) do %>
-      <span class="list-group-item text-muted small">Searching Last.fm…</span>
     <% end %>
   </div>
 <% end %>

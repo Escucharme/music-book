@@ -27,9 +27,11 @@
           <% end %>
         </li>
       </ul>
-      <div class="position-relative me-3">
-        <%= render "shared/search", input_id: "navbar-search", frame_id: "search_results", placeholder: "Search friends or songs" %>
-      </div>
+      <%# Search: opens the search pop-up %>
+      <button type="button" class="nav-link nav-search px-3 me-2" title="Search" aria-label="Search"
+              data-controller="tooltip" data-bs-toggle="modal" data-bs-target="#all-search-modal">
+        <%= icon("magnifying-glass", size: "xl") %>
+      </button>
       <%= turbo_stream_from current_user, "friend_requests" %>
       <div class="dropdown mt-1 me-2">
         <a href="#" class="position-relative d-inline-block text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false">
@@ -37,17 +39,25 @@
           <%= render "shared/request_badge", user: current_user %>
         </a>
         <div class="dropdown-menu dropdown-menu-end">
-          <%= link_to "#{current_user.username}", user_path(current_user), class: "dropdown-item" %>
-          <%= link_to "Edit profile", edit_user_path(current_user), class: "dropdown-item" %>
-          <div class="dropdown-divider"></div>
-          <span class="dropdown-item-text text-muted small">
-            Signed in as <strong><%= current_user.username %></strong>
-          </span>
-          <div class="dropdown-divider"></div>
-          <% if current_user.pending_requests_count > 0 %>
-            <%= link_to "friend requests (#{current_user.pending_requests_count})", user_path(current_user), class: "dropdown-item fw-bold" %>
+          <%# Who is signed in: avatar + username, a click opens the profile %>
+          <%= link_to user_path(current_user), class: "dropdown-item d-flex align-items-center gap-2 py-2" do %>
+            <%= render "shared/avatar", user: current_user, size: 36 %>
+            <span class="lh-sm overflow-hidden">
+              <span class="d-block fw-bold text-truncate">@<%= current_user.username %></span>
+              <small class="text-muted">View profile</small>
+            </span>
           <% end %>
-          <%= link_to "Log out", destroy_user_session_path, data: { turbo_method: :delete }, class: "dropdown-item" %>
+          <div class="dropdown-divider"></div>
+          <%= link_to icon("user-pen", "Edit profile"), edit_user_path(current_user), class: "dropdown-item" %>
+          <% if current_user.pending_requests_count > 0 %>
+            <%= link_to user_path(current_user), class: "dropdown-item d-flex align-items-center" do %>
+              <%= icon("user-plus", "Friend requests") %>
+              <span class="badge rounded-pill bg-primary ms-auto"><%= current_user.pending_requests_count %></span>
+            <% end %>
+          <% end %>
+          <div class="dropdown-divider"></div>
+          <%= link_to icon("right-from-bracket", "Log out"), destroy_user_session_path,
+                data: { turbo_method: :delete }, class: "dropdown-item text-danger" %>
         </div>
       </div>
     <% else %>
