@@ -1,13 +1,109 @@
-<div class="landing min-vh-100 d-flex align-items-center justify-content-center">
-  <div class="landing-content text-center">
-    <h1 class="landing-title">Welcome to MusicBook</h1>
-    <p class="landing-subtitle">
-      Share what you're listening to, discover music around you
-      and see what your friends are playing.
-    </p>
-    <div class="d-flex justify-content-center gap-3 mt-4">
-      <%= link_to icon("user-plus", "Sign up"), new_user_registration_path, class: "btn btn-primary btn-lg rounded-pill px-4" %>
-      <%= link_to icon("right-to-bracket", "Log in"), new_user_session_path, class: "btn btn-outline-primary btn-lg rounded-pill px-4" %>
+<%# ---------- Top bar: logo + log in / sign up ---------- %>
+<div class="landing-top">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-2">
+      <%= image_tag "musicbook-icon.svg", alt: "", width: 36, height: 36 %>
+      <span class="h5 mb-0">MusicBook</span>
     </div>
+    <div class="d-flex align-items-center gap-3">
+      <%= link_to "Log in", new_user_session_path, class: "text-primary text-decoration-none" %>
+      <%= link_to "Sign up", new_user_registration_path, class: "btn btn-primary btn-sm rounded-pill px-3" %>
+    </div>
+  </div>
+</div>
+
+<%# ---------- Hero: slogan + drawn map with the real top 5 of Brussels ---------- %>
+<div class="landing-hero">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <h1 class="mb-1">Music is social.</h1>
+        <p class="fs-5 auth-subtitle">Streaming apps aren't. We fixed that.</p>
+        <p class="mb-4">Share the songs you love, see what your city is playing and discover music through your friends.</p>
+        <div class="d-flex gap-2">
+          <%= link_to icon("play", "Get started"), new_user_registration_path, class: "btn btn-primary btn-lg rounded-pill px-4" %>
+          <%= link_to "Log in", new_user_session_path, class: "btn btn-outline-primary btn-lg rounded-pill px-4" %>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="box mb-0 p-2">
+          <div class="landing-map">
+            <%# Streets and a park, drawn in CSS %>
+            <div class="landing-street" style="top: 25%; left: -5%; width: 110%; height: 10px; transform: rotate(-8deg);"></div>
+            <div class="landing-street" style="top: 65%; left: -5%; width: 110%; height: 10px; transform: rotate(6deg);"></div>
+            <div class="landing-street" style="top: 0; left: 35%; width: 10px; height: 100%;"></div>
+            <div class="landing-street" style="top: 0; left: 72%; width: 10px; height: 100%; transform: rotate(12deg);"></div>
+            <div class="landing-park" style="top: 38%; left: 45%; width: 18%; height: 20%;"></div>
+
+            <%# The 5 markers: real covers if we have them, otherwise an orange circle %>
+            <% [[10, 15], [48, 8], [30, 58], [72, 48], [12, 82]].each_with_index do |(top, left), index| %>
+              <% song = @hero_songs[index] %>
+              <div class="landing-marker" style="top: <%= top %>%; left: <%= left %>%;"
+                   title="<%= "#{song.title} · #{song.artist_name}" if song %>">
+                <% if song&.cover_url.present? %>
+                  <%= image_tag song.cover_url, alt: song.title %>
+                <% end %>
+                <span class="landing-rank"><%= index + 1 %></span>
+              </div>
+            <% end %>
+          </div>
+          <div class="d-flex justify-content-between align-items-center px-2 pt-2 small">
+            <span class="fw-bold"><span class="text-primary"><%= icon("location-dot") %></span> Top 10 · <%= @city || "This week" %></span>
+            <span class="badge rounded-pill bg-primary-subtle text-primary fw-normal">
+              <%= icon("headphones", pluralize(@listeners, "listener")) %>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# ---------- What you can do ---------- %>
+<div class="landing-section">
+  <div class="container">
+    <p class="landing-label">What you can do</p>
+    <h2 class="mb-4">Everything around the music you love</h2>
+    <div class="row g-3">
+      <% [["paper-plane", "Feed", "Post a song, like and comment your friends' posts."],
+          ["star", "BeMusic", "One song a day. Show your friends your mood."],
+          ["map-location-dot", "Around Me", "A live map and top 10 of what your city listens to."],
+          ["list", "Playlists", "Build and share your playlists, with song ideas when you run dry."]].each do |logo, title, text| %>
+        <div class="col-md-6 col-lg-3">
+          <div class="box h-100 mb-0">
+            <span class="landing-icon"><%= icon(logo) %></span>
+            <h3 class="h5"><%= title %></h3>
+            <p class="text-muted mb-0"><%= text %></p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<%# ---------- How it works ---------- %>
+<div class="landing-section bg-white">
+  <div class="container">
+    <p class="landing-label">How it works</p>
+    <div class="row g-4 mt-1">
+      <% [["Sign up", "in 30 seconds."],
+          ["Connect your streaming apps", "to share what you play."],
+          ["Add friends", "by username or QR code."]].each_with_index do |(strong, text), index| %>
+        <div class="col-md-4">
+          <div class="landing-step mb-2"><%= index + 1 %></div>
+          <p class="mb-0"><strong><%= strong %></strong> <%= text %></p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<%# ---------- Final call to action ---------- %>
+<div class="landing-cta">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <h2 class="text-white mb-0">What's your city playing tonight?</h2>
+    <%= link_to icon("play", "Join MusicBook"), new_user_registration_path,
+          class: "btn btn-light btn-lg rounded-pill px-4 text-primary" %>
   </div>
 </div>
