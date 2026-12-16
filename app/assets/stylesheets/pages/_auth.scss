@@ -1,0 +1,89 @@
+// Log in / Sign up: peach page, pitch on the left, "player" card on the right
+.auth-page {
+  min-height: 100vh;
+  background: $peach;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 3rem;
+  padding: 2rem;
+}
+
+.auth-title {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+.auth-subtitle {
+  color: $graphite;
+  opacity: .7;
+  margin-bottom: 1rem;
+}
+
+.auth-features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    color: $orange;
+    margin-top: .75rem;
+  }
+
+  span {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 360px;
+  background: white;
+  border-radius: 1.5rem;
+  padding: 1.75rem;
+}
+
+// The "cover": the MusicBook logo in an orange square
+.auth-cover {
+  width: 64px;
+  height: 64px;
+  border-radius: .75rem;
+  background: $orange;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  img { width: 56px; height: 56px; }
+}
+
+// Fake progress bar of the "song"
+.auth-progress {
+  height: 4px;
+  border-radius: 4px;
+  background: $peach;
+  margin-bottom: .25rem;
+
+  div {
+    width: 35%;
+    height: 100%;
+    border-radius: 4px;
+    background: $orange;
+  }
+}
+
+// Chrome autofill paints the fields blue: keep them white
+.auth-card input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 100px white inset;
+}
