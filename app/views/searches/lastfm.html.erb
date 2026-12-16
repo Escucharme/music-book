@@ -1,23 +1,73 @@
+<%# Artists and songs of the search pop-up (loaded after the friends) %>
 <%= turbo_frame_tag "#{params[:frame_id]}_lastfm" do %>
   <% if @search_artists.any? %>
-    <div class="list-group-item bg-light text-muted small fw-bold">Artists</div>
-    <% @search_artists.each do |artist| %>
-      <%= link_to artist_path(artist), class: "list-group-item list-group-item-action", data: { turbo_frame: "_top" } do %>
-        <i class="fa-solid fa-microphone-lines text-muted me-1"></i> <%= artist %>
-      <% end %>
-    <% end %>
-  <% end %>
-  <% if @search_lastfm.any? %>
-    <div class="list-group-item bg-light text-muted small fw-bold">More songs from Last.fm</div>
-    <% @search_lastfm.each do |track| %>
-      <div class="list-group-item d-flex justify-content-between align-items-center">
-        <% if params[:mode] == "post" || params[:mode] == "be_music" %>
-          <%= render "shared/song_pick_link", mode: params[:mode], label: "#{track[:title]} - #{track[:artist]}", song_params: { title: track[:title], artist: track[:artist] } %>
-        <% else %>
-          <span><%= track[:title] %> - <%= track[:artist] %></span>
+    <div class="search-section-title"><%= icon("microphone-lines", "Artists") %></div>
+    <div class="search-section">
+      <% @search_artists.each do |artist| %>
+        <%= link_to artist_path(artist[:name]), class: "search-row hover-card", data: { turbo_frame: "_top" } do %>
+          <% if artist[:picture_url] %>
+            <%= image_tag artist[:picture_url], alt: "", width: 32, height: 32,
+                  class: "rounded-circle flex-shrink-0", style: "object-fit: cover;" %>
+          <% else %>
+            <span class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                  style="width: 32px; height: 32px;"><%= icon("microphone-lines") %></span>
+          <% end %>
+          <div class="flex-grow-1 overflow-hidden lh-sm">
+            <div class="fw-bold text-truncate"><%= artist[:name] %></div>
+            <small class="text-muted">Artist</small>
+          </div>
+          <span class="hover-menu text-primary"><%= icon("chevron-right") %></span>
         <% end %>
-        <%= render "shared/add_to_playlist", title: track[:title], artist: track[:artist], label: "+", be_music: true %>
-      </div>
-    <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%# Our songs first, then the Last.fm ones we don't have yet: one "Songs" list %>
+  <% songs = @search_songs.map { |song| { song: song, title: song.title, artist: song.artist_name, cover_url: song.cover_url } } +
+             @search_lastfm.map { |track| track.merge(song: nil) } %>
+  <% if songs.any? %>
+    <div class="search-section-title"><%= icon("music", "Songs") %></div>
+    <div class="search-section">
+      <% songs.each do |item| %>
+        <div class="search-row hover-card">
+          <% content = capture do %>
+            <% if item[:cover_url].present? %>
+              <%= image_tag item[:cover_url], alt: "", width: 36, height: 36,
+                    class: "rounded flex-shrink-0", style: "object-fit: cover;" %>
+            <% else %>
+              <span class="rounded bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                    style="width: 36px; height: 36px;"><%= icon("music") %></span>
+            <% end %>
+            <div class="flex-grow-1 overflow-hidden lh-sm">
+              <div class="fw-bold text-truncate"><%= item[:title] %></div>
+              <small class="text-muted text-truncate d-block"><%= item[:artist] %></small>
+            </div>
+          <% end %>
+
+          <%# A click: Around Me (our songs), or pick it for a post / the BeMusic %>
+          <% if item[:song] %>
+            <%= render "shared/song_pick_link", mode: params[:mode], label: content, song_params: { song_id: item[:song].id } %>
+          <% elsif %w[post be_music].include?(params[:mode]) %>
+            <%= render "shared/song_pick_link", mode: params[:mode], label: content,
+                       song_params: { title: item[:title], artist: item[:artist] } %>
+          <% else %>
+            <div class="d-flex align-items-center gap-2 flex-grow-1 overflow-hidden"><%= content %></div>
+          <% end %>
+
+          <div class="hover-menu">
+            <% if item[:song] %>
+              <%= render "shared/add_to_playlist", song: item[:song], be_music: true %>
+            <% else %>
+              <%= render "shared/add_to_playlist", title: item[:title], artist: item[:artist],
+                         cover_url: item[:cover_url], be_music: true %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @search_artists.empty? && songs.empty? %>
+    <p class="text-muted small ms-1 mb-0">No artists or songs found.</p>
   <% end %>
 <% end %>
