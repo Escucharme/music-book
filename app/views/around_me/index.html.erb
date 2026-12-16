@@ -10,7 +10,7 @@
     <%# People who listened to music near me this week %>
     <% label = "#{pluralize(@listeners_nearby, 'person', plural: 'people')} listened to music near you this week" %>
     <span class="badge rounded-pill bg-primary-subtle text-primary fw-normal fs-6 px-3 py-2 ms-auto flex-shrink-0"
-title="<%= label %>" aria-label="<%= label %>" data-controller="tooltip">
+          title="<%= label %>" aria-label="<%= label %>" data-controller="tooltip">
       <%= icon("headphones") %> <strong id="listeners-nearby"><%= @listeners_nearby %></strong>
     </span>
   </div>
@@ -26,7 +26,7 @@ title="<%= label %>" aria-label="<%= label %>" data-controller="tooltip">
   data-map-song-id-value="<%= @song_id %>">
   <div class="row g-3">
     <div class="col-lg-6">
-      <div class="box p-0 position-relative overflow-hidden" style="height: 540px;">
+      <div class="box p-0 position-relative overflow-hidden" style="height: 500px;">
         <div class="w-100 h-100" data-map-target="container"></div>
         <%# Center the map on my position again %>
         <button type="button" title="Center on me" aria-label="Center on me" data-controller="tooltip" data-bs-placement="left"
@@ -61,7 +61,7 @@ title="<%= label %>" aria-label="<%= label %>" data-controller="tooltip">
       </div>
     </div>
     <div class="col-lg-6">
-      <div class="box" style="height: 540px;">
+      <div class="box" style="height: 500px;">
         <div class="d-flex flex-column overflow-y-auto overflow-x-hidden h-100">
           <%# Panel 1 : top 10 %>
           <div class="d-flex flex-column h-100" data-map-target="listPanel">

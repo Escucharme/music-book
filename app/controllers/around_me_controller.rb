@@ -38,6 +38,7 @@ class AroundMeController < ApplicationController
       plays: listenings.count,
       listeners: listenings.distinct.count(:user_id),
       area: area_counts(listenings),
+      area_circles: area_circles(listenings),
       friends: friends_who_listened(listenings),
       spotify_url: spotify_search_url(song),
       lastfm_url: song.lastfm_link,
@@ -180,6 +181,17 @@ class AroundMeController < ApplicationController
           .map do |(lat, lng), group|
             { lat: lat.round(4), lng: lng.round(4), plays: group.size, radius_km: CIRCLE_RADIUS_KM }
           end
+  end
+
+  # Circles on the visible map, same privacy rules as near me: groups of at least 2 people
+  # less than 1 km apart, or (if there is none) approximate places when at least 2 people are on the map.
+  # One person alone on the map is never shown
+  def area_circles(listenings)
+    return [] unless bounds
+
+    visible = listenings.within_bounds(bounds)
+    groups = spots_for(visible)
+    groups.any? ? groups : approx_spots_for(visible)
   end
 
   # Plays and listeners on the visible map (sent by the map as north/south/east/west)
