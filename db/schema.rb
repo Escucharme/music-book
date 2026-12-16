@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_141314) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_152257) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -106,6 +106,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_141314) do
     t.float "longitude"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "district"
+    t.string "city"
+    t.index ["city", "district"], name: "index_listenings_on_city_and_district"
     t.index ["latitude", "longitude"], name: "index_listenings_on_latitude_and_longitude"
     t.index ["played_at"], name: "index_listenings_on_played_at"
     t.index ["song_id"], name: "index_listenings_on_song_id"

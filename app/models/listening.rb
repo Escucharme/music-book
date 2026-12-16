@@ -8,6 +8,7 @@ class Listening < ApplicationRecord
   validates :played_at, presence: true
 
   before_validation :set_played_at
+  after_create_commit :locate_later, if: -> { latitude.present? }
 
   scope :recent, -> { where("played_at >= ?", 7.days.ago) }
   scope :with_location, -> { where.not(latitude: nil, longitude: nil) }
@@ -28,5 +29,9 @@ class Listening < ApplicationRecord
 
   def set_played_at
     self.played_at ||= Time.current
+  end
+
+  def locate_later
+    LocateListeningJob.perform_later(id)
   end
 end

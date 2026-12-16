@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import mapboxgl from "mapbox-gl"
 
 export default class extends Controller {
-  static targets = ["container", "list", "template", "listPanel", "detail", "genre", "artist", "period", "title", "mode", "clearArtist"]
+  static targets = ["container", "list", "template", "listPanel", "detail", "genre", "artist", "period", "title", "mode", "clearArtist", "limit"]
   static values = { token: String, url: String, latitude: Number, longitude: Number, songId: Number, sharing: Boolean } // 6b: songId
 
   connect() {
@@ -22,19 +22,21 @@ export default class extends Controller {
 
     // 6b: open a song directly if the URL has ?song_id=…
     this.map.on("load", () => {
-      if (this.songIdValue) {
-        this.openSong(this.songIdValue)
-      } else {
-        this.loadSongs()
-      }
+      this.loadAreas()
+      if (this.songIdValue) this.openSong(this.songIdValue)
     })
-    // The map moved: new top 10, or (a song is open) new "In this area" numbers
+    // The map moved: the markers stay where they are. We only reload them when the level changes
+    // (zoomed out = one per city, zoomed in = one per district). A song is open: new "In this area" numbers
     this.map.on("moveend", () => {
-      if (this.selectedId) {
-        this.refreshAreaCounts()
-      } else {
-        this.loadSongs()
+      if (this.selectedId) return this.refreshAreaCounts()
+      if (this.levelForZoom() !== this.level) return this.loadAreas()
+
+      // Close enough to see the streets: the district in the middle of the map becomes the selected one
+      if (this.map.getZoom() >= this.songsZoom) {
+        const closest = this.closestArea()
+        if (closest && closest !== this.currentArea) return this.loadArea(closest)
       }
+      this.showSongMarkers() // zoomed out a bit: the 10 songs hide, the district's cover comes back
     })
     this.map.on("click", (event) => this.closeOnMapClick(event))
 
@@ -95,32 +97,168 @@ export default class extends Controller {
 
   // ---------- TOP 10 ----------
 
-  async loadSongs() {
-    const bounds = this.map.getBounds()
-    const params = new URLSearchParams({
-      north: bounds.getNorth(),
-      south: bounds.getSouth(),
-      east: bounds.getEast(),
-      west: bounds.getWest(),
+  // ---------- AREAS (districts or cities) ----------
+
+  // Zoomed out: one marker per city. Zoomed in: one per district
+  levelForZoom() {
+    return this.map.getZoom() < 11 ? "city" : "district"
+  }
+
+  // Filters sent to Rails (map and panel)
+  filterParams() {
+    return new URLSearchParams({
       genre: this.genreTarget.value,
       artist: this.artistTarget.value,
       period: this.periodTarget.value,
       mode: this.mode
     })
+  }
+
+  // All the areas of this level, with their n°1 (their position never depends on the visible map)
+  async loadAreas() {
+    this.level = this.levelForZoom()
+    const params = this.filterParams()
+    params.set("level", this.level)
     this.addMyPosition(params)
 
-    const response = await fetch(`${this.urlValue}?${params}`, {
-      headers: { Accept: "application/json" }
-    })
+    const response = await fetch(`${this.urlValue}?${params}`, { headers: { Accept: "application/json" } })
     if (!response.ok) return
 
     const data = await response.json()
-    this.songs = data.items
+    this.areas = data.areas
     this.updateListenersNearby(data.listeners_nearby)
-    this.showMarkers()
-    this.showList()
+    if (!this.selectedId) this.showAreaMarkers()
+
+    // Keep the same area in the panel if it is still there, otherwise the closest one to the middle of the map
+    const same = this.areas.find((area) => this.currentArea && area.city === this.currentArea.city &&
+                                           area.district === this.currentArea.district)
+    this.loadArea(same || this.closestArea())
   }
 
+  closestArea() {
+    const { lng, lat } = this.map.getCenter()
+    const distance = (area) => (area.lat - lat) ** 2 + ((area.lng - lng) * Math.cos(lat * Math.PI / 180)) ** 2
+    return this.areas.reduce((best, area) => (!best || distance(area) < distance(best) ? area : best), null)
+  }
+
+  showAreaMarkers() {
+    this.removeMarkers()
+    this.markers = this.areas.map((area) => {
+      const element = this.areaMarker(area)
+      element.addEventListener("click", () => this.loadArea(area, { fly: true }))
+      area.element = element
+      return new mapboxgl.Marker(element).setLngLat([area.lng, area.lat]).addTo(this.map)
+    })
+    this.highlightArea()
+    this.showSongMarkers()
+  }
+
+  // Cover (or artist photo) of the area's n°1 + the area's name
+  areaMarker(area) {
+    const picture = area.top.cover_url || area.top.picture_url
+    const element = document.createElement("div")
+    element.className = "area-marker"
+    element.innerHTML = `
+      <div class="area-marker-cover">
+        ${picture ? `<img src="${picture}" alt="" draggable="false">` : '<i class="fa-solid fa-music"></i>'}
+      </div>
+      <div class="area-marker-name"></div>`
+    element.querySelector(".area-marker-name").textContent = area.name // textContent: a name is never read as HTML
+    element.title = `${area.name} · ${area.listeners} listeners`
+    return element
+  }
+
+  // The top 10 / 20 / 50 of one area in the panel, and its top 10 on the map
+  async loadArea(area, { fly = false } = {}) {
+    this.currentArea = area
+    this.highlightArea()
+    this.updateTitle()
+    if (!area) {
+      this.songs = []
+      this.showSongMarkers()
+      return this.showList()
+    }
+
+    // Click on an area: zoom on it (a city: down to its districts)
+    if (fly) this.map.flyTo({ center: [area.lng, area.lat], zoom: area.district ? 14 : 12 })
+
+    const params = this.filterParams()
+    params.set("city", area.city)
+    if (area.district) params.set("district", area.district)
+    params.set("limit", this.limitTarget.value)
+
+    const response = await fetch(`/around_me/area?${params}`, { headers: { Accept: "application/json" } })
+    if (!response.ok || this.currentArea !== area) return // another area was clicked meanwhile
+
+    this.songs = (await response.json()).items
+    this.showList()
+    this.showSongMarkers()
+  }
+
+  // The top 10 of the area on the map (never more, even when the panel shows the top 50).
+  // The area's own marker hides: its 10 songs replace it
+  showSongMarkers() {
+    (this.songMarkers || []).forEach((marker) => marker.remove())
+    this.songMarkers = []
+    ;(this.areas || []).forEach((area) => {
+      if (area.element) area.element.style.visibility = area === this.currentArea && this.showSongs() ? "hidden" : ""
+    })
+    if (this.selectedId || !this.showSongs()) return
+
+    this.songMarkers = this.songs.slice(0, 10).map((song, index) => {
+      const element = this.songMarker(song, index + 1)
+      element.addEventListener("click", (event) => {
+        event.stopPropagation() // not a click on the map
+        this.select(song, index)
+      })
+      return new mapboxgl.Marker(element).setLngLat(this.spreadPosition(index)).addTo(this.map)
+    })
+  }
+
+  // Where the n° (index + 1) goes around the middle of the district, so that the covers never overlap:
+  // n°1 in the middle, n°2-4 on a small circle (450 m), n°5-10 on a bigger one (900 m).
+  // Always the same places: nothing moves when you zoom or move the map
+  spreadPosition(index) {
+    const { lat, lng } = this.currentArea
+    if (index === 0) return [lng, lat]
+
+    const ring = index <= 3 ? { km: 0.45, count: 3, first: 1, turn: 0 }
+                            : { km: 0.9, count: 6, first: 4, turn: Math.PI / 6 }
+    const angle = ring.turn - Math.PI / 2 + ((index - ring.first) / ring.count) * 2 * Math.PI
+    const dLat = (ring.km / 111) * Math.sin(angle)
+    const dLng = (ring.km / (111 * Math.cos(lat * Math.PI / 180))) * Math.cos(angle)
+    return [lng + dLng, lat + dLat]
+  }
+
+  // The 10 songs are on the map only for a district, and only when we are close enough
+  showSongs() {
+    return Boolean(this.currentArea?.district) && this.map.getZoom() >= this.songsZoom
+  }
+
+  get songsZoom() {
+    return 13
+  }
+
+  // Small cover (or artist photo) with its rank
+  songMarker(song, rank) {
+    const picture = song.cover_url || song.picture_url
+    const element = document.createElement("div")
+    element.className = "song-marker"
+    element.innerHTML = `${picture ? `<img src="${picture}" alt="" draggable="false">` : '<span class="song-marker-empty"></span>'}
+                         <span class="song-marker-rank">${rank}</span>`
+    element.title = song.title ? `${song.title} · ${song.artist}` : song.name
+    return element
+  }
+
+  // Top 10 → Top 20 → Top 50
+  reloadArea() {
+    this.loadArea(this.currentArea)
+  }
+
+  // Orange marker = the area shown in the panel
+  highlightArea() {
+    (this.areas || []).forEach((area) => area.element?.classList.toggle("is-selected", area === this.currentArea))
+  }
 
   // Badge in the header: people who listened to music near me this week (number + hover text)
   updateListenersNearby(count) {
@@ -131,19 +269,6 @@ export default class extends Controller {
     const text = `${count} ${count === 1 ? "music listener" : "music listeners"} near you this week`
     badge.parentElement.title = text
     badge.parentElement.setAttribute("data-bs-original-title", text) // Bootstrap tooltip reads it from here
-  }
-
-  showMarkers() {
-    this.removeMarkers() // 6b
-
-    this.markers = this.songs.map((song, index) => {
-      const element = this.markerElement(song, index + 1)
-      element.addEventListener("click", () => this.select(song, index))
-
-      return new mapboxgl.Marker(element)
-        .setLngLat([song.lng, song.lat])
-        .addTo(this.map)
-    })
   }
 
   // Cover (song) or round photo (artist) with the rank in the corner
@@ -172,7 +297,7 @@ export default class extends Controller {
 
     if (this.songs.length === 0) {
       this.listTarget.innerHTML =
-        '<li class="list-group-item text-muted">Nothing matches these filters in this area. Try zooming out or changing filters.</li>'
+        '<li class="list-group-item text-muted">Nothing here yet with these filters. Try another area or period.</li>'
       return
     }
 
@@ -219,11 +344,10 @@ export default class extends Controller {
     this.filter()
   }
 
-  // Switch to Songs, filtered on this artist, and fly to where they are listened to
+  // Click on an artist: switch to Songs, filtered on this artist (same area)
   selectArtist(artist) {
     this.modeTargets.find((input) => input.value === "songs").checked = true
     this.artistTarget.value = artist.name
-    this.map.flyTo({ center: [artist.lng, artist.lat], zoom: Math.max(this.map.getZoom(), 13) })
     this.filter()
   }
 
@@ -234,12 +358,9 @@ export default class extends Controller {
 
   // ---------- SONG PANEL ----------
 
-  // Click on a marker or a list item
-  selectSong(song, index, fly = false) {
+  // Click on a song of the list
+  selectSong(song, index) {
     this.openSong(song.id, { rank: index + 1 }) // 6b
-    if (fly) {
-      this.map.flyTo({ center: [song.lng, song.lat], zoom: Math.max(this.map.getZoom(), 13) })
-    }
   }
 
   // load the full song info from Rails and show it
@@ -421,7 +542,7 @@ export default class extends Controller {
     this.detailTarget.classList.add("d-none")
     this.listPanelTarget.classList.remove("d-none")
     history.replaceState(history.state, "", "/around_me") // keep Turbo's state: the back button still works
-    this.loadSongs()
+    this.showAreaMarkers()
   }
 
   closeOnMapClick(event) {
@@ -448,11 +569,14 @@ export default class extends Controller {
 
   filter() {
     this.updateTitle()
-    this.backToList()
+    if (this.selectedId) this.backToList()
+    this.loadAreas()
   }
 
+  // "Top 10 artists · Ixelles · Rap · This week"
   updateTitle() {
-    const parts = [this.mode === "artists" ? "Top 10 artists" : "Top 10"]
+    const parts = [this.mode === "artists" ? "Top artists" : "Top songs"]
+    if (this.currentArea) parts.push(this.currentArea.name)
     if (this.genreTarget.value) parts.push(this.genreTarget.selectedOptions[0].text)
     if (this.artistTarget.value) parts.push(this.artistTarget.value)
     parts.push(this.periodTarget.selectedOptions[0].text)
@@ -464,6 +588,8 @@ export default class extends Controller {
 
   // remove every marker (top 10 badges or song spots) and the areas
   removeMarkers() {
+    ;(this.songMarkers || []).forEach((marker) => marker.remove())
+    this.songMarkers = []
     this.markers.forEach((marker) => marker.remove())
     this.markers = []
     this.showAreas([], false)

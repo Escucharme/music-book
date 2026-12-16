@@ -18,8 +18,7 @@ class AroundMeController < ApplicationController
         @listeners_nearby = listeners_nearby
       end
       format.json do
-        items = params[:mode] == "artists" ? top_artists : top_songs
-        render json: { items: items, listeners_nearby: listeners_nearby }
+        render json: { areas: areas, listeners_nearby: listeners_nearby }
       end
     end
   end
@@ -52,7 +51,101 @@ class AroundMeController < ApplicationController
     }
   end
 
+  # Top 10 / 20 / 50 of one area (a district, or a whole city), when you click it on the map
+  def area
+    listenings = filtered_listenings.where(city: params[:city])
+    listenings = listenings.where(district: params[:district]) if params[:district].present?
+    limit = [10, 20, 50].include?(params[:limit].to_i) ? params[:limit].to_i : 10
+
+    render json: {
+      name: params[:district].presence || params[:city],
+      listeners: listenings.distinct.count(:user_id),
+      items: params[:mode] == "artists" ? area_artists(listenings, limit) : area_songs(listenings, limit)
+    }
+  end
+
   private
+
+  # Listenings with a position, in the period, with the genre / artist filters
+  def filtered_listenings
+    listenings = Listening.with_location.since(period_start).joins(:song)
+    listenings = listenings.where(songs: { genre: params[:genre] }) if params[:genre].present?
+    listenings = listenings.merge(Song.by_artist(params[:artist])) if params[:artist].present?
+    listenings
+  end
+
+  # One area per district (zoomed in) or per city (zoomed out), with its n°1.
+  # Its position is the middle of ALL its listenings (not only the visible ones): it never moves
+  def areas
+    by_city = params[:level] == "city"
+    keys = by_city ? ["listenings.city"] : ["listenings.city", "listenings.district"]
+    listenings = filtered_listenings.where.not(city: nil)
+    tops = top_by_area(listenings, keys)
+
+    listenings.group(*keys)
+              .pluck(*keys, Arel.sql("AVG(listenings.latitude)"), Arel.sql("AVG(listenings.longitude)"),
+                     Arel.sql("COUNT(DISTINCT listenings.user_id)"))
+              .filter_map do |*names, lat, lng, listeners|
+                next unless tops[names] # no n°1 (privacy: 2 listeners minimum)
+
+                { city: names.first, district: (names.last unless by_city), name: names.last,
+                  lat: lat.to_f, lng: lng.to_f, listeners: listeners, top: tops[names] }
+              end
+  end
+
+  # The n°1 (song or artist) of every area: { ["Brussels-Capital", "Ixelles"] => { title:, … } }
+  def top_by_area(listenings, keys)
+    item = params[:mode] == "artists" ? "songs.artist_name" : "songs.id"
+    rows = listenings.group(*keys, item)
+                     .having("COUNT(DISTINCT listenings.user_id) >= 2")
+                     .pluck(*keys, item, Arel.sql("COUNT(DISTINCT listenings.user_id)"), Arel.sql("COUNT(*)"))
+
+    # For every area, keep the row with the most listeners (then the most plays)
+    best = rows.group_by { |row| row.first(keys.size) }
+               .transform_values { |group| group.max_by { |row| row.last(2) }[keys.size] }
+
+    if params[:mode] == "artists"
+      pictures = DeezerClient.in_parallel(best.values.uniq) { |name| DeezerClient.artist(name)&.dig(:picture_url) }
+      pictures = best.values.uniq.zip(pictures).to_h
+      best.transform_values { |name| { name: name, picture_url: pictures[name] } }
+    else
+      songs = Song.where(id: best.values).index_by(&:id)
+      best.transform_values { |id| song_json(songs[id]) }
+    end
+  end
+
+  # Top songs of an area (2 listeners minimum, like everywhere on the map)
+  def area_songs(listenings, limit)
+    rows = listenings.group("songs.id")
+                     .having("COUNT(DISTINCT listenings.user_id) >= 2")
+                     .order(Arel.sql("COUNT(DISTINCT listenings.user_id) DESC, COUNT(*) DESC"))
+                     .limit(limit)
+                     .pluck("songs.id", Arel.sql("COUNT(DISTINCT listenings.user_id)"), Arel.sql("COUNT(*)"),
+                            Arel.sql("AVG(listenings.latitude)"), Arel.sql("AVG(listenings.longitude)"))
+    songs = Song.where(id: rows.map(&:first)).index_by(&:id)
+    rows.map do |id, listeners, plays, lat, lng|
+      song_json(songs[id]).merge(listeners: listeners, plays: plays, lat: lat.to_f, lng: lng.to_f)
+    end
+  end
+
+  # Top artists of an area (same rule; songs "A feat. B" are left out, like before)
+  def area_artists(listenings, limit)
+    rows = listenings.where("songs.artist_name !~* ?", Song::COLLAB_PATTERN)
+                     .group("songs.artist_name")
+                     .having("COUNT(DISTINCT listenings.user_id) >= 2")
+                     .order(Arel.sql("COUNT(DISTINCT listenings.user_id) DESC, COUNT(*) DESC"))
+                     .limit(limit)
+                     .pluck("songs.artist_name", Arel.sql("COUNT(DISTINCT listenings.user_id)"), Arel.sql("COUNT(*)"),
+                            Arel.sql("AVG(listenings.latitude)"), Arel.sql("AVG(listenings.longitude)"))
+    pictures = DeezerClient.in_parallel(rows.map(&:first)) { |name| DeezerClient.artist(name)&.dig(:picture_url) }
+    rows.zip(pictures).map do |(name, listeners, plays, lat, lng), picture|
+      { name: name, picture_url: picture, listeners: listeners, plays: plays, lat: lat.to_f, lng: lng.to_f }
+    end
+  end
+
+  def song_json(song)
+    { id: song.id, title: song.title, artist: song.artist_name, genre: song.genre, cover_url: song.cover_url }
+  end
 
   # Where I am for Around Me: my real position if I share my live location and the browser sent it,
   # otherwise the neighbourhood of my profile (same rule as when a listening is saved)
