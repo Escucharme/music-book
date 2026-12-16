@@ -6,6 +6,9 @@ class AroundMeController < ApplicationController
     "month" => -> { 30.days.ago }
   }.freeze
 
+  # Size of every circle on the map (in km). Circles mean "about here", never an exact place
+  CIRCLE_RADIUS_KM = 0.2
+
   def index
     respond_to do |format|
       format.html do
@@ -14,7 +17,10 @@ class AroundMeController < ApplicationController
         @song_id = Song.where(id: params[:song_id]).pick(:id)
         @listeners_nearby = listeners_nearby
       end
-      format.json { render json: params[:mode] == "artists" ? top_artists : top_songs }
+      format.json do
+        items = params[:mode] == "artists" ? top_artists : top_songs
+        render json: { items: items, listeners_nearby: listeners_nearby }
+      end
     end
   end
 
@@ -31,31 +37,45 @@ class AroundMeController < ApplicationController
       cover_url: song.cover_url,
       plays: listenings.count,
       listeners: listenings.distinct.count(:user_id),
+      area: area_counts(listenings),
+      area_circles: area_circles(listenings),
       friends: friends_who_listened(listenings),
       spotify_url: spotify_search_url(song),
       lastfm_url: song.lastfm_link,
       spots: spots_for(listenings),
       wide_spots: wide_spots_for(listenings),
       nearby_plays: nearby.count,
-      nearby_spots: spots_for(nearby).any?,
-      nearby_wide_spots: wide_spots_for(nearby)
+      nearby_listeners: nearby.distinct.count(:user_id),
+      nearby_spots: spots_for(nearby),
+      nearby_approx_spots: approx_spots_for(nearby),
+      nearby_shown: shown_near_me(nearby)
     }
   end
 
   private
 
-   # The listenings of a song about 10 km around me (none if I have no neighbourhood in my profile)
-  def nearby_listenings(listenings)
-    return listenings.none if current_user.latitude.blank? || current_user.longitude.blank?
+  # Where I am for Around Me: my real position if I share my live location and the browser sent it,
+  # otherwise the neighbourhood of my profile (same rule as when a listening is saved)
+  def my_position
+    if current_user.location_sharing && params[:lat].present? && params[:lng].present?
+      [params[:lat].to_f, params[:lng].to_f]
+    else
+      [current_user.latitude, current_user.longitude]
+    end
+  end
 
-    listenings.around(current_user.latitude, current_user.longitude)
+  # The listenings of a song about 10 km around me (none if I have no position at all)
+  def nearby_listenings(listenings)
+    lat, lng = my_position
+    return listenings.none if lat.blank? || lng.blank?
+
+    listenings.around(lat, lng)
   end
 
   # People who listened to music near me this week (about 10 km around)
   def listeners_nearby
-    lat = current_user.latitude || 50.8503
-    lng = current_user.longitude || 4.3517
-    Listening.with_location.recent.around(lat, lng).distinct.count(:user_id)
+    lat, lng = my_position
+    Listening.with_location.recent.around(lat || 50.8503, lng || 4.3517).distinct.count(:user_id)
   end
 
   # Listenings shown on the map: with a position, in the period, in the visible area
@@ -117,10 +137,12 @@ class AroundMeController < ApplicationController
               end
   end
 
+  # My friends who played the song: id (for the link to their profile) + username
   def friends_who_listened(listenings)
     friend_ids = current_user.friends.ids
     User.where(id: listenings.where(user_id: friend_ids).select("listenings.user_id"))
-        .pluck(:username)
+        .pluck(:id, :username)
+        .map { |id, username| { id: id, username: username } }
   end
 
   def spotify_search_url(song)
@@ -128,22 +150,94 @@ class AroundMeController < ApplicationController
     "https://open.spotify.com/search/#{query}"
   end
 
-  def spots_for(listenings)
-    listenings
-      .group("ROUND(listenings.latitude::numeric, 2)", "ROUND(listenings.longitude::numeric, 2)")
-      .having("COUNT(DISTINCT listenings.user_id) >= 2")
-      .count
-      .map { |(lat, lng), plays| { lat: lat.to_f, lng: lng.to_f, plays: plays } }
+  # Exact spots: places where at least 2 different people played the song close to each other (privacy).
+  # We look from the people, not with a fixed grid: people less than radius_km apart form a group.
+  # The spot is the middle of the group, never where one person is.
+  def spots_for(listenings, radius_km: 1)
+    groups = group_close_points(points_for(listenings), radius_km)
+
+    groups.select { |group| group.map(&:first).uniq.size >= 2 }
+          .map { |group| spot(group) }
   end
 
-   # Bigger spots (about 10 km, so about a city) for "Show where" / "Show area":
-  # same privacy rule (at least 2 listeners), the circle sits where people really listened
+  # A circle in the middle of a group
+  def spot(group)
+    { lat: average(group, 1), lng: average(group, 2), plays: group.size, radius_km: CIRCLE_RADIUS_KM }
+  end
+
+  # Bigger spots (about a city) for "Show where" / "Show area": same rule with 10 km
   def wide_spots_for(listenings)
-    listenings
-      .group("ROUND(listenings.latitude::numeric, 1)", "ROUND(listenings.longitude::numeric, 1)")
-      .having("COUNT(DISTINCT listenings.user_id) >= 2")
-      .pluck(Arel.sql("AVG(listenings.latitude)"), Arel.sql("AVG(listenings.longitude)"), Arel.sql("COUNT(*)"))
-      .map { |lat, lng, plays| { lat: lat.to_f, lng: lng.to_f, plays: plays } }
+    spots_for(listenings, radius_km: 10)
+  end
+
+  # Approximate places (about 2 km): every listening goes to the middle of its 2-km square,
+  # so a small circle never shows exactly where someone listened.
+  # Only if at least 2 different people (privacy: one person alone is never shown)
+  def approx_spots_for(listenings)
+    points = points_for(listenings)
+    return [] if points.map(&:first).uniq.size < 2
+
+    points.group_by { |_user_id, lat, lng| [(lat / 0.02).round * 0.02, (lng / 0.02).round * 0.02] }
+          .map do |(lat, lng), group|
+            { lat: lat.round(4), lng: lng.round(4), plays: group.size, radius_km: CIRCLE_RADIUS_KM }
+          end
+  end
+
+  # Circles on the visible map, same privacy rules as near me: groups of at least 2 people
+  # less than 1 km apart, or (if there is none) approximate places when at least 2 people are on the map.
+  # One person alone on the map is never shown
+  def area_circles(listenings)
+    return [] unless bounds
+
+    visible = listenings.within_bounds(bounds)
+    groups = spots_for(visible)
+    groups.any? ? groups : approx_spots_for(visible)
+  end
+
+  # Plays and listeners on the visible map (sent by the map as north/south/east/west)
+  def area_counts(listenings)
+    visible = bounds ? listenings.within_bounds(bounds) : listenings.none
+    { plays: visible.count, listeners: visible.distinct.count(:user_id) }
+  end
+
+  # People and plays in the circles near me (only what is shown on the map)
+  def shown_near_me(listenings)
+    points = points_for(listenings)
+    groups = group_close_points(points, 1).select { |group| group.map(&:first).uniq.size >= 2 }
+    # no group of 2 close people, but at least 2 people around: the approximate circles show everyone
+    groups = [points] if groups.empty? && points.map(&:first).uniq.size >= 2
+
+    shown = groups.flatten(1)
+    { people: shown.map(&:first).uniq.size, plays: shown.size }
+  end
+
+  # [[user_id, lat, lng], …]
+  def points_for(listenings)
+    listenings.pluck(:user_id, :latitude, :longitude)
+  end
+
+  # Every point joins the groups it is close to (and merges them). A point close to nobody stays alone
+  def group_close_points(points, radius_km)
+    groups = []
+    points.each do |point|
+      close, others = groups.partition do |group|
+        group.any? { |other| distance_km(point, other) <= radius_km }
+      end
+      groups = others + [close.flatten(1) + [point]]
+    end
+    groups
+  end
+
+  # Distance between 2 points in km (1° of latitude ≈ 111 km, longitude degrees are shorter up north)
+  def distance_km(point, other)
+    d_lat = (other[1] - point[1]) * 111
+    d_lng = (other[2] - point[2]) * 111 * Math.cos(point[1] * Math::PI / 180)
+    Math.sqrt((d_lat**2) + (d_lng**2))
+  end
+
+  # Average latitude (index 1) or longitude (index 2) of a group of points
+  def average(group, index)
+    group.sum { |point| point[index] } / group.size
   end
 
   def bounds

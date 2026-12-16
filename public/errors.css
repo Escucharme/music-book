@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500&family=Nunito:wght@400;700&display=swap');
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #FAF7F5;
+  color: #2E2A28;
+  font-family: "Nunito", Helvetica, sans-serif;
+}
+
+h1 {
+  margin: 0;
+  font-family: "Fredoka", Helvetica, sans-serif;
+  font-size: 64px;
+  color: #C4461F;
+}
+
+a {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 10px 24px;
+  border-radius: 0.75rem;
+  background: #C4461F;
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+img {
+  width: 120px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+}
