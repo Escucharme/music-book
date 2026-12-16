@@ -37,14 +37,14 @@
     <% if user_signed_in? %>
       <div class="container <%= yield :container_class %> my-3">
         <%# Title on the left, player on the top right %>
-        <div class="row g-3 mb-3">
+        <div class="row g-4 mb-4">
           <div class="col-lg-8">
             <div class="box mb-0 h-100 d-flex flex-column justify-content-center"><%= yield :page_title %></div>
           </div>
           <div class="col-lg-4"><%= render "shared/player", user: @player_user || current_user %></div>
         </div>
         <% if content_for?(:sidebar) %>
-          <div class="row g-3">
+          <div class="row g-4">
             <div class="col-lg-8 <%= yield :main_class %>"><%= yield %></div>
             <div class="col-lg-4"><%= yield :sidebar %></div>
           </div>
