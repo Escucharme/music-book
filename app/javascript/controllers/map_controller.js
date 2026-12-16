@@ -49,9 +49,6 @@ export default class extends Controller {
   // Fly to my position: my live position if I share it (Profile > "Use my live location"),
   // otherwise the neighbourhood saved in my profile
   centerOnUser() {
-    if (this.selectedId && this.songSpots) { // back to the spots and areas of the open song
-      this.showSpots([...this.songSpots, ...this.songAreas], false)
-    }
     this.map.flyTo({ center: this.myPosition(), zoom: 13 })
 
     if (!this.sharingValue || !navigator.geolocation) return // I don't share: we stay on my neighbourhood
@@ -260,8 +257,9 @@ export default class extends Controller {
     this.fillDetail(song, rank)
     this.listPanelTarget.classList.add("d-none")
     this.detailTarget.classList.remove("d-none")
-    // all the circles of the song, and the map moves so that the ones near me are in view
-    this.showSpots([...song.spots, ...this.songAreas], fit)
+    // the circles on the visible map, and the map moves so that the ones near me are in view
+    // (then "moveend" draws the circles of the new view)
+    this.showSpots(song.area_circles, false)
     const nearMe = song.nearby_spots.length > 0 ? song.nearby_spots : this.songAreas
     if (nearMe.length > 0) this.fitToSpots(nearMe)
 
@@ -282,7 +280,7 @@ export default class extends Controller {
     return params
   }
 
-  // The map moved while a song is open: only the "In this area" numbers change
+  // The map moved while a song is open: new "In this area" numbers and circles (nothing else changes)
   async refreshAreaCounts() {
     const id = this.selectedId
     const response = await fetch(`/around_me/songs/${id}?${this.songParams()}`, {
@@ -292,6 +290,7 @@ export default class extends Controller {
 
     const song = await response.json()
     this.showAreaCounts(song.area)
+    this.showSpots(song.area_circles, false)
   }
 
   showAreaCounts(area) {
@@ -403,7 +402,6 @@ export default class extends Controller {
 
   // "Show where": fly to the closest place where the song was played, close enough to see the circles
   showWhere() {
-    this.showSpots([...this.songSpots, ...this.zoomSpots], false)
     const nearest = this.nearestSpot(this.myPosition())
     this.map.flyTo({ center: [nearest.lng, nearest.lat], zoom: 12 })
   }
@@ -432,7 +430,7 @@ export default class extends Controller {
       const plays = circle.properties.plays
       new mapboxgl.Popup()
         .setLngLat(event.lngLat)
-        .setText(`${plays} ${plays === 1 ? "play" : "plays"} near you`)
+        .setText(`${plays} ${plays === 1 ? "play" : "plays"} around here`)
         .addTo(this.map)
       return
     }
