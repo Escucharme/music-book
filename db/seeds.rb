@@ -388,5 +388,18 @@ songs.sample(5).each { |song| PlaylistSong.create!(playlist: playlist2, song: so
 playlist3 = Playlist.create!(user: lukas, name: "Hafen nights", mood: "party")
 songs.sample(6).each { |song| PlaylistSong.create!(playlist: playlist3, song: song, added_by: lukas) }
 
+# Mia: 2 playlists of 10 songs each
+mia = users_by_name["mia"]
+mia_playlists = {
+  ["Schanze evenings", "chill"] => ["Pocahontas", "Haus am See", "Do I Wanna Know?", "Kerala", "Lila Wolken",
+                                    "Sky and Sand", "As It Was", "Ding", "bad guy", "Cello"],
+  ["Hamburg rap nights", "party"] => ["Roller", "Easy", "Emanuela", "SICKO MODE", "Not Like Us",
+                                      "God's Plan", "HUMBLE.", "Remmidemmi (Yippie Yippie Yeah)", "Oh Johnny", "Macarena"]
+}
+mia_playlists.each do |(name, mood), titles|
+  playlist = Playlist.create!(user: mia, name: name, mood: mood)
+  titles.each { |title| PlaylistSong.create!(playlist: playlist, song: songs_by_title.fetch(title), added_by: mia) }
+end
+
 puts "Done! #{User.count} users, #{Song.count} songs, #{Post.count} posts, " \
      "#{Listening.count} listenings, #{Friendship.count} friendships."
