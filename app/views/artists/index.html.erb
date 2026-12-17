@@ -7,7 +7,7 @@
       <h1 class="h3 mb-1">Artists</h1>
       <small class="text-muted">Discover what's trending and what your friends listen to.</small>
     </div>
-    <button type="button" title="Search an artist" aria-label="Search an artist"
+    <button type="button" title="Search an artist" aria-label="Search an artist" data-controller="tooltip"
             class="badge rounded-pill bg-primary text-white border-0 fw-normal fs-6 px-3 py-2 flex-shrink-0"
             data-bs-toggle="modal" data-bs-target="#artist-search-modal">
       <%= icon("magnifying-glass") %>
@@ -34,33 +34,36 @@
   <div class="tab-content">
     <% tabs.each_with_index do |(key, _label, artists, empty_message), index| %>
       <div class="tab-pane fade <%= 'show active' if index.zero? %>" id="top-<%= key %>">
-        <%# Trending: the #1 artist in big %>
-        <% if key == "trending" && @hero %>
+        <%# The #1 artist of the tab, in big %>
+        <% hero = @heroes[key] %>
+        <% if hero %>
+          <% badge = { "trending" => "#1 this week on MusicBook", "friends" => "#1 among your friends this week",
+                       "you" => "Your #1 this month" }[key] %>
           <div class="d-flex align-items-center gap-3 p-3 mb-3 rounded bg-light position-relative hover-card">
-            <%= link_to artist_path(@hero[:name]), class: "flex-shrink-0" do %>
-              <%= image_tag @hero[:picture_url], alt: @hero[:name], width: 120, height: 120,
-                    class: "rounded-circle shadow", style: "object-fit: cover;" if @hero[:picture_url] %>
+            <%= link_to artist_path(hero[:artist][:name]), class: "flex-shrink-0" do %>
+              <%= image_tag hero[:artist][:picture_url], alt: hero[:artist][:name], width: 120, height: 120,
+                    class: "rounded-circle shadow", style: "object-fit: cover;" if hero[:artist][:picture_url] %>
             <% end %>
             <div class="overflow-hidden flex-grow-1">
-              <span class="badge rounded-pill bg-primary-subtle text-primary mb-1">#1 this week on MusicBook</span>
+              <span class="badge rounded-pill bg-primary-subtle text-primary mb-1"><%= badge %></span>
               <h2 class="h4 mb-1 text-truncate">
-                <%= link_to @hero[:name], artist_path(@hero[:name]), class: "text-reset text-decoration-none" %>
+                <%= link_to hero[:artist][:name], artist_path(hero[:artist][:name]), class: "text-reset text-decoration-none" %>
               </h2>
-              <% if @hero_song %>
-                <small class="text-muted text-truncate d-block">Most popular: <strong><%= @hero_song[:title] %></strong></small>
+              <% if hero[:song] %>
+                <small class="text-muted text-truncate d-block">Most popular: <strong><%= hero[:song][:title] %></strong></small>
 
                 <%# Actions on the most popular song ("⋯"), in the top right corner of the card %>
                 <div class="position-absolute top-0 end-0 m-2 hover-menu">
-                  <%= render "shared/add_to_playlist", title: @hero_song[:title], artist: @hero_song[:artist],
+                  <%= render "shared/add_to_playlist", title: hero[:song][:title], artist: hero[:song][:artist],
                              be_music: true %>
                 </div>
               <% end %>
             </div>
           </div>
         <% end %>
-        <% list = key == "trending" && @hero ? artists.drop(1) : artists %>
+        <% list = hero ? artists.drop(1) : artists %>
         <% if list.any? %>
-          <%= render "artists/artist_row", artists: list, first_rank: (key == "trending" && @hero ? 2 : 1) %>
+          <%= render "artists/artist_row", artists: list, first_rank: (hero ? 2 : 1) %>
         <% elsif artists.empty? %>
           <p class="text-muted mb-0"><%= empty_message %></p>
         <% end %>

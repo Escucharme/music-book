@@ -19,6 +19,7 @@ export default class extends Controller {
     })
 
     this.map.addControl(new mapboxgl.NavigationControl())
+    this.addCenterButton()
 
     // 6b: open a song directly if the URL has ?song_id=…
     this.map.on("load", () => {
@@ -39,6 +40,7 @@ export default class extends Controller {
       this.showSongMarkers() // zoomed out a bit: the 10 songs hide, the district's cover comes back
     })
     this.map.on("click", (event) => this.closeOnMapClick(event))
+    this.hoverCircles()
 
     this.centerOnUser() // 6b
     this.updateTitle() // title + "All artists" button when coming from an artist page
@@ -46,6 +48,40 @@ export default class extends Controller {
 
   disconnect() {
     this.map.remove()
+  }
+
+  // Hover a circle: a bubble like the site's tooltips with the number of plays around there
+  hoverCircles() {
+    const bubble = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, className: "map-tooltip", offset: 8 })
+
+    this.map.on("mousemove", "areas", (event) => {
+      const plays = event.features[0].properties.plays
+      this.map.getCanvas().style.cursor = "pointer"
+      bubble.setLngLat(event.lngLat)
+            .setText(`${plays} ${plays === 1 ? "play" : "plays"} around here`)
+            .addTo(this.map)
+    })
+    this.map.on("mouseleave", "areas", () => {
+      this.map.getCanvas().style.cursor = ""
+      bubble.remove()
+    })
+  }
+
+  // "Center on me" button, inside the zoom buttons group (top right of the map)
+  addCenterButton() {
+    const group = this.map.getContainer().querySelector(".mapboxgl-ctrl-top-right .mapboxgl-ctrl-group")
+    if (!group) return
+
+    const button = document.createElement("button")
+    button.type = "button"
+    button.className = "map-center-button"
+    button.title = "Center on me"
+    button.setAttribute("aria-label", "Center on me")
+    button.dataset.controller = "tooltip"
+    button.dataset.bsPlacement = "left"
+    button.innerHTML = '<i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>'
+    button.addEventListener("click", () => this.centerOnUser())
+    group.appendChild(button)
   }
 
   // Fly to my position: my live position if I share it (Profile > "Use my live location"),
@@ -381,8 +417,8 @@ export default class extends Controller {
     // the circles on the visible map, and the map moves so that the ones near me are in view
     // (then "moveend" draws the circles of the new view)
     this.showSpots(song.area_circles, false)
-    const nearMe = song.nearby_spots.length > 0 ? song.nearby_spots : this.songAreas
-    if (nearMe.length > 0) this.fitToSpots(nearMe)
+    // The map shows my city (where I am), not every place where the song is played (that could be other cities)
+    this.map.flyTo({ center: this.myPosition(), zoom: 12 })
 
     history.replaceState(history.state, "", `/around_me?song_id=${id}`) // keep Turbo's state: the back button still works
   }
@@ -548,16 +584,9 @@ export default class extends Controller {
   closeOnMapClick(event) {
     if (event.originalEvent.target.closest(".mapboxgl-marker")) return
 
-    // Click on a circle: how many plays there (and the song stays open)
+    // Click on a circle: the song stays open (its number of plays shows on hover)
     const circle = this.map.getLayer("areas") && this.map.queryRenderedFeatures(event.point, { layers: ["areas"] })[0]
-    if (circle) {
-      const plays = circle.properties.plays
-      new mapboxgl.Popup()
-        .setLngLat(event.lngLat)
-        .setText(`${plays} ${plays === 1 ? "play" : "plays"} around here`)
-        .addTo(this.map)
-      return
-    }
+    if (circle) return
     this.closeDetail()
   }
 

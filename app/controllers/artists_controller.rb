@@ -10,9 +10,9 @@ class ArtistsController < ApplicationController
     names = (@trending + @friends_top + @my_top).map(&:first).uniq
     DeezerClient.in_parallel(names) { |name| DeezerClient.artist(name) }
 
-    # The #1 trending artist, shown in big with their most popular song
-    @hero = DeezerClient.artist(@trending.first.first) if @trending.any?
-    @hero_song = DeezerClient.top_tracks(@hero[:id]).first if @hero
+    # The #1 artist of every tab (Trending, Friends, You), shown in big with their most popular song
+    @heroes = { "trending" => @trending, "friends" => @friends_top, "you" => @my_top }
+              .transform_values { |list| hero_for(list.first&.first) }
   end
 
   def show
@@ -47,6 +47,14 @@ class ArtistsController < ApplicationController
   end
 
   # The most played artists in these listenings: [["Stromae", 212], ["Angèle", 180], ...]
+  # { artist: {name, picture_url…}, song: {title, artist…} } of an artist (nil if Deezer doesn't know them)
+  def hero_for(name)
+    artist = name && DeezerClient.artist(name)
+    return unless artist
+
+    { artist: artist, song: DeezerClient.top_tracks(artist[:id]).first }
+  end
+
   def top_artists(listenings, limit: 12)
     listenings.joins(:song)
               .where("songs.artist_name !~* ?", Song::COLLAB_PATTERN)
