@@ -11,7 +11,7 @@
                     class="btn btn-outline-primary rounded-circle d-flex align-items-center justify-content-center p-0"
                     style="width: 38px; height: 38px; border-style: dashed;"
                     data-bs-toggle="modal" data-bs-target="#be_music-search-modal"
-                    title="Post my BeMusic">+</button>
+                    title="Post my BeMusic" data-controller="tooltip">+</button>
           </div>
         <% end %>
         <%# One profile picture per BeMusic (hover: the song) %>
@@ -86,7 +86,7 @@
       <% else %>
         <%# No song yet: a square to pick one %>
         <%# Same orange pill as the search button of the Artists page %>
-        <button type="button" title="Search a song" aria-label="Search a song"
+        <button type="button" title="Search a song" aria-label="Search a song" data-controller="tooltip"
                 class="badge rounded-pill bg-primary text-white border-0 fw-normal fs-6 px-3 py-2 flex-shrink-0"
                 data-bs-toggle="modal" data-bs-target="#post-search-modal">
           <%= icon("magnifying-glass") %>

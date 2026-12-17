@@ -78,3 +78,92 @@
 
   &:hover { z-index: 2; }
 }
+
+// ---------- Translucent buttons on the map (frosted glass) ----------
+.map-glass,
+.mapboxgl-ctrl-group:not(:empty) {
+  background: rgba(white, .35) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(white, .6);
+  box-shadow: 0 2px 10px rgba($graphite, .12) !important;
+}
+
+// Mapbox zoom buttons: rounded, the lines between them more discreet
+.mapboxgl-ctrl-group:not(:empty) {
+  border-radius: 1rem !important;
+  overflow: hidden;
+
+  button + button { border-top-color: rgba($graphite, .1) !important; }
+}
+
+// "Center on me": in the zoom buttons group, orange icon
+.map-center-button {
+  color: $orange;
+  font-size: 1rem;
+
+  &:hover { color: $orange; }
+}
+
+// ---------- Filters of the map: a small icon, open on hover / tap ----------
+.map-filters-toggle {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: $orange;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-filters-body { display: none; }
+
+// Open while the mouse is on it, or while a filter is being used (a menu is open, a field has the focus)
+.map-filters:hover,
+.map-filters:focus-within {
+  .map-filters-toggle { display: none; }
+  .map-filters-body { display: block; }
+}
+
+// ---------- Mapbox credits (required): kept, but more discreet ----------
+// Logo "mapbox" bottom left: a bit transparent, fully visible on hover
+.mapboxgl-ctrl-logo {
+  opacity: .5;
+  transition: opacity .2s;
+
+  &:hover { opacity: 1; }
+}
+
+// The "i" bottom right (opens © Mapbox © OpenStreetMap): same frosted glass as the other buttons
+.mapboxgl-ctrl-attrib.mapboxgl-compact {
+  background: rgba(white, .35) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-shadow: 0 2px 10px rgba($graphite, .12);
+}
+
+.mapboxgl-ctrl-attrib-button {
+  opacity: .6;
+}
+
+// ---------- Bubble on the circles: same look as the site's tooltips ----------
+.map-tooltip {
+  pointer-events: none; // the bubble never catches the mouse (no flicker)
+
+  .mapboxgl-popup-content {
+    background: $graphite;
+    color: white;
+    border-radius: 50rem;
+    padding: .25rem .75rem;
+    font-size: .875rem;
+    box-shadow: none;
+  }
+
+  // the small arrow, in the same colour as the bubble
+  &.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip { border-top-color: $graphite; }
+  &.mapboxgl-popup-anchor-top .mapboxgl-popup-tip { border-bottom-color: $graphite; }
+  &.mapboxgl-popup-anchor-left .mapboxgl-popup-tip { border-right-color: $graphite; }
+  &.mapboxgl-popup-anchor-right .mapboxgl-popup-tip { border-left-color: $graphite; }
+}

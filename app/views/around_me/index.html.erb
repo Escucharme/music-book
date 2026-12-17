@@ -28,14 +28,12 @@
     <div class="col-lg-6">
       <div class="box p-0 position-relative overflow-hidden" style="height: 500px;">
         <div class="w-100 h-100" data-map-target="container"></div>
-        <%# Center the map on my position again %>
-        <button type="button" title="Center on me" aria-label="Center on me" data-controller="tooltip" data-bs-placement="left"
-                class="btn btn-primary rounded-circle shadow position-absolute bottom-0 end-0 me-2 mb-5 p-0 d-flex align-items-center justify-content-center"
-                style="width: 38px; height: 38px; z-index: 1;" data-action="map#centerOnUser">
-          <%= icon("location-crosshairs") %>
-        </button>
-        <div class="position-absolute top-0 start-0 m-2 p-2 bg-white rounded shadow-sm"
-             style="width: 200px; z-index: 1;">
+        <%# Filters: a small icon that opens on hover (or tap), and closes when you leave it %>
+        <div class="map-filters position-absolute top-0 start-0 m-2 map-glass rounded-4" style="z-index: 1;">
+          <button type="button" class="map-filters-toggle" title="Filters" aria-label="Filters">
+            <%= icon("sliders") %>
+          </button>
+          <div class="map-filters-body p-2" style="width: 200px;">
           <%# Show the top songs or the top artists %>
           <div class="btn-group btn-group-sm w-100 mb-1" role="group">
             <input type="radio" class="btn-check" name="mode" id="mode-songs" value="songs" checked
@@ -57,6 +55,7 @@
                                     ["Last hour", "hour"], ["This month", "month"]], "week"),
                 class: "form-select form-select-sm",
                 data: { map_target: "period", action: "change->map#filter" } %>
+          </div>
         </div>
       </div>
     </div>
@@ -68,7 +67,7 @@
             <div class="d-flex align-items-center gap-2 mb-2">
               <h5 class="card-title mb-0 text-truncate" data-map-target="title">Top 10</h5>
               <%= select_tag :limit, options_for_select([["Top 10", 10], ["Top 20", 20], ["Top 50", 50]]),
-                    class: "form-select form-select-sm rounded-pill border-primary-subtle w-auto flex-shrink-0",
+                    class: "form-select form-select-sm rounded-pill border-primary-subtle w-auto flex-shrink-0 shadow-none",
                     data: { map_target: "limit", action: "change->map#reloadArea" } %>
               <%# Remove the artist filter %>
               <button type="button" class="btn btn-sm btn-light rounded-pill py-0 ms-auto flex-shrink-0 d-none"
