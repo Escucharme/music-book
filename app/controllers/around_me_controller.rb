@@ -14,7 +14,7 @@ class AroundMeController < ApplicationController
       format.html do
         @genres = available_genres
         @artist = params[:artist].presence # coming from "See on the map" on an artist page
-        @song_id = Song.where(id: params[:song_id]).pick(:id)
+        @song_id = Song.where(id: params[:song_id]).pick(:id) || song_from_title&.id
         @listeners_nearby = listeners_nearby
       end
       format.json do
@@ -65,6 +65,15 @@ class AroundMeController < ApplicationController
   end
 
   private
+
+  # A song clicked on an artist page that is not on MusicBook yet: we add it (like a search does).
+  # "song_artist" and not "artist": "artist" is already the artist filter of the map
+  def song_from_title
+    return if params[:title].blank? || params[:song_artist].blank?
+
+    Song.where("LOWER(title) = ? AND LOWER(artist_name) = ?", params[:title].downcase, params[:song_artist].downcase).first ||
+      Song.create(title: params[:title], artist_name: params[:song_artist], cover_url: params[:cover_url].presence)
+  end
 
   # Listenings with a position, in the period, with the genre / artist filters
   def filtered_listenings
