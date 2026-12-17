@@ -5,6 +5,8 @@ export default class extends Controller {
   static values = { url: String, prefix: String, share: Boolean }
 
   connect() {
+    // A cover link that doesn't work: hide the image (instead of the broken "Cover" icon)
+    this.coverTarget.addEventListener("error", () => this.coverTarget.classList.add("d-none"))
     this.locate()
     this.refresh()
     this.timer = setInterval(() => this.refresh(), 15000)
