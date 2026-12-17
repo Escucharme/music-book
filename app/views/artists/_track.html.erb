@@ -10,13 +10,11 @@
   <% end %>
 
   <div class="flex-grow-1 overflow-hidden">
-    <% if song %>
-      <%= link_to track[:title], around_me_path(song_id: song.id),
-                  class: "fw-bold text-truncate d-block text-reset text-decoration-none",
-                  data: { turbo_frame: "_top" } %>
-    <% else %>
-      <div class="fw-bold text-truncate"><%= track[:title] %></div>
-    <% end %>
+    <%# Always a link to Around Me: our song, or (not on MusicBook yet) its title + artist %>
+    <% where = song ? { song_id: song.id } : { title: track[:title], song_artist: track[:artist], cover_url: track[:cover_url] } %>
+    <%= link_to track[:title], around_me_path(where),
+                class: "fw-bold text-truncate d-block text-reset text-decoration-none",
+                data: { turbo_frame: "_top" } %>
     <small class="text-muted"><%= track[:artist] %></small>
   </div>
 
