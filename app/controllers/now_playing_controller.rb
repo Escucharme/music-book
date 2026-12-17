@@ -5,12 +5,22 @@ class NowPlayingController < ApplicationController
     return render json: { connected: false } unless account
 
     track = LastfmClient.new(account.uid).current_track
+    track[:cover_url] = cover_for(track) if track
     record_listening(user, track) if track && track[:playing] && user == current_user
 
     render json: { connected: true, track: track }
   end
 
   private
+
+  # Last.fm covers are often missing or broken: our song's cover first, then Deezer's, then Last.fm's
+  def cover_for(track)
+    Song.where(title: track[:title], artist_name: track[:artist]).where.not(cover_url: [nil, ""]).pick(:cover_url) ||
+      Rails.cache.fetch(["player_cover", track[:title], track[:artist]], expires_in: 7.days, skip_nil: true) do
+        DeezerClient.cover_for(track[:title], track[:artist])
+      end ||
+      track[:cover_url]
+  end
 
   def record_listening(user, track)
     song = Song.find_or_create_by(title: track[:title], artist_name: track[:artist])
