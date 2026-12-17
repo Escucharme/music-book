@@ -171,6 +171,13 @@ export default class extends Controller {
     this.loadArea(same || this.closestArea())
   }
 
+  // Middle of a city, as [lng, lat] = average of the positions of its areas on the map
+  cityCenter(city) {
+    const areas = this.areas.filter((area) => area.city === city)
+    const average = (key) => areas.reduce((sum, area) => sum + area[key], 0) / areas.length
+    return [average("lng"), average("lat")]
+  }
+
   closestArea() {
     const { lng, lat } = this.map.getCenter()
     const distance = (area) => (area.lat - lat) ** 2 + ((area.lng - lng) * Math.cos(lat * Math.PI / 180)) ** 2
@@ -417,8 +424,9 @@ export default class extends Controller {
     // the circles on the visible map, and the map moves so that the ones near me are in view
     // (then "moveend" draws the circles of the new view)
     this.showSpots(song.area_circles, false)
-    // The map shows my city (where I am), not every place where the song is played (that could be other cities)
-    this.map.flyTo({ center: this.myPosition(), zoom: 12 })
+    // The map shows the whole city where I clicked (the selected area's city), not other cities.
+    // Opened from a link (no area selected yet): my city
+    this.map.flyTo({ center: this.currentArea ? this.cityCenter(this.currentArea.city) : this.myPosition(), zoom: 12 })
 
     history.replaceState(history.state, "", `/around_me?song_id=${id}`) // keep Turbo's state: the back button still works
   }
@@ -473,14 +481,11 @@ export default class extends Controller {
 
 
     this.showAreaCounts(song.area)
-    const shown = song.nearby_shown
 
     // Near me: circles of people close to each other, or approximate circles, or a hint
     this.songSpots = song.spots
     this.songAreas = []
     const hint = field("nearby-hint")
-    const showWhere = field("show-where")
-    showWhere.classList.add("d-none")
     hint.classList.remove("d-none")
 
     if (song.nearby_spots.length > 0) {
@@ -494,17 +499,8 @@ export default class extends Controller {
       // only 1 person: showing it would show where they are
       field("nearby-text").textContent = "Played by 1 person near you, not shown on the map for privacy."
     } else {
-      field("nearby-text").textContent = "Not played near you."
-      this.zoomSpots = song.wide_spots
-      showWhere.textContent = "Show where →"
-      showWhere.classList.toggle("d-none", this.zoomSpots.length === 0)
-    }
-
-    // People near me who are not in any circle (alone: hidden for privacy)
-    const hidden = song.nearby_listeners - shown.people
-    if (shown.people > 0 && hidden > 0) {
-      field("nearby-text").textContent = `+${hidden} more ${hidden === 1 ? "listener" : "listeners"} within 10 km, not shown for privacy.`
-      hint.classList.remove("d-none")
+      // not played near me: nothing to say
+      hint.classList.add("d-none")
     }
 
     const cover = field("cover")
@@ -559,19 +555,6 @@ export default class extends Controller {
     this.map.fitBounds(bounds, { padding: 60, maxZoom: 14 })
   }
 
-
-  // "Show where": fly to the closest place where the song was played, close enough to see the circles
-  showWhere() {
-    const nearest = this.nearestSpot(this.myPosition())
-    this.map.flyTo({ center: [nearest.lng, nearest.lat], zoom: 12 })
-  }
-
-  // The spot closest to a position ([lng, lat])
-  nearestSpot([lng, lat]) {
-    const distance = (spot) =>
-      (spot.lat - lat) ** 2 + ((spot.lng - lng) * Math.cos(lat * Math.PI / 180)) ** 2
-    return this.zoomSpots.reduce((best, spot) => (distance(spot) < distance(best) ? spot : best))
-  }
 
   backToList() {
     this.selectedId = null

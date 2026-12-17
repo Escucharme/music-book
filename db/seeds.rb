@@ -58,8 +58,50 @@ CITIES = {
     "Eimsbüttel"   => [53.5760, 9.9520],
     "HafenCity"    => [53.5410, 9.9990],
     "Winterhude"   => [53.5900, 10.0050],
-    "Barmbek"      => [53.5850, 10.0400]
+    "Barmbek"      => [53.5850, 10.0400],
+    "St. Georg"    => [53.5550, 10.0110],
+    "Eppendorf"    => [53.5880, 9.9850],
+    "Harvestehude" => [53.5770, 9.9930],
+    "Rotherbaum"   => [53.5680, 9.9890],
+    "Uhlenhorst"   => [53.5730, 10.0180],
+    "Wilhelmsburg" => [53.4990, 10.0100],
+    "Bahrenfeld"   => [53.5650, 9.9100],
+    "Hamm"         => [53.5560, 10.0560],
+    "Wandsbek"     => [53.5720, 10.0790],
+    "Neustadt"     => [53.5500, 9.9850]
   }
+}.freeze
+
+# What every district listens to the most (so the n°1 changes from one district to another).
+# The first song is the big favourite, the second one comes just after
+AREA_FAVOURITES = {
+  # Brussels
+  "Ixelles"      => ["Balance ton quoi", "Espresso"],
+  "Saint-Gilles" => ["Macarena", "Not Like Us"],
+  "Schaerbeek"   => ["Malibu", "God's Plan"],
+  "Etterbeek"    => ["Levitating", "As It Was"],
+  "Centre"       => ["Alors on danse", "Get Lucky"],
+  "Uccle"        => ["Bruxelles je t'aime", "Flowers"],
+  "Anderlecht"   => ["Papaoutai", "HUMBLE."],
+  # Hamburg
+  "St. Pauli"    => ["Roller", "SICKO MODE"],
+  "Sternschanze" => ["Pocahontas", "Do I Wanna Know?"],
+  "Altona"       => ["Emanuela", "Mr. Brightside"],
+  "Ottensen"     => ["Haus am See", "bad guy"],
+  "Eimsbüttel"   => ["Easy", "Anti-Hero"],
+  "HafenCity"    => ["Sky and Sand", "Kerala"],
+  "Winterhude"   => ["Cello", "Die With A Smile"],
+  "Barmbek"      => ["Lila Wolken", "HUMBLE."],
+  "St. Georg"    => ["Remmidemmi (Yippie Yippie Yeah)", "One More Time"],
+  "Eppendorf"    => ["Oh Johnny", "Flowers"],
+  "Harvestehude" => ["Ding", "As It Was"],
+  "Rotherbaum"   => ["Delilah (pull me out of this)", "Levitating"],
+  "Uhlenhorst"   => ["Sugar", "Espresso"],
+  "Wilhelmsburg" => ["Not Like Us", "Roller"],
+  "Bahrenfeld"   => ["Get Lucky", "Pocahontas"],
+  "Hamm"         => ["God's Plan", "Easy"],
+  "Wandsbek"     => ["Blinding Lights", "Lila Wolken"],
+  "Neustadt"     => ["Are You With Me", "Sky and Sand"]
 }.freeze
 
 # =====================================================================
@@ -86,11 +128,21 @@ users_data = [
   { username: "finn",   first_name: "Finn",   city: "Hamburg", area: "Eimsbüttel" },
   { username: "hannah", first_name: "Hannah", city: "Hamburg", area: "HafenCity" },
   { username: "paul",   first_name: "Paul",   city: "Hamburg", area: "Winterhude" },
-  { username: "emily",  first_name: "Emily",  city: "Hamburg", area: "Barmbek" }
+  { username: "emily",  first_name: "Emily",  city: "Hamburg", area: "Barmbek" },
+  { username: "tim",    first_name: "Tim",    city: "Hamburg", area: "St. Georg" },
+  { username: "sophie", first_name: "Sophie", city: "Hamburg", area: "Eppendorf" },
+  { username: "ben",    first_name: "Ben",    city: "Hamburg", area: "Harvestehude" },
+  { username: "clara",  first_name: "Clara",  city: "Hamburg", area: "Rotherbaum" },
+  { username: "felix",  first_name: "Felix",  city: "Hamburg", area: "Uhlenhorst" },
+  { username: "nina",   first_name: "Nina",   city: "Hamburg", area: "Wilhelmsburg" },
+  { username: "leon",   first_name: "Leon",   city: "Hamburg", area: "Bahrenfeld" },
+  { username: "marie",  first_name: "Marie",  city: "Hamburg", area: "Hamm" },
+  { username: "jan",    first_name: "Jan",    city: "Hamburg", area: "Wandsbek" },
+  { username: "lara",   first_name: "Lara",   city: "Hamburg", area: "Neustadt" }
 ]
 
 # Users who get a woman's portrait (the others get a man's)
-women = %w[sarah emma ines chloe lina mia lea hannah emily]
+women = %w[sarah emma ines chloe lina mia lea hannah emily sophie clara nina marie lara]
 
 users = users_data.each_with_index.map do |data, index|
   lat, lng = CITIES[data[:city]][data[:area]]
@@ -173,7 +225,9 @@ songs_data = [
 
 songs_by_scope = Hash.new { |hash, key| hash[key] = [] }
 songs = songs_data.map do |title, artist, genre, scope, popularity|
-  song = Song.create!(title: title, artist_name: artist, genre: genre)
+  # The cover right away (not in a background job: the seeds would end before it)
+  song = Song.create!(title: title, artist_name: artist, genre: genre,
+                      cover_url: DeezerClient.cover_for(title, artist))
   # A song with popularity 5 appears 5 times in the pool → picked 5x more often
   popularity.times { songs_by_scope[scope] << song }
   song
@@ -239,18 +293,30 @@ end
 # =====================================================================
 puts "Creating listenings..."
 rows = []
+songs_by_title = songs.index_by(&:title)
+
+# A song for a listening in this district: often one of its favourites, otherwise the usual mix
+def pick_for_area(area, pools, local, other, songs_by_title)
+  favourite, second = AREA_FAVOURITES[area]
+  case rand(100)
+  when 0...25  then songs_by_title[favourite]
+  when 25...38 then songs_by_title[second]
+  else              pick_song(pools, local, other)
+  end
+end
 
 { "Brussels" => [brussels_users, :be, :de], "Hamburg" => [hamburg_users, :de, :be] }.each do |city, (city_users, local, other)|
   areas = CITIES[city]
 
-  # 1. History: 1000 listenings per city over the last 3 months
-  1000.times do
+  # 1. History: about 120 listenings per district over the last 3 months
+  (areas.size * 120).times do
     user = city_users.sample
-    # 70% at home, 30% somewhere else in the city (work, bars, friends...)
-    lat, lng = rand(100) < 70 ? areas[area_of[user.username]] : areas.values.sample
+    # 60% at home, 40% somewhere else in the city (work, bars, friends...)
+    area = rand(100) < 60 ? area_of[user.username] : areas.keys.sample
+    lat, lng = areas[area]
     rows << {
       user_id: user.id,
-      song_id: pick_song(songs_by_scope, local, other).id,
+      song_id: pick_for_area(area, songs_by_scope, local, other, songs_by_title).id,
       source: "seed",
       played_at: random_played_at,
       latitude: lat + jitter,
@@ -258,7 +324,25 @@ rows = []
     }
   end
 
-  # 2. "Live": 3 songs played by several people in the last hour,
+  # 2. Hotspots this week: in every district, its favourite played by 3 to 6 people close to each other
+  #    (a bar, a park…). They make the red circles on the map, and every district has a clear n°1
+  areas.each do |area, (lat, lng)|
+    song = songs_by_title[AREA_FAVOURITES[area].first]
+    city_users.sample(rand(3..6)).each do |user|
+      rand(1..3).times do
+        rows << {
+          user_id: user.id,
+          song_id: song.id,
+          source: "seed",
+          played_at: random_day(rand(1..6)),
+          latitude: lat + rand(-0.0015..0.0015),
+          longitude: lng + rand(-0.0015..0.0015)
+        }
+      end
+    end
+  end
+
+  # 3. "Live": 3 songs played by several people in the last hour,
   #    so the "Last hour" filter always shows something
   songs_by_scope[local].uniq.sample(2).push(songs_by_scope[:global].uniq.sample).each do |song|
     city_users.sample(rand(3..5)).each do |user|
@@ -282,7 +366,8 @@ Listening.insert_all(rows)
 # BEMUSICS (today)
 # =====================================================================
 puts "Creating BeMusics..."
-(brussels_users.sample(6) + hamburg_users.sample(5)).each do |user|
+# Never for lukas: the demo account posts its BeMusic live
+(brussels_users.sample(6) + (hamburg_users - [users_by_name["lukas"]]).sample(5)).each do |user|
   BeMusic.create!(user: user, song: songs.sample)
 end
 
